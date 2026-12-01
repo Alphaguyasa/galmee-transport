@@ -20,7 +20,8 @@
     "skipToContent": "Gara qabiyyeetti darbi",
     "chooseDay": "Guyyaa filadhu",
     "previousDay": "Guyyaa darbe",
-    "nextDay": "Guyyaa itti aanu"
+    "nextDay": "Guyyaa itti aanu",
+    "savedOffline": "Bilbila kana irratti olkaa'ameera. Yeroo neetworkiin deebi'u ni ergama."
   },
   "auth": {
     "loginTitle": "Seeni",
@@ -148,7 +149,9 @@
     "queuedTicket": "Tikeetii, teessoo {seat}",
     "queuedOther": "Galmee eegaa jiru",
     "savedOffline": "Teessoon {seat} bilbila kana irratti olkaa'ameera. Yeroo neetworkiin deebi'u ni ergama.",
-    "seatWaiting": "Teessoo {seat}, bilbila kana irratti olkaa'ame, erguuf eegaa jira"
+    "seatWaiting": "Teessoo {seat}, bilbila kana irratti olkaa'ame, erguuf eegaa jira",
+    "queuedParcel": "Meeshaa {name}f",
+    "queuedHandover": "Kenniinsa maallaqaa, {amount}"
   },
   "schedule": {
     "title": "Ka'umsa haaraa",

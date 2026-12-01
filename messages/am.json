@@ -20,7 +20,8 @@
     "skipToContent": "ወደ ይዘቱ ይዝለሉ",
     "chooseDay": "ቀን ይምረጡ",
     "previousDay": "ያለፈው ቀን",
-    "nextDay": "የሚቀጥለው ቀን"
+    "nextDay": "የሚቀጥለው ቀን",
+    "savedOffline": "በዚህ ስልክ ተቀምጧል። ኔትወርክ ሲመለስ ይላካል።"
   },
   "auth": {
     "loginTitle": "ይግቡ",
@@ -148,7 +149,9 @@
     "queuedTicket": "ትኬት፣ ወንበር {seat}",
     "queuedOther": "የሚጠብቅ መዝገብ",
     "savedOffline": "ወንበር {seat} በዚህ ስልክ ተቀምጧል። ኔትወርክ ሲመለስ ይላካል።",
-    "seatWaiting": "ወንበር {seat}፣ በዚህ ስልክ ተቀምጧል፣ ለመላክ እየጠበቀ"
+    "seatWaiting": "ወንበር {seat}፣ በዚህ ስልክ ተቀምጧል፣ ለመላክ እየጠበቀ",
+    "queuedParcel": "ዕቃ ለ{name}",
+    "queuedHandover": "የገንዘብ ርክክብ፣ {amount}"
   },
   "schedule": {
     "title": "አዲስ መነሻ",

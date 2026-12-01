@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { offlineCall } from "./transport-offline-forms";
+
+const ROUTE = "11111111-1111-4111-8111-111111111111";
+const REF = "22222222-2222-4222-8222-222222222222";
+const SELLER = "33333333-3333-4333-8333-333333333333";
+
+function form(values: Record<string, string>) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(values)) fd.set(k, v);
+  return fd;
+}
+
+describe("offline calls for parcel and handover forms", () => {
+  it("builds the tr_register_parcel call the server action makes", () => {
+    const call = offlineCall("parcel", form({
+      route: ROUTE, senderName: "Kedir", senderPhone: "", receiverName: "Hana", receiverPhone: "0911 234 567",
+      description: "Two sacks", weight: "", fee: "150", method: "cash", clientRef: REF,
+    }));
+    expect(call).toEqual({
+      rpc: "tr_register_parcel",
+      args: {
+        p_route: ROUTE, p_sender_name: "Kedir", p_sender_phone: null, p_receiver_name: "Hana", p_receiver_phone: "0911234567",
+        p_description: "Two sacks", p_weight: null, p_fee: 150, p_method: "cash", p_client_ref: REF,
+      },
+    });
+  });
+
+  it("refuses a parcel with a bad receiver phone the same way the server does", () => {
+    const call = offlineCall("parcel", form({
+      route: ROUTE, senderName: "Kedir", receiverName: "Hana", receiverPhone: "12", description: "Box", weight: "", fee: "10", method: "cash",
+    }));
+    expect(call).toEqual({ error: "phone" });
+  });
+
+  it("builds a seller handover with only the seller set", () => {
+    const call = offlineCall("handover", form({ day: "2026-12-01", kind: "seller", subject: SELLER, amount: "450", clientRef: REF }));
+    expect(call).toEqual({
+      rpc: "tr_record_handover",
+      args: { p_day: "2026-12-01", p_kind: "seller", p_amount: 450, p_seller: SELLER, p_vehicle: null, p_note: null, p_client_ref: REF },
+    });
+    expect(offlineCall("handover", form({ day: "2026-12-01", kind: "vehicle", subject: SELLER, amount: "0" }))).toEqual({ error: "form" });
+  });
+});

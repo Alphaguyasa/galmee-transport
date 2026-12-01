@@ -1,0 +1,40 @@
+import { formToObject, handoverSchema, parcelSchema } from "@/server/validation";
+
+/** Forms other than the ticket sale whose money RPC may wait on the phone. */
+export type OfflineForm = "parcel" | "handover";
+
+export type OfflineCall = { rpc: "tr_register_parcel" | "tr_record_handover"; args: Record<string, unknown> } | { error: string };
+
+/**
+ * Validates a form the same way its server action does and builds the RPC call the server
+ * action would make, so a queued entry replays exactly what would have been sent online.
+ */
+export function offlineCall(form: OfflineForm, formData: FormData): OfflineCall {
+  if (form === "parcel") {
+    const parsed = parcelSchema.safeParse(
+      formToObject(formData, ["route", "senderName", "senderPhone", "receiverName", "receiverPhone", "description", "weight", "fee", "method", "clientRef"]),
+    );
+    if (!parsed.success) return { error: String(parsed.error.issues[0]?.path[0]).endsWith("Phone") ? "phone" : "form" };
+    const p = parsed.data;
+    return {
+      rpc: "tr_register_parcel",
+      args: {
+        p_route: p.route, p_sender_name: p.senderName, p_sender_phone: p.senderPhone || null,
+        p_receiver_name: p.receiverName, p_receiver_phone: p.receiverPhone, p_description: p.description,
+        p_weight: p.weight === "" ? null : p.weight, p_fee: p.fee, p_method: p.method, p_client_ref: p.clientRef,
+      },
+    };
+  }
+  const parsed = handoverSchema.safeParse(formToObject(formData, ["day", "kind", "subject", "amount", "note", "clientRef"]));
+  if (!parsed.success) return { error: "form" };
+  const h = parsed.data;
+  return {
+    rpc: "tr_record_handover",
+    args: {
+      p_day: h.day, p_kind: h.kind, p_amount: h.amount,
+      p_seller: h.kind === "seller" ? h.subject : null,
+      p_vehicle: h.kind === "vehicle" ? h.subject : null,
+      p_note: h.note || null, p_client_ref: h.clientRef,
+    },
+  };
+}

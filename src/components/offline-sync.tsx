@@ -8,11 +8,13 @@ import { SyncChip } from "@/components/galmee/sync-chip";
 import type { QueueEntry } from "@/lib/galmee/offline-queue";
 import { startSyncTriggers } from "@/lib/galmee/sync-triggers";
 import { useQueueEntries, useSyncState } from "@/lib/galmee/use-sync-state";
+import type { Locale } from "@/i18n/config";
+import { formatBirr } from "@/lib/money";
 import { getOffline } from "@/lib/offline";
 import { transportErrorKey } from "@/lib/transport-errors";
 
 /**
- * Header chip for tickets (and later parcels and handovers) waiting on this phone; tap opens the list.
+ * Header chip for tickets, parcels and cash handovers waiting on this phone; tap opens the list.
  * Replays on reconnect, focus and every minute, then refreshes the screen so seats and totals show the server's numbers.
  */
 export function OfflineSync({
@@ -50,8 +52,12 @@ export function OfflineSync({
     };
   }, []);
 
-  const summarize = (e: QueueEntry) =>
-    e.rpc === "tr_sell_ticket" ? t("queuedTicket", { seat: String(e.args.p_seat ?? "") }) : t("queuedOther");
+  const summarize = (e: QueueEntry) => {
+    if (e.rpc === "tr_sell_ticket") return t("queuedTicket", { seat: String(e.args.p_seat ?? "") });
+    if (e.rpc === "tr_register_parcel") return t("queuedParcel", { name: String(e.args.p_receiver_name ?? "") });
+    if (e.rpc === "tr_record_handover") return t("queuedHandover", { amount: formatBirr(Number(e.args.p_amount ?? 0), locale as Locale) });
+    return t("queuedOther");
+  };
 
   return (
     <>

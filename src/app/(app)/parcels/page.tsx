@@ -90,7 +90,7 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
       <section className="grid gap-3">
         <h2 className="text-xl font-bold">{t("register")}</h2>
         {routes.length === 0 ? <p className="text-muted-foreground">{t("needRoutes")}</p> : (
-          <ActionForm action={registerParcelAction} submitLabel={t("registerAction")} doneLabel={t("registered")}>
+          <ActionForm action={registerParcelAction} offline="parcel" submitLabel={t("registerAction")} doneLabel={t("registered")}>
             <input type="hidden" name="clientRef" value={randomUUID()} />
             <SelectField name="route" label={t("route")} options={routes.filter((r) => r.active).map((r) => ({ value: r.id, label: `${r.origin} → ${r.destination}` }))} />
             <div className="grid gap-2"><Label htmlFor="senderName">{t("senderName")}</Label><Input id="senderName" name="senderName" required autoComplete="off" /></div>

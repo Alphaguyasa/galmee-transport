@@ -20,7 +20,8 @@
     "skipToContent": "Skip to content",
     "chooseDay": "Choose a day",
     "previousDay": "Previous day",
-    "nextDay": "Next day"
+    "nextDay": "Next day",
+    "savedOffline": "Saved on this phone. It will be sent when the network is back."
   },
   "auth": {
     "loginTitle": "Log in",
@@ -148,7 +149,9 @@
     "queuedTicket": "Ticket, seat {seat}",
     "queuedOther": "Waiting entry",
     "savedOffline": "Seat {seat} is saved on this phone. It will be sent when the network is back.",
-    "seatWaiting": "Seat {seat}, saved on this phone, waiting to send"
+    "seatWaiting": "Seat {seat}, saved on this phone, waiting to send",
+    "queuedParcel": "Parcel for {name}",
+    "queuedHandover": "Cash handover, {amount}"
   },
   "schedule": {
     "title": "New departure",
