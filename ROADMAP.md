@@ -75,7 +75,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [ ] Receipt printing (58/80 mm thermal) and Telegram receipt
 - [ ] Data import from Excel/CSV
 - [x] Export all tenant data to Excel
-- [ ] Error monitoring hook (Sentry, DSN via env)
+- [x] Error monitoring hook (Sentry, DSN via env): server errors from pages, routes and actions
 - [x] README: setup, env vars, deploy steps
 
 ## Q: Quality and security baseline (do these inside M0 and M1, not after)

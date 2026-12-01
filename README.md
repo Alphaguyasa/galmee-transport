@@ -31,6 +31,7 @@ npm run dev
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | app | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | app | Publishable key only; the service-role key is never used here |
+| `SENTRY_DSN` | Vercel (server, optional) | Sends server errors to Sentry (`src/instrumentation.ts`): error, stack, route and path only, never cookies, query strings or form data. Unset means nothing is sent |
 
 SMS and Telegram credentials live only in Supabase Edge Function secrets.
 
