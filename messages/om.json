@@ -144,7 +144,11 @@
     "action_boarding": "Yaabbachuu jalqabi",
     "action_departed": "Ka'eera",
     "action_arrived": "Ga'eera",
-    "action_cancelled": "Ka'umsa haqi"
+    "action_cancelled": "Ka'umsa haqi",
+    "queuedTicket": "Tikeetii, teessoo {seat}",
+    "queuedOther": "Galmee eegaa jiru",
+    "savedOffline": "Teessoon {seat} bilbila kana irratti olkaa'ameera. Yeroo neetworkiin deebi'u ni ergama.",
+    "seatWaiting": "Teessoo {seat}, bilbila kana irratti olkaa'ame, erguuf eegaa jira"
   },
   "schedule": {
     "title": "Ka'umsa haaraa",

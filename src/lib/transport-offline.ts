@@ -11,3 +11,48 @@ export const TRANSPORT_QUEUE_DB = "galmee-transport-queue";
 export function createTransportQueue(options: { isClosed?: () => boolean; newRef?: () => string } = {}) {
   return createOfflineQueue({ dbName: TRANSPORT_QUEUE_DB, rpcs: TRANSPORT_QUEUEABLE_RPCS, ...options });
 }
+
+/** A validated ticket sale, as the sale form sends it. */
+export type TicketSale = {
+  departure: string;
+  seat: number;
+  phone: string;
+  name: string;
+  method: string;
+  channel: string;
+  clientRef: string;
+};
+
+/** The `tr_sell_ticket` arguments for a sale: the same shape the server path sends, so a replay is the same call. */
+export function ticketArgs(sale: TicketSale): Record<string, unknown> {
+  return {
+    p_departure: sale.departure,
+    p_seat: sale.seat,
+    p_phone: sale.phone || null,
+    p_name: sale.name || null,
+    p_method: sale.method,
+    p_channel: sale.channel,
+    p_client_ref: sale.clientRef,
+  };
+}
+
+type EntryLike = { rpc: string; state: string; args: Record<string, unknown> };
+
+/** Seats of this departure that are sold on this phone but still waiting for the network. */
+export function queuedSeats(entries: readonly EntryLike[], departure: string): Set<number> {
+  const seats = new Set<number>();
+  for (const e of entries) {
+    if (e.rpc !== "tr_sell_ticket" || e.state !== "pending" || e.args.p_departure !== departure) continue;
+    const seat = Number(e.args.p_seat);
+    if (Number.isInteger(seat)) seats.add(seat);
+  }
+  return seats;
+}
+
+/**
+ * True when a failed server call never got an answer (the phone lost the network),
+ * so the sale should wait in the queue. A redirect or a server error is not that.
+ */
+export function isNetworkFailure(error: unknown): boolean {
+  return error instanceof TypeError;
+}

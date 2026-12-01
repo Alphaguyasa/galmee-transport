@@ -144,7 +144,11 @@
     "action_boarding": "መሳፈር ጀምር",
     "action_departed": "ተነስቷል",
     "action_arrived": "ደርሷል",
-    "action_cancelled": "መነሻውን ሰርዝ"
+    "action_cancelled": "መነሻውን ሰርዝ",
+    "queuedTicket": "ትኬት፣ ወንበር {seat}",
+    "queuedOther": "የሚጠብቅ መዝገብ",
+    "savedOffline": "ወንበር {seat} በዚህ ስልክ ተቀምጧል። ኔትወርክ ሲመለስ ይላካል።",
+    "seatWaiting": "ወንበር {seat}፣ በዚህ ስልክ ተቀምጧል፣ ለመላክ እየጠበቀ"
   },
   "schedule": {
     "title": "አዲስ መነሻ",

@@ -144,7 +144,11 @@
     "action_boarding": "Start boarding",
     "action_departed": "Mark departed",
     "action_arrived": "Mark arrived",
-    "action_cancelled": "Cancel departure"
+    "action_cancelled": "Cancel departure",
+    "queuedTicket": "Ticket, seat {seat}",
+    "queuedOther": "Waiting entry",
+    "savedOffline": "Seat {seat} is saved on this phone. It will be sent when the network is back.",
+    "seatWaiting": "Seat {seat}, saved on this phone, waiting to send"
   },
   "schedule": {
     "title": "New departure",
