@@ -1,0 +1,146 @@
+import type { XlsxCell, XlsxSheet } from "@/lib/xlsx";
+
+type Row = Record<string, unknown>;
+type Table = { rows: Row[]; truncated: boolean };
+
+export type TenantExportInput = {
+  tenantName: string;
+  staff: Table;
+  routes: Table;
+  vehicles: Table;
+  drivers: Table;
+  departures: Table;
+  tickets: Table;
+  parcels: Table;
+  handovers: Table;
+};
+
+/** Translator for keys under `export` (sheet.*, col.*, about.*, yes, no). */
+export type ExportT = (key: string, values?: Record<string, string | number>) => string;
+
+const text = (v: unknown): XlsxCell => (v === null || v === undefined || v === "" ? null : String(v));
+const num = (v: unknown): XlsxCell => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+const money = (v: unknown): XlsxCell => {
+  const n = num(v);
+  return typeof n === "number" ? Math.round(n * 100) / 100 : null;
+};
+
+function index(rows: Row[], key: string): Map<string, Row> {
+  return new Map(rows.map((r) => [String(r[key]), r]));
+}
+
+/**
+ * The owner's full export as workbook sheets: one sheet per kind of record, names looked up
+ * so the file reads without the app (route, bus and seller beside their ids), and an "About"
+ * sheet first that says when it was made and whether any sheet hit the row cap.
+ */
+export function tenantExportSheets(data: TenantExportInput, t: ExportT, exportedAt: string, rowCap: number): XlsxSheet[] {
+  const yesNo = (v: unknown): XlsxCell => (v === null || v === undefined ? null : v ? t("yes") : t("no"));
+  const routes = index(data.routes.rows, "id");
+  const vehicles = index(data.vehicles.rows, "id");
+  const drivers = index(data.drivers.rows, "id");
+  const staff = index(data.staff.rows, "user_id");
+  const departures = index(data.departures.rows, "id");
+
+  const route = (id: unknown): XlsxCell => {
+    const r = id ? routes.get(String(id)) : undefined;
+    return r ? `${r.origin} → ${r.destination}` : null;
+  };
+  const bus = (id: unknown): XlsxCell => {
+    const v = id ? vehicles.get(String(id)) : undefined;
+    return v ? [v.plate, v.name].filter(Boolean).join(" · ") : null;
+  };
+  const person = (id: unknown): XlsxCell => (id ? text(staff.get(String(id))?.full_name) : null);
+  const head = (...keys: string[]) => keys.map((k) => t(`col.${k}`));
+
+  const sheets: { key: string; table: Table; rows: XlsxCell[][] }[] = [
+    {
+      key: "routes",
+      table: data.routes,
+      rows: [
+        head("id", "origin", "destination", "fare", "active", "created"),
+        ...data.routes.rows.map((r) => [text(r.id), text(r.origin), text(r.destination), money(r.fare), yesNo(r.active), text(r.created_at)]),
+      ],
+    },
+    {
+      key: "vehicles",
+      table: data.vehicles,
+      rows: [
+        head("id", "plate", "name", "seats", "active", "created"),
+        ...data.vehicles.rows.map((r) => [text(r.id), text(r.plate), text(r.name), num(r.seats), yesNo(r.active), text(r.created_at)]),
+      ],
+    },
+    {
+      key: "drivers",
+      table: data.drivers,
+      rows: [
+        head("id", "name", "phone", "active", "created"),
+        ...data.drivers.rows.map((r) => [text(r.id), text(r.name), text(r.phone), yesNo(r.active), text(r.created_at)]),
+      ],
+    },
+    {
+      key: "departures",
+      table: data.departures,
+      rows: [
+        head("id", "departsAt", "route", "routeId", "bus", "busId", "driver", "fare", "seats", "status", "departedAt", "arrivedAt"),
+        ...data.departures.rows.map((r) => [
+          text(r.id), text(r.departs_at), route(r.route_id), text(r.route_id), bus(r.vehicle_id), text(r.vehicle_id),
+          r.driver_id ? text(drivers.get(String(r.driver_id))?.name) : null, money(r.fare), num(r.seats), text(r.status), text(r.departed_at), text(r.arrived_at),
+        ]),
+      ],
+    },
+    {
+      key: "tickets",
+      table: data.tickets,
+      rows: [
+        head("id", "soldAt", "departureId", "departsAt", "route", "seat", "fare", "passenger", "phone", "method", "channel", "seller", "voidedAt", "voidReason", "clientRef"),
+        ...data.tickets.rows.map((r) => {
+          const d = departures.get(String(r.departure_id));
+          return [
+            text(r.id), text(r.sold_at), text(r.departure_id), text(d?.departs_at), route(d?.route_id), num(r.seat), money(r.fare),
+            text(r.passenger_name), text(r.passenger_phone), text(r.method), text(r.channel), person(r.sold_by), text(r.voided_at), text(r.void_reason), text(r.client_ref),
+          ];
+        }),
+      ],
+    },
+    {
+      key: "parcels",
+      table: data.parcels,
+      rows: [
+        head("id", "waybill", "soldAt", "route", "departureId", "sender", "senderPhone", "receiver", "receiverPhone", "description", "weight", "fee", "method", "status", "seller", "loadedAt", "arrivedAt", "collectedAt", "cancelledAt", "clientRef"),
+        ...data.parcels.rows.map((r) => [
+          text(r.id), text(r.waybill_no), text(r.sold_at), route(r.route_id), text(r.departure_id), text(r.sender_name), text(r.sender_phone),
+          text(r.receiver_name), text(r.receiver_phone), text(r.description), num(r.weight_kg), money(r.fee), text(r.method), text(r.status),
+          person(r.received_by), text(r.loaded_at), text(r.arrived_at), text(r.collected_at), text(r.cancelled_at), text(r.client_ref),
+        ]),
+      ],
+    },
+    {
+      key: "handovers",
+      table: data.handovers,
+      rows: [
+        head("id", "day", "kind", "fromSeller", "fromBus", "amount", "expected", "note", "receivedBy", "created", "reversedAt", "clientRef"),
+        ...data.handovers.rows.map((r) => [
+          text(r.id), text(r.day), text(r.kind), person(r.seller_id), bus(r.vehicle_id), money(r.amount), money(r.expected), text(r.note),
+          person(r.received_by), text(r.created_at), text(r.reversed_at), text(r.client_ref),
+        ]),
+      ],
+    },
+  ];
+
+  const about: XlsxCell[][] = [
+    [t("about.field"), t("about.value")],
+    [t("about.business"), data.tenantName],
+    [t("about.exportedAt"), exportedAt],
+    [t("about.dates"), t("about.datesNote")],
+    [],
+    [t("about.sheet"), t("about.rows")],
+    ...sheets.map((s) => [t(`sheet.${s.key}`), s.rows.length - 1, s.table.truncated ? t("about.truncated", { cap: rowCap }) : null]),
+  ];
+
+  return [{ name: t("sheet.about"), rows: about }, ...sheets.map((s) => ({ name: t(`sheet.${s.key}`), rows: s.rows }))];
+}

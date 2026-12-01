@@ -12,6 +12,25 @@ import { busReportRange, routeReport, routeReportRange, type RouteReportRow } fr
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 
+/** The owner's one-file copy of every record (served by /reports/export-all). */
+async function ExportAll() {
+  const t = await getTranslations("export");
+  return (
+    <section aria-labelledby="export-all" className="grid gap-2 border-t pt-5 md:max-w-md">
+      <h2 id="export-all" className="text-lg font-bold">{t("title")}</h2>
+      <p className="text-muted-foreground">{t("hint")}</p>
+      <a
+        href="/reports/export-all"
+        download
+        className="inline-flex h-12 items-center justify-center gap-2 justify-self-start rounded-md border bg-card px-5 font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <Download aria-hidden className="size-4" />
+        {t("button")}
+      </a>
+    </section>
+  );
+}
+
 type Search = { day?: string; view?: string; month?: string; end?: string };
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -30,6 +49,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <ViewLink href="/reports?view=month" active={view === "month"}>{t("viewMonth")}</ViewLink>
       </nav>
       {view === "month" ? <MonthReport raw={params.month} /> : view === "week" ? <WeekReport raw={params.end} /> : <DayReport raw={params.day} />}
+      {profile.role === "owner" ? <ExportAll /> : null}
     </div>
   );
 }
