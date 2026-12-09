@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ChevronRight, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { addDriverAction, addRouteAction, addVehicleAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
@@ -26,6 +28,11 @@ export default async function SetupPage() {
   return (
     <div className="grid gap-8">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <Link href="/staff" className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-semibold md:max-w-md">
+        <Users className="size-5 text-muted-foreground" aria-hidden />
+        <span className="flex-1">{t("staffLink")}</span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
       <section className="grid gap-3">
         <h2 className="text-xl font-bold">{t("routes")}</h2>
         {routes.length === 0 ? <p className="text-muted-foreground">{t("noRoutes")}</p> : (

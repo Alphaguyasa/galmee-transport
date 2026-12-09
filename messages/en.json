@@ -49,7 +49,8 @@
     "error": "Could not create the company. Please try again.",
     "errorPhone": "Enter an Ethiopian phone number, for example 0911 234 567.",
     "errorRequired": "Fill in all three fields.",
-    "companyName": "Company name"
+    "companyName": "Company name",
+    "haveCode": "Joining a bus company as a ticket seller or staff? Enter your invite code"
   },
   "home": {
     "welcome": "Welcome, {name}"
@@ -186,7 +187,8 @@
     "driverName": "Driver name",
     "phone": "Phone (optional)",
     "addDriver": "Add driver",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "staffLink": "Staff and invites"
   },
   "parcels": {
     "title": "Parcels",

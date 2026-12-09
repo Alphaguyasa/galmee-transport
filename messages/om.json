@@ -49,7 +49,8 @@
     "error": "Dhaabbata uumuun hin danda'amne. Maaloo irra deebi'ii yaali.",
     "errorPhone": "Lakkoofsa bilbila Itoophiyaa galchi, fkn 0911 234 567.",
     "errorRequired": "Bakkeewwan sadanuu guuti.",
-    "companyName": "Maqaa dhaabbataa"
+    "companyName": "Maqaa dhaabbataa",
+    "haveCode": "Akka gurgurtaa tikeetii ykn hojjetaa dhaabbata awtobisii wajjin makamtuu? Koodii affeerraa keessan galchaa"
   },
   "home": {
     "welcome": "Baga nagaan dhufte, {name}"
@@ -186,7 +187,8 @@
     "driverName": "Maqaa konkolaachisaa",
     "phone": "Bilbila (dirqama miti)",
     "addDriver": "Konkolaachisaa dabali",
-    "saved": "Olkaa'ameera."
+    "saved": "Olkaa'ameera.",
+    "staffLink": "Hojjettoota fi affeerraa"
   },
   "parcels": {
     "title": "Fe'umsa",

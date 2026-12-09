@@ -14,7 +14,8 @@
 - [ ] Parcel arrival SMS wiring
 - [x] Route and bus report by Ethiopian month, with CSV export
 - [ ] Owner evening Telegram: takings and shorts per bus
-- [ ] Staff invite and per-seller shortage history
+- [x] Staff invite and roles (invite by code or link, change role, deactivate)
+- [ ] Per-seller shortage history
 - [x] Departure manifest print (passenger list for the driver and road checks)
 - [x] TV departure board (`/board`) for the office screen: next buses, seats left, refreshes every minute
 
@@ -29,7 +30,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] next-intl with `am`, `om`, `en`; language switcher; Ethiopic-friendly font (Noto Sans Ethiopic)
 - [x] Ethiopian calendar date display helper + tests
 - [x] App shell: bottom navigation on mobile, sidebar on desktop, tenant name and logo
-- [ ] Staff management (owner only): invite staff, set role
+- [x] Staff management (owner only): invite staff, set role
 - [ ] Generated Supabase TypeScript types committed
 
 ## M1: Core screens
