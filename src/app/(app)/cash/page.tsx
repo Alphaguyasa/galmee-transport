@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { recordHandoverAction, reverseHandoverAction } from "@/actions/transport";
@@ -28,7 +29,12 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="grid gap-4">
-      <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
+        <Link href="/cash/history" className="text-sm font-semibold text-primary underline underline-offset-4">
+          {t("historyLink")}
+        </Link>
+      </div>
       <DayNav path="/cash" day={day} maxToday />
       {rows.length === 0 ? (
         <EmptyState icon={Wallet} message={t("empty")} />

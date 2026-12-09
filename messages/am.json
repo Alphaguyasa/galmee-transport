@@ -243,7 +243,8 @@
     "handovers": "የዛሬ ርክክቦች",
     "noHandovers": "እስካሁን የገባ የለም።",
     "reversed": "ተመልሷል",
-    "reverse": "መልስ"
+    "reverse": "መልስ",
+    "historyLink": "የጉድለት ታሪክ"
   },
   "report": {
     "title": "የመስመር ሪፖርት",
@@ -388,5 +389,16 @@
       "rows": "ረድፎች",
       "truncated": "የመጀመሪያዎቹ {cap} ረድፎች ብቻ፤ ሙሉ ቅጂ ይጠይቁ"
     }
+  },
+  "shortHistory": {
+    "title": "የጉድለት ታሪክ",
+    "hint": "ባለፉት ቀናት የእያንዳንዱ ሻጭ እና አውቶቡስ የቀን መጨረሻ ገንዘብ፦ ከሚጠበቀው ያነሰ ገቢ የተደረገባቸው ቀናት ብዛት እና ጠቅላላ መጠኑ።",
+    "window": "ጊዜ",
+    "lastDays": "ያለፉት {days} ቀናት",
+    "empty": "በዚህ ጊዜ ሽያጭ ወይም ርክክብ የለም።",
+    "daysShort": "ከ{days} ቀናት {short, plural, =0 {በአንድም ቀን} =1 {በ1 ቀን} other {በ# ቀናት}} ጎድሏል",
+    "totals": "የሚጠበቀው {expected}፣ ገቢ የተደረገው {handed}",
+    "showDays": "ቀናቱን አሳይ",
+    "back": "ወደ ገንዘብ ተመለስ"
   }
 }

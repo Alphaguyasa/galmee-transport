@@ -243,7 +243,8 @@
     "handovers": "Handovers today",
     "noHandovers": "Nothing handed in yet.",
     "reversed": "Reversed",
-    "reverse": "Reverse"
+    "reverse": "Reverse",
+    "historyLink": "Shortage history"
   },
   "report": {
     "title": "Route report",
@@ -388,5 +389,16 @@
       "rows": "Rows",
       "truncated": "Only the first {cap} rows; ask for a full copy"
     }
+  },
+  "shortHistory": {
+    "title": "Shortage history",
+    "hint": "Each seller's and bus's end-of-day cash over the last days: on how many days less was handed in than expected, and by how much in total.",
+    "window": "Period",
+    "lastDays": "Last {days} days",
+    "empty": "No sales or handovers in this period.",
+    "daysShort": "short on {short, plural, =0 {no day} =1 {1 day} other {# days}} of {days}",
+    "totals": "Expected {expected}, handed in {handed}",
+    "showDays": "Show the days",
+    "back": "Back to cash"
   }
 }

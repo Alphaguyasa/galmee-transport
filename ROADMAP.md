@@ -15,7 +15,7 @@
 - [x] Route and bus report by Ethiopian month, with CSV export
 - [ ] Owner evening Telegram: takings and shorts per bus
 - [x] Staff invite and roles (invite by code or link, change role, deactivate)
-- [ ] Per-seller shortage history
+- [x] Per-seller shortage history (last 7, 14 or 30 days: days short, total short, day by day)
 - [x] Departure manifest print (passenger list for the driver and road checks)
 - [x] TV departure board (`/board`) for the office screen: next buses, seats left, refreshes every minute
 

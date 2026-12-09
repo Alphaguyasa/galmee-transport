@@ -243,7 +243,8 @@
     "handovers": "Kenniinsa har'aa",
     "noHandovers": "Ammaaf homtuu hin galle.",
     "reversed": "Deebifameera",
-    "reverse": "Deebisi"
+    "reverse": "Deebisi",
+    "historyLink": "Seenaa hir'ina"
   },
   "report": {
     "title": "Gabaasa daandii",
@@ -388,5 +389,16 @@
       "rows": "Tarreewwan",
       "truncated": "Tarreewwan {cap} jalqabaa qofa; garagalcha guutuu gaafadhaa"
     }
+  },
+  "shortHistory": {
+    "title": "Seenaa hir'ina",
+    "hint": "Maallaqa dhuma guyyaa gurgurtaa fi awtobisii tokkoon tokkoo guyyoota darban keessatti: guyyoota meeqa irra kan eegamee gadi galchame, fi walumaagalatti hammam.",
+    "window": "Yeroo",
+    "lastDays": "Guyyoota {days} darban",
+    "empty": "Yeroo kana keessa gurgurtaan ykn harka kennuun hin jiru.",
+    "daysShort": "guyyoota {days} keessaa {short, plural, =0 {guyyaa tokkollee} =1 {guyyaa 1} other {guyyoota #}} hir'ate",
+    "totals": "Kan eegame {expected}, kan galchame {handed}",
+    "showDays": "Guyyoota agarsiisi",
+    "back": "Gara maallaqaa deebi'i"
   }
 }
