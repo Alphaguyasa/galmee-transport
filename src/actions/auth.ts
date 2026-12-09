@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { signInWithPassword, signOut, signUpWithPassword } from "@/server/dal/auth";
+import { joinReturnPath } from "@/lib/join-return";
 import { credentialsSchema, formToObject, signupSchema } from "@/server/validation";
 
 /** Message keys are looked up in the form's next-intl namespace. */
@@ -13,7 +14,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 
   const { ok } = await signInWithPassword(parsed.data.email, parsed.data.password);
   if (!ok) return { error: "errorInvalid" };
-  redirect("/");
+  redirect(joinReturnPath(formData.get("next")) ?? "/");
 }
 
 export async function signup(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -26,7 +27,7 @@ export async function signup(_prev: FormState, formData: FormData): Promise<Form
   const result = await signUpWithPassword(parsed.data.email, parsed.data.password);
   if (!result.ok) return { error: "errorGeneric" };
   if (result.needsConfirmation) return { info: "checkEmail" };
-  redirect("/onboarding");
+  redirect(joinReturnPath(formData.get("next")) ?? "/onboarding");
 }
 
 export async function logout() {

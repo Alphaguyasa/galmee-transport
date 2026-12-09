@@ -21,17 +21,23 @@ export function AuthForm({
   fields,
   submitLabel,
   namespace,
+  hidden,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   fields: Field[];
   submitLabel: string;
   namespace: "auth" | "onboarding";
+  /** Extra values sent with the form, such as where to go afterwards. */
+  hidden?: Record<string, string>;
 }) {
   const t = useTranslations(namespace);
   const [state, formAction, pending] = useActionState(action, undefined);
 
   return (
     <form action={formAction} className="grid gap-4">
+      {Object.entries(hidden ?? {}).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       {fields.map((f) => (
         <div key={f.name} className="grid gap-2">
           <Label htmlFor={f.name}>{f.label}</Label>

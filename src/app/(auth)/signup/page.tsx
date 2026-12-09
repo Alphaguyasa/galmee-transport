@@ -2,9 +2,11 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { signup } from "@/actions/auth";
 import { AuthForm } from "@/components/auth-form";
+import { joinReturnPath, withJoinReturn } from "@/lib/join-return";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default async function SignupPage() {
+export default async function SignupPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const next = joinReturnPath((await searchParams).next);
   const t = await getTranslations("auth");
   return (
     <Card>
@@ -15,6 +17,7 @@ export default async function SignupPage() {
       </CardHeader>
       <CardContent className="grid gap-4">
         <AuthForm
+          hidden={next ? { next } : undefined}
           namespace="auth"
           action={signup}
           submitLabel={t("signup")}
@@ -31,7 +34,7 @@ export default async function SignupPage() {
         />
         <p className="text-center text-sm text-muted-foreground">
           {t("haveAccount")}{" "}
-          <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={withJoinReturn("/login", next)} className="font-medium text-primary underline-offset-4 hover:underline">
             {t("login")}
           </Link>
         </p>
