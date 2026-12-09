@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { transportErrorKey } from "@/lib/transport-errors";
+import { addDays } from "@/lib/day";
+import { shortHistory, type DayLine, type ShortHistoryRow } from "@/lib/short-history";
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -284,4 +286,20 @@ export async function busReportRange(from: string, to: string): Promise<BusRepor
     vehicleId: r.vehicle_id, plate: r.plate, name: r.name, departures: Number(r.departures), seats: Number(r.seats),
     tickets: Number(r.tickets), ticketTotal: Number(r.ticket_total), onboardCash: Number(r.onboard_cash),
   }));
+}
+
+/** Shortage history over the last `days` days (today included), from each day's reconciliation. Owner and manager (the RPC checks). */
+export async function getShortHistory(today: string, days: number): Promise<ShortHistoryRow[]> {
+  const dates = Array.from({ length: days }, (_, i) => addDays(today, -i));
+  const lines: DayLine[] = [];
+  for (let i = 0; i < dates.length; i += 7) {
+    const batch = await Promise.all(dates.slice(i, i + 7).map(async (day) => ({ day, rows: await reconcile(day) })));
+    for (const { day, rows } of batch) {
+      for (const r of rows) {
+        const id = r.kind === "seller" ? r.sellerId : r.vehicleId;
+        if (id) lines.push({ day, kind: r.kind, id, label: r.label, expected: r.expected, handed: r.handed, short: r.short });
+      }
+    }
+  }
+  return shortHistory(lines);
 }
