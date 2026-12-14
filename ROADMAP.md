@@ -73,7 +73,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 ## M5: Client ready
 
-- [ ] Receipt printing (58/80 mm thermal) and Telegram receipt (58 mm passenger ticket done, printed after the sale or from the ticket list; Telegram copy open)
+- [ ] Receipt printing (58/80 mm thermal) and Telegram receipt (58 mm passenger ticket and parcel waybill done, printed from the sale, the ticket list and the parcel list; Telegram copy open)
 - [x] Data import from Excel/CSV: routes, buses and drivers (header in English, Amharic or Afaan Oromo, sample file to download, lines already in setup skipped)
 - [x] Export all tenant data to Excel
 - [x] Error monitoring hook (Sentry, DSN via env): server errors from pages, routes and actions
@@ -87,5 +87,5 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] Security headers and CSP with nonce (the security guidelines section 5)
 - [x] Cross-tenant RLS test extended to this product's tables and passing
 - [x] Playwright screenshot script for 360 px and 1280 px
-- [ ] `npm audit` clean, Dependabot active
+- [x] `npm audit` clean, Dependabot active
 - [x] Self-audit (the security guidelines section 9) recorded in the dev log

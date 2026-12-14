@@ -179,6 +179,28 @@ export async function listParcels(query: string): Promise<ParcelDTO[]> {
   }));
 }
 
+export type ParcelSlipDTO = ParcelDTO & { senderPhone: string | null; weight: number | null; method: string };
+
+/** One parcel with everything its paper waybill shows (RLS keeps it to this company). */
+export async function getParcel(id: string): Promise<ParcelSlipDTO | null> {
+  const supabase = await db();
+  const { data } = await supabase
+    .from("tr_parcels")
+    .select("id, waybill_no, route_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, sold_at, tr_routes(origin, destination)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) return null;
+  const r = data as unknown as {
+    id: string; waybill_no: number; route_id: string; sender_name: string; sender_phone: string | null; receiver_name: string; receiver_phone: string;
+    description: string; weight_kg: number | null; fee: number; method: string; status: ParcelStatus; sold_at: string; tr_routes: { origin: string; destination: string };
+  };
+  return {
+    id: r.id, waybillNo: r.waybill_no, routeId: r.route_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination,
+    senderName: r.sender_name, senderPhone: r.sender_phone, receiverName: r.receiver_name, receiverPhone: r.receiver_phone,
+    description: r.description, weight: r.weight_kg, fee: r.fee, method: r.method, status: r.status, soldAt: r.sold_at,
+  };
+}
+
 export async function registerParcel(input: {
   route: string; senderName: string; senderPhone: string; receiverName: string; receiverPhone: string;
   description: string; weight: number | null; fee: number; method: string; clientRef: string;

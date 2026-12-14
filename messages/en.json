@@ -450,5 +450,16 @@
     "errorNothing": "Nothing in the file can be added.",
     "errorSave": "Could not save. Try again.",
     "link": "Import routes, buses or drivers from Excel"
+  },
+  "waybill": {
+    "title": "Parcel waybill {no}",
+    "from": "From: {name}",
+    "to": "To: {name}",
+    "kg": "{kg} kg",
+    "paid": "Paid ({method})",
+    "footer": "To collect, show waybill number {no} or the receiver's phone.",
+    "print": "Print waybill",
+    "back": "Back to parcels",
+    "printLink": "Print waybill"
   }
 }

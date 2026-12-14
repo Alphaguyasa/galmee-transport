@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -19,8 +20,8 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
   const { q } = await searchParams;
   const query = queryParam.safeParse(q ?? "").data ?? "";
   const today = addisToday();
-  const [t, tMethods, tStatus, { routes }, parcels, todayBoard, tomorrowBoard, { profile }, locale] = await Promise.all([
-    getTranslations("parcels"), getTranslations("methods"), getTranslations("parcelStatus"),
+  const [t, tMethods, tStatus, tWaybill, { routes }, parcels, todayBoard, tomorrowBoard, { profile }, locale] = await Promise.all([
+    getTranslations("parcels"), getTranslations("methods"), getTranslations("parcelStatus"), getTranslations("waybill"),
     listSetup(), listParcels(query), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>,
   ]);
   const open = [...todayBoard, ...tomorrowBoard].filter((d) => d.status === "scheduled" || d.status === "boarding");
@@ -52,6 +53,9 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
                 <p className="num text-sm">{p.origin} → {p.destination} · {formatBirr(p.fee, locale)}</p>
                 <p className="text-sm">{p.description}</p>
                 <p className="num text-sm text-muted-foreground">{p.senderName} → {p.receiverName} · {p.receiverPhone}</p>
+                <Link href={`/parcels/${p.id}/waybill`} className="justify-self-start text-sm text-primary underline underline-offset-4">
+                  {tWaybill("printLink")}
+                </Link>
                 {p.status === "received" ? (
                   options.length > 0 ? (
                     <ActionForm action={setParcelStatusAction} submitLabel={t("load")} variant="outline" className="grid grid-cols-[1fr_auto] items-end gap-2">

@@ -450,5 +450,16 @@
     "errorNothing": "Faayilii keessa wanti galchamu hin jiru.",
     "errorSave": "Olkaa'uun hin danda'amne. Irra deebi'ii yaali.",
     "link": "Karaalee, awtobisoota ykn konkolaachiftoota Excel irraa galchi"
+  },
+  "waybill": {
+    "title": "Waraqaa ergaa meeshaa {no}",
+    "from": "Kan erge: {name}",
+    "to": "Kan fudhatu: {name}",
+    "kg": "{kg} kg",
+    "paid": "Kaffalame ({method})",
+    "footer": "Fudhachuuf lakkoofsa waraqaa {no} ykn bilbila fudhataa agarsiisaa.",
+    "print": "Waraqaa maxxansi",
+    "back": "Gara meeshaaleetti deebi'i",
+    "printLink": "Waraqaa maxxansi"
   }
 }
