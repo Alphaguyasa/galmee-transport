@@ -400,5 +400,16 @@
     "totals": "Expected {expected}, handed in {handed}",
     "showDays": "Show the days",
     "back": "Back to cash"
+  },
+  "ticket": {
+    "title": "Bus ticket",
+    "departs": "Leaves at {time}",
+    "bus": "Bus: {bus}",
+    "seat": "Seat {seat}",
+    "paid": "Paid ({method})",
+    "footer": "Keep this ticket until you arrive.",
+    "print": "Print ticket",
+    "back": "Back to the departure",
+    "printLink": "Print"
   }
 }

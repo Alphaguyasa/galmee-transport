@@ -400,5 +400,16 @@
     "totals": "Kan eegame {expected}, kan galchame {handed}",
     "showDays": "Guyyoota agarsiisi",
     "back": "Gara maallaqaa deebi'i"
+  },
+  "ticket": {
+    "title": "Tikeettii awtobisii",
+    "departs": "Sa'aatii {time} ka'a",
+    "bus": "Awtobisii: {bus}",
+    "seat": "Teessoo {seat}",
+    "paid": "Kaffalame ({method})",
+    "footer": "Hanga geessanitti tikeettii kana qabadhaa.",
+    "print": "Tikeettii maxxansi",
+    "back": "Gara imalaatti deebi'i",
+    "printLink": "Maxxansi"
   }
 }

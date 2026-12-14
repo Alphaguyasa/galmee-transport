@@ -400,5 +400,16 @@
     "totals": "የሚጠበቀው {expected}፣ ገቢ የተደረገው {handed}",
     "showDays": "ቀናቱን አሳይ",
     "back": "ወደ ገንዘብ ተመለስ"
+  },
+  "ticket": {
+    "title": "የአውቶቡስ ትኬት",
+    "departs": "መነሻ ሰዓት {time}",
+    "bus": "አውቶቡስ፦ {bus}",
+    "seat": "ወንበር {seat}",
+    "paid": "የተከፈለ ({method})",
+    "footer": "እስኪደርሱ ድረስ ይህን ትኬት ይያዙ።",
+    "print": "ትኬት አትም",
+    "back": "ወደ ጉዞው ተመለስ",
+    "printLink": "አትም"
   }
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Printer } from "lucide-react";
 import { z } from "zod";
 import { setDepartureStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
@@ -28,8 +28,8 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const [{ id }, { sold }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
   const soldSeat = z.coerce.number().int().min(1).max(80).safeParse(sold).data;
-  const [found, t, tStatus, tMethods, tManifest, { profile }, locale] = await Promise.all([
-    getDeparture(id), getTranslations("sale"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getSession(), getLocale() as Promise<Locale>,
+  const [found, t, tStatus, tMethods, tManifest, tTicket, { profile }, locale] = await Promise.all([
+    getDeparture(id), getTranslations("sale"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>,
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -50,7 +50,15 @@ export default async function DeparturePage({ params, searchParams }: { params: 
         {formatEthiopianDate(d.departsAt, locale)} · {d.vehicle}{d.driver ? ` · ${d.driver}` : ""} · {formatBirr(d.fare, locale)} · {t("seatsSold", { sold: d.sold, seats: d.seats })}
       </p>
 
-      {soldSeat ? <p role="status" className="rounded-md bg-accent px-3 py-2 font-semibold text-accent-foreground">{t("soldNote", { seat: soldSeat })}</p> : null}
+      {soldSeat ? (
+        <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-accent px-3 py-2 font-semibold text-accent-foreground">
+          {t("soldNote", { seat: soldSeat })}
+          <Link href={`/departures/${d.id}/ticket?seat=${soldSeat}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Printer aria-hidden />
+            {tTicket("print")}
+          </Link>
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         {NEXT[d.status].map((status) => (
@@ -90,7 +98,12 @@ export default async function DeparturePage({ params, searchParams }: { params: 
             {tickets.map((x) => (
               <li key={x.id} className="grid gap-2 border-b py-3">
                 <div className="num flex items-baseline justify-between gap-2">
-                  <span className="font-semibold">{t("seatLabel", { seat: x.seat })}</span>
+                  <span className="flex items-baseline gap-3">
+                    <span className="font-semibold">{t("seatLabel", { seat: x.seat })}</span>
+                    <Link href={`/departures/${d.id}/ticket?seat=${x.seat}`} className="text-sm text-primary underline underline-offset-4">
+                      {tTicket("printLink")}
+                    </Link>
+                  </span>
                   <span>{tMethods(x.method)} · {t(x.channel)}</span>
                 </div>
                 {x.phone || x.name ? <p className="num text-sm text-muted-foreground">{[x.name, x.phone].filter(Boolean).join(" · ")}</p> : null}
