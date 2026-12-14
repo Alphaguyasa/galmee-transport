@@ -61,6 +61,11 @@ export async function setDepartureStatusAction(_prev: ActionState, formData: For
   await requireLogin();
   const parsed = departureStatusSchema.safeParse(formToObject(formData, ["departure", "status"]));
   if (!parsed.success) return { error: "form" };
+  // Cancelling a departure is for the owner and managers (the RPC checks the same).
+  if (parsed.data.status === "cancelled") {
+    const denied = await requireManager();
+    if (denied) return denied;
+  }
   const result = await dal.setDepartureStatus(parsed.data.departure, parsed.data.status);
   if (!result.ok) return { error: result.error };
   revalidatePath("/");
