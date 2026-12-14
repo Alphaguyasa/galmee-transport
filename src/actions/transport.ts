@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as dal from "@/server/dal/transport";
+import { IMPORT_KINDS, MAX_IMPORT_CHARS, planSetupImport, type BusRow, type DriverRow, type ImportKind, type RouteRow } from "@/lib/setup-import";
 import { getSession, getUserId } from "@/server/dal/session";
 import {
   departureSchema,
@@ -159,4 +160,35 @@ export async function reverseHandoverAction(_prev: ActionState, formData: FormDa
   if (!result.ok) return { error: result.error };
   revalidatePath("/cash");
   return { done: true };
+}
+
+export type SetupImportState = { error?: string; added?: number; skipped?: number; failed?: number } | undefined;
+
+/** Adds the routes, buses or drivers of a CSV file, line by line through the same inserts as the Setup forms. */
+export async function importSetupAction(_prev: SetupImportState, formData: FormData): Promise<SetupImportState> {
+  const denied = await requireManager();
+  if (denied) return { error: "errorRole" };
+  const kind = formData.get("kind");
+  const csv = formData.get("csv");
+  if (typeof kind !== "string" || !(IMPORT_KINDS as readonly string[]).includes(kind)) return { error: "errorSave" };
+  if (typeof csv !== "string" || csv.trim() === "") return { error: "errorEmpty" };
+  if (csv.length > MAX_IMPORT_CHARS) return { error: "errorTooBig" };
+  const plan = planSetupImport(kind as ImportKind, csv, await dal.listSetup());
+  if (plan.rows.length === 0) return { error: "errorNothing" };
+  let added = 0;
+  let failed = 0;
+  for (const row of plan.rows) {
+    const result =
+      kind === "routes"
+        ? await dal.addRoute(row as RouteRow)
+        : kind === "buses"
+          ? await dal.addVehicle(row as BusRow)
+          : await dal.addDriver(row as DriverRow);
+    if (result.ok) added++;
+    else if (result.error === "not_allowed") return { error: "errorRole" };
+    else failed++;
+  }
+  if (added === 0) return { error: "errorSave" };
+  revalidatePath("/setup");
+  return { added, skipped: plan.problems.length, failed };
 }

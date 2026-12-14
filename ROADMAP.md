@@ -74,7 +74,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 ## M5: Client ready
 
 - [ ] Receipt printing (58/80 mm thermal) and Telegram receipt (58 mm passenger ticket done, printed after the sale or from the ticket list; Telegram copy open)
-- [ ] Data import from Excel/CSV
+- [x] Data import from Excel/CSV: routes, buses and drivers (header in English, Amharic or Afaan Oromo, sample file to download, lines already in setup skipped)
 - [x] Export all tenant data to Excel
 - [x] Error monitoring hook (Sentry, DSN via env): server errors from pages, routes and actions
 - [x] README: setup, env vars, deploy steps
