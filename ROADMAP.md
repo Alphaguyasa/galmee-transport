@@ -42,6 +42,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 ## M1: Core screens
 
 - [ ] Customers: list, search by name/phone, detail with balance
+- [x] Regular passengers (owner and manager): people who travelled twice or more in the last 30 or 90 days, by the phone on their tickets, with trips, spend, routes and last trip; search by phone
 - [x] ~~Items and stock~~ (not used by this product)
 - [ ] Payments and credit: record payment, credit statement
 - [x] Reports: today / this week / this Ethiopian month; export CSV

@@ -531,5 +531,20 @@
     "hint": "{count, plural, one {1 parcel has arrived and is not collected yet} other {# parcels have arrived and are not collected yet}}, longest waiting first. Over {days} days is flagged.",
     "none": "No parcel is waiting to be collected.",
     "since": "{days, plural, =0 {Arrived today} one {Arrived 1 day ago} other {Arrived # days ago}}"
+  },
+  "passengers": {
+    "link": "Regular passengers: who travels with you most",
+    "title": "Regular passengers",
+    "hint": "People who travelled twice or more in the last {days} days, found by the phone number on their tickets.",
+    "window": "Period",
+    "lastDays": "Last {days} days",
+    "search": "Phone number",
+    "searchAction": "Find",
+    "empty": "No passenger travelled twice with a phone number on the ticket yet.",
+    "noMatch": "No regular passenger with that number.",
+    "count": "{count, plural, one {1 regular passenger} other {# regular passengers}}",
+    "noName": "No name given",
+    "trips": "{count, plural, one {1 trip} other {# trips}}",
+    "last": "Last trip {date}"
   }
 }

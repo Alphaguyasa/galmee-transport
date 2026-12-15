@@ -531,5 +531,20 @@
     "hint": "Meeshaaleen {count} ga'anii ammaaf hin fudhatamne; kan yeroo dheeraa eege dura. Guyyaa {days} ol kan ture ni agarsiifama.",
     "none": "Meeshaan fudhatamuu eegu hin jiru.",
     "since": "{days, plural, =0 {Har'a ga'e} other {Guyyaa {days} dura ga'e}}"
+  },
+  "passengers": {
+    "link": "Imaltoota idilee: warra yeroo baay'ee isin waliin imalan",
+    "title": "Imaltoota idilee",
+    "hint": "Namoota guyyoota {days} darban keessatti si'a lama fi isaa ol imalan, lakkoofsa bilbilaa tikeetii isaanii irratti argamuun.",
+    "window": "Yeroo",
+    "lastDays": "Guyyoota {days} darban",
+    "search": "Lakkoofsa bilbilaa",
+    "searchAction": "Barbaadi",
+    "empty": "Imaltuun lakkoofsa bilbilaa tikeetii irratti qabu si'a lama imale ammaaf hin jiru.",
+    "noMatch": "Lakkoofsa kanaan imaltuun idilee hin jiru.",
+    "count": "Imaltoota idilee {count}",
+    "noName": "Maqaan hin kennamne",
+    "trips": "Imala {count}",
+    "last": "Imala dhumaa {date}"
   }
 }

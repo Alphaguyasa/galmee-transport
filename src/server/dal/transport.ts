@@ -89,6 +89,27 @@ export async function listDeparturesRange(from: string, to: string): Promise<{ r
   }));
 }
 
+/** Tickets with a passenger phone sold since `fromDay` (voided ones left out), for the regular passengers list. */
+export async function listPassengerTickets(fromDay: string): Promise<{ phone: string | null; name: string | null; route: string; departsAt: string; fare: number }[]> {
+  const supabase = await db();
+  const { data, error } = await supabase
+    .from("tr_tickets")
+    .select("passenger_phone, passenger_name, fare, tr_departures!inner(departs_at, tr_routes(origin, destination))")
+    .not("passenger_phone", "is", null)
+    .gte("sold_day", fromDay)
+    .is("voided_at", null)
+    .limit(50000);
+  if (error) throw new Error(error.message);
+  type Row = { passenger_phone: string | null; passenger_name: string | null; fare: number; tr_departures: { departs_at: string; tr_routes: { origin: string; destination: string } | null } };
+  return ((data ?? []) as unknown as Row[]).map((r) => ({
+    phone: r.passenger_phone,
+    name: r.passenger_name,
+    route: r.tr_departures.tr_routes ? `${r.tr_departures.tr_routes.origin} → ${r.tr_departures.tr_routes.destination}` : "",
+    departsAt: r.tr_departures.departs_at,
+    fare: Number(r.fare),
+  }));
+}
+
 export type TicketDTO = { id: string; seat: number; phone: string | null; name: string | null; method: string; channel: "office" | "onboard"; fare: number };
 
 export async function getDeparture(id: string): Promise<{ departure: DepartureDTO; tickets: TicketDTO[] } | null> {
