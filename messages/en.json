@@ -568,5 +568,19 @@
     "by": "sold by {sold}, voided by {voided}",
     "reason": "Reason: {reason}",
     "noReason": "No reason given"
+  },
+  "driverDays": {
+    "link": "Driver days: trips and hours per driver, long days flagged",
+    "title": "Driver days",
+    "back": "Back to reports",
+    "hint": "Per driver and day: trips and hours from the first departure to the last arrival. Over {hours} hours is flagged. Mark departures and arrivals on time for this to be right.",
+    "window": "Period",
+    "lastDays": "Last {days} days",
+    "longCount": "{count, plural, one {1 driver day was longer than {hours} hours} other {# driver days were longer than {hours} hours}}.",
+    "empty": "No trips with a driver in this period.",
+    "unknown": "Unknown driver",
+    "open": "still on the road",
+    "hours": "{hours} h",
+    "trips": "{count, plural, one {1 trip} other {# trips}}"
   }
 }

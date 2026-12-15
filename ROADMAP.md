@@ -22,6 +22,7 @@
 - [x] Staff invite and roles (invite by code or link, change role, deactivate)
 - [x] Per-seller shortage history (last 7, 14 or 30 days: days short, total short, day by day)
 - [x] Voided tickets review (owner and manager): per seller sold and voided over 7 or 30 days with the share (over 5% flagged) and the money voided, then every void with route, seat, who sold, who voided and the reason
+- [x] Driver days (owner and manager): per driver and day over 7 or 14 days, trips and hours from the first departure to the last arrival; days over 14 hours flagged
 - [x] Departure manifest print (passenger list for the driver and road checks)
 - [x] Driver settlement slip per trip on the 58 mm printer: tickets at the office and on the bus (by how they were paid), parcels carried, trip total and the on-board cash to hand over, with signature lines
 - [x] TV departure board (`/board`) for the office screen: next buses, seats left, refreshes every minute
@@ -82,7 +83,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 ## M5: Client ready
 
-- [ ] Receipt printing (58/80 mm thermal) and Telegram receipt (58 mm passenger ticket and parcel waybill done, printed from the sale, the ticket list and the parcel list; Telegram copy open)
+- [ ] Receipt printing (58/80 mm thermal) and Telegram receipt (58 mm passenger ticket and parcel waybill done, printed from the sale, the ticket list and the parcel list; ticket shared to Telegram from the office phone done; automatic Telegram copy open)
 - [x] Data import from Excel/CSV: routes, buses and drivers (header in English, Amharic or Afaan Oromo, sample file to download, lines already in setup skipped)
 - [x] Export all tenant data to Excel
 - [x] Error monitoring hook (Sentry, DSN via env): server errors from pages, routes and actions

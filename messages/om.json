@@ -568,5 +568,19 @@
     "by": "kan gurgure {sold}, kan haqe {voided}",
     "reason": "Sababa: {reason}",
     "noReason": "Sababni hin kennamne"
+  },
+  "driverDays": {
+    "link": "Guyyoota konkolaachisaa: imalaa fi sa'aatii, guyyoota dheeraan ni agarsiifamu",
+    "title": "Guyyoota konkolaachisaa",
+    "back": "Gara gabaasaatti",
+    "hint": "Konkolaachisaa fi guyyaan: imaloota fi sa'aatii ka'umsa jalqabaa hanga ga'umsa dhumaatti. Sa'aatii {hours} ol ni agarsiifama. Akka kun sirrii ta'uuf ka'umsaa fi ga'umsa yeroon galmeessaa.",
+    "window": "Yeroo",
+    "lastDays": "Guyyoota {days} darban",
+    "longCount": "Guyyoonni konkolaachisaa {count} sa'aatii {hours} ol turan.",
+    "empty": "Yeroo kana keessa imalli konkolaachisaa qabu hin jiru.",
+    "unknown": "Konkolaachisaa hin beekamne",
+    "open": "ammallee karaa irra",
+    "hours": "Sa'aatii {hours}",
+    "trips": "Imala {count}"
   }
 }

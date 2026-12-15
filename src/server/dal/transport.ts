@@ -146,6 +146,24 @@ export async function listVoidReview(from: string, to: string): Promise<{ ticket
   return { tickets: rows.map((r) => ({ soldBy: r.sold_by, fare: Number(r.fare), voided: r.voided_at !== null })), voided, names };
 }
 
+/** Departures between two days (inclusive) with their driver and recorded times, for the driver days report. */
+export async function listDriverTrips(from: string, to: string): Promise<{ driverId: string | null; driver: string | null; day: string; departsAt: string; departedAt: string | null; arrivedAt: string | null; status: string }[]> {
+  const supabase = await db();
+  const { data, error } = await supabase
+    .from("tr_departures")
+    .select("driver_id, departs_day, departs_at, departed_at, arrived_at, status, tr_drivers(name)")
+    .gte("departs_day", from)
+    .lte("departs_day", to)
+    .not("driver_id", "is", null)
+    .limit(10000);
+  if (error) throw new Error(error.message);
+  type Row = { driver_id: string | null; departs_day: string; departs_at: string; departed_at: string | null; arrived_at: string | null; status: string; tr_drivers: { name: string } | null };
+  return ((data ?? []) as unknown as Row[]).map((r) => ({
+    driverId: r.driver_id, driver: r.tr_drivers?.name ?? null, day: r.departs_day, departsAt: r.departs_at,
+    departedAt: r.departed_at, arrivedAt: r.arrived_at, status: r.status,
+  }));
+}
+
 export type TicketDTO = { id: string; seat: number; phone: string | null; name: string | null; method: string; channel: "office" | "onboard"; fare: number };
 
 export async function getDeparture(id: string): Promise<{ departure: DepartureDTO; tickets: TicketDTO[] } | null> {
