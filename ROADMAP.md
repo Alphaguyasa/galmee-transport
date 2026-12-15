@@ -12,6 +12,7 @@
 
 - [x] Offline queue for `tr_sell_ticket` (`client_ref` already idempotent)
 - [ ] Parcel arrival SMS wiring
+- [x] Parcels waiting to be collected: arrived parcels not yet collected, longest waiting first, with days since arrival (over 3 days flagged)
 - [x] Until the SMS sender is live: the ticket can be sent to the passenger as a message from the office phone (SMS, Telegram or copy), and an arrived parcel has a "tell the receiver" SMS from the office phone
 - [x] Route and bus report by Ethiopian month, with CSV export
 - [x] Departure times report (owner and manager): per route and clock time over the last 14, 30 or 60 days, trips, seats sold on average, empty seats and how full; times that fill and times under 40% flagged

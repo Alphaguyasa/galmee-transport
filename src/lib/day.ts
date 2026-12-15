@@ -15,3 +15,10 @@ export function addDays(day: string, days: number): string {
 export function addisTime(iso: string): string {
   return new Date(Date.parse(iso) + ADDIS_OFFSET_MS).toISOString().slice(11, 16);
 }
+
+/** Whole days from `iso` to now (never negative), or null without a date. */
+export function wholeDaysSince(iso: string | null, now: number = Date.now()): number | null {
+  if (!iso) return null;
+  const at = Date.parse(iso);
+  return Number.isNaN(at) ? null : Math.max(0, Math.floor((now - at) / 86_400_000));
+}

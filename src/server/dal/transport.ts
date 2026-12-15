@@ -183,16 +183,18 @@ export async function addDriver(input: { name: string; phone: string }): Promise
 export type ParcelStatus = "received" | "loaded" | "arrived" | "collected" | "cancelled";
 export type ParcelDTO = {
   id: string; waybillNo: number; routeId: string; origin: string; destination: string; senderName: string; receiverName: string;
-  receiverPhone: string; description: string; fee: number; status: ParcelStatus; soldAt: string;
+  receiverPhone: string; description: string; fee: number; status: ParcelStatus; soldAt: string; arrivedAt: string | null;
 };
 
-export async function listParcels(query: string): Promise<ParcelDTO[]> {
+/** Newest parcels (or a search), or with `waitingOnly` the arrived parcels not yet collected, longest waiting first. */
+export async function listParcels(query: string, waitingOnly = false): Promise<ParcelDTO[]> {
   const supabase = await db();
   let builder = supabase
     .from("tr_parcels")
-    .select("id, waybill_no, route_id, sender_name, receiver_name, receiver_phone, description, fee, status, sold_at, tr_routes(origin, destination)")
-    .order("waybill_no", { ascending: false })
-    .limit(60);
+    .select("id, waybill_no, route_id, sender_name, receiver_name, receiver_phone, description, fee, status, sold_at, arrived_at, tr_routes(origin, destination)");
+  builder = waitingOnly
+    ? builder.eq("status", "arrived").order("arrived_at", { ascending: true }).limit(200)
+    : builder.order("waybill_no", { ascending: false }).limit(60);
   if (query) {
     const waybill = /^\d{1,8}$/.test(query) ? Number(query) : null;
     const digits = query.replace(/[^0-9+]/g, "");
@@ -201,11 +203,11 @@ export async function listParcels(query: string): Promise<ParcelDTO[]> {
       : builder.ilike("receiver_phone", `%${digits}%`);
   }
   const { data } = await builder;
-  type Row = { id: string; waybill_no: number; route_id: string; sender_name: string; receiver_name: string; receiver_phone: string; description: string; fee: number; status: ParcelStatus; sold_at: string; tr_routes: { origin: string; destination: string } };
+  type Row = { id: string; waybill_no: number; route_id: string; sender_name: string; receiver_name: string; receiver_phone: string; description: string; fee: number; status: ParcelStatus; sold_at: string; arrived_at: string | null; tr_routes: { origin: string; destination: string } };
   return ((data ?? []) as unknown as Row[]).map((r) => ({
     id: r.id, waybillNo: r.waybill_no, routeId: r.route_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination,
     senderName: r.sender_name, receiverName: r.receiver_name, receiverPhone: r.receiver_phone, description: r.description,
-    fee: r.fee, status: r.status, soldAt: r.sold_at,
+    fee: r.fee, status: r.status, soldAt: r.sold_at, arrivedAt: r.arrived_at,
   }));
 }
 
@@ -216,18 +218,18 @@ export async function getParcel(id: string): Promise<ParcelSlipDTO | null> {
   const supabase = await db();
   const { data } = await supabase
     .from("tr_parcels")
-    .select("id, waybill_no, route_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, sold_at, tr_routes(origin, destination)")
+    .select("id, waybill_no, route_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, sold_at, arrived_at, tr_routes(origin, destination)")
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
   const r = data as unknown as {
     id: string; waybill_no: number; route_id: string; sender_name: string; sender_phone: string | null; receiver_name: string; receiver_phone: string;
-    description: string; weight_kg: number | null; fee: number; method: string; status: ParcelStatus; sold_at: string; tr_routes: { origin: string; destination: string };
+    description: string; weight_kg: number | null; fee: number; method: string; status: ParcelStatus; sold_at: string; arrived_at: string | null; tr_routes: { origin: string; destination: string };
   };
   return {
     id: r.id, waybillNo: r.waybill_no, routeId: r.route_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination,
     senderName: r.sender_name, senderPhone: r.sender_phone, receiverName: r.receiver_name, receiverPhone: r.receiver_phone,
-    description: r.description, weight: r.weight_kg, fee: r.fee, method: r.method, status: r.status, soldAt: r.sold_at,
+    description: r.description, weight: r.weight_kg, fee: r.fee, method: r.method, status: r.status, soldAt: r.sold_at, arrivedAt: r.arrived_at,
   };
 }
 

@@ -523,5 +523,13 @@
     "empty_seats": "{count} empty seats",
     "full": "{pct}% · fills",
     "low": "{pct}% · low"
+  },
+  "parcelWaiting": {
+    "filter": "Show",
+    "all": "Newest",
+    "waiting": "Waiting to be collected",
+    "hint": "{count, plural, one {1 parcel has arrived and is not collected yet} other {# parcels have arrived and are not collected yet}}, longest waiting first. Over {days} days is flagged.",
+    "none": "No parcel is waiting to be collected.",
+    "since": "{days, plural, =0 {Arrived today} one {Arrived 1 day ago} other {Arrived # days ago}}"
   }
 }

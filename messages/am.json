@@ -470,7 +470,7 @@
     "driver": "ሾፌር፦ {driver}",
     "office": "በቢሮ የተሸጡ ትኬቶች",
     "onboard": "በመኪና ላይ የተሸጡ ትኬቶች",
-    "parcels": "የተጫኑ እቃዎች",
+    "parcels": "የተጫኑ ጭነቶች",
     "tripTotal": "የጉዞው ጠቅላላ",
     "cashToHandOver": "የሚያስረክበው ጥሬ ገንዘብ",
     "footer": "የሚያስረክበው = በመኪና ላይ በጥሬ ገንዘብ የተሸጡ ትኬቶች።",
@@ -499,12 +499,12 @@
   },
   "parcelArrived": {
     "button": "ለተቀባዩ በኤስኤምኤስ ይንገሩ",
-    "text": "{office}፦ ጤና ይስጥልኝ {name}፣ ከ{from} የተላከው እቃዎ (ደረሰኝ {no}) {to} ደርሷል። እባክዎ በዚህ ቁጥር ከቢሯችን ይውሰዱ።"
+    "text": "{office}፦ ጤና ይስጥልኝ {name}፣ ከ{from} የተላከው ጭነትዎ (ቁጥር {no}) {to} ደርሷል። እባክዎ በዚህ ቁጥር ከቢሯችን ይውሰዱ።"
   },
   "cashSummary": {
     "title": "የቀኑን ማጠቃለያ ይላኩ",
     "hint": "ባለቤቱ በሌለበት ጊዜ፦ በቴሌግራም ያጋሩ ወይም ይቅዱ።",
-    "sold": "የተሸጠ፦ {amount} ({tickets} ትኬቶች፣ {parcels} እቃዎች)",
+    "sold": "የተሸጠ፦ {amount} ({tickets} ትኬቶች፣ {parcels} ጭነቶች)",
     "handed": "የገባ፦ {amount}",
     "short": "ጉድለት፦ {amount}",
     "noShort": "ጉድለት የለም"
@@ -523,5 +523,13 @@
     "empty_seats": "{count} ባዶ ወንበሮች",
     "full": "{pct}% · ይሞላል",
     "low": "{pct}% · ዝቅተኛ"
+  },
+  "parcelWaiting": {
+    "filter": "አሳይ",
+    "all": "አዳዲስ",
+    "waiting": "ለመውሰድ የሚጠብቁ",
+    "hint": "{count} ጭነቶች ደርሰው ገና አልተወሰዱም፤ ረጅም ጊዜ የቆየው መጀመሪያ። ከ{days} ቀን በላይ የቆየ ይጠቆማል።",
+    "none": "ለመውሰድ የሚጠብቅ ጭነት የለም።",
+    "since": "{days, plural, =0 {ዛሬ ደርሷል} other {ከ{days} ቀን በፊት ደርሷል}}"
   }
 }

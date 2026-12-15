@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addisTime, addisToday } from "./day";
+import { addDays, addisTime, addisToday, wholeDaysSince } from "./day";
 
 describe("day helpers", () => {
   it("rolls to the next Addis day before UTC midnight", () => {
@@ -12,5 +12,15 @@ describe("day helpers", () => {
   });
   it("shows clock time in Addis", () => {
     expect(addisTime("2026-11-08T05:30:00Z")).toBe("08:30");
+  });
+});
+
+describe("wholeDaysSince", () => {
+  it("counts whole days, never negative, null without a date", () => {
+    const now = Date.parse("2026-12-15T12:00:00Z");
+    expect(wholeDaysSince("2026-12-12T13:00:00Z", now)).toBe(2);
+    expect(wholeDaysSince("2026-12-16T00:00:00Z", now)).toBe(0);
+    expect(wholeDaysSince(null, now)).toBeNull();
+    expect(wholeDaysSince("nope", now)).toBeNull();
   });
 });

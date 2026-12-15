@@ -523,5 +523,13 @@
     "empty_seats": "Teessoo duwwaa {count}",
     "full": "{pct}% · guuta",
     "low": "{pct}% · gadi aanaa"
+  },
+  "parcelWaiting": {
+    "filter": "Agarsiisi",
+    "all": "Haaraa",
+    "waiting": "Kan fudhatamuu eegan",
+    "hint": "Meeshaaleen {count} ga'anii ammaaf hin fudhatamne; kan yeroo dheeraa eege dura. Guyyaa {days} ol kan ture ni agarsiifama.",
+    "none": "Meeshaan fudhatamuu eegu hin jiru.",
+    "since": "{days, plural, =0 {Har'a ga'e} other {Guyyaa {days} dura ga'e}}"
   }
 }

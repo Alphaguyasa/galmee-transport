@@ -10,24 +10,29 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
-import { addDays, addisTime, addisToday } from "@/lib/day";
+import { addDays, addisTime, addisToday, wholeDaysSince } from "@/lib/day";
 import { formatBirr } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { smsHref } from "@/lib/share-links";
 import { listBoard, listParcels, listSetup } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
 const queryParam = z.string().trim().max(40);
+/** An arrived parcel waiting longer than this many days is flagged. */
+const WAIT_FLAG_DAYS = 3;
 
-export default async function ParcelsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
+export default async function ParcelsPage({ searchParams }: { searchParams: Promise<{ q?: string; waiting?: string }> }) {
+  const { q, waiting } = await searchParams;
   const query = queryParam.safeParse(q ?? "").data ?? "";
+  const waitingOnly = waiting === "1" && !query;
   const today = addisToday();
-  const [t, tMethods, tStatus, tWaybill, { routes }, parcels, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive] = await Promise.all([
+  const [t, tMethods, tStatus, tWaybill, { routes }, parcels, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive, tWait] = await Promise.all([
     getTranslations("parcels"), getTranslations("methods"), getTranslations("parcelStatus"), getTranslations("waybill"),
-    listSetup(), listParcels(query), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"),
+    listSetup(), listParcels(query, waitingOnly), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"), getTranslations("parcelWaiting"),
   ]);
   const open = [...todayBoard, ...tomorrowBoard].filter((d) => d.status === "scheduled" || d.status === "boarding");
   const canManage = profile.role !== "staff";
+  const daysWaiting = (at: string | null) => wholeDaysSince(at);
 
   return (
     <div className="grid gap-6">
@@ -40,8 +45,20 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
         <Button type="submit" size="lg">{t("searchAction")}</Button>
       </form>
 
+      {!query ? (
+        <nav className="flex flex-wrap gap-2" aria-label={tWait("filter")}>
+          <Link href="/parcels" aria-current={!waitingOnly ? "page" : undefined} className={cn(buttonVariants({ variant: waitingOnly ? "outline" : "default" }), waitingOnly && "bg-card")}>
+            {tWait("all")}
+          </Link>
+          <Link href="/parcels?waiting=1" aria-current={waitingOnly ? "page" : undefined} className={cn(buttonVariants({ variant: waitingOnly ? "default" : "outline" }), !waitingOnly && "bg-card")}>
+            {tWait("waiting")}
+          </Link>
+        </nav>
+      ) : null}
+      {waitingOnly && parcels.length > 0 ? <p className="text-sm text-muted-foreground">{tWait("hint", { count: parcels.length, days: WAIT_FLAG_DAYS })}</p> : null}
+
       {parcels.length === 0 ? (
-        <p className="text-muted-foreground">{query ? t("noMatch") : t("empty")}</p>
+        <p className="text-muted-foreground">{waitingOnly ? tWait("none") : query ? t("noMatch") : t("empty")}</p>
       ) : (
         <ul>
           {parcels.map((p) => {
@@ -55,6 +72,11 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
                 <p className="num text-sm">{p.origin} → {p.destination} · {formatBirr(p.fee, locale)}</p>
                 <p className="text-sm">{p.description}</p>
                 <p className="num text-sm text-muted-foreground">{p.senderName} → {p.receiverName} · {p.receiverPhone}</p>
+                {p.status === "arrived" && daysWaiting(p.arrivedAt) !== null ? (
+                  <p className={`text-sm ${(daysWaiting(p.arrivedAt) ?? 0) > WAIT_FLAG_DAYS ? "font-semibold text-urgent" : "text-muted-foreground"}`}>
+                    {tWait("since", { days: daysWaiting(p.arrivedAt) ?? 0 })}
+                  </p>
+                ) : null}
                 <Link href={`/parcels/${p.id}/waybill`} className="justify-self-start text-sm text-primary underline underline-offset-4">
                   {tWaybill("printLink")}
                 </Link>
