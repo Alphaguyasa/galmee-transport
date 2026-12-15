@@ -171,6 +171,7 @@ export async function setParcelStatusAction(_prev: ActionState, formData: FormDa
   const result = await dal.setParcelStatus(parsed.data.parcel, parsed.data.status, parsed.data.departure);
   if (!result.ok) return { error: result.error };
   revalidatePath("/parcels");
+  if (parsed.data.departure) revalidatePath(`/departures/${parsed.data.departure}`);
   return { done: true };
 }
 

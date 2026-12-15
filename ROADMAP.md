@@ -57,6 +57,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] An empty day can be scheduled like the day before or the same day last week (same routes, buses, drivers, times and fares; times already past and departures the day has are left out)
 - [x] Cash handover per seller and per vehicle
 - [x] Parcel (cargo) register
+- [x] A boarding departure lists the parcels waiting for its route (oldest first) and loads each on this bus with one tap
 - [x] Daily route report
 - [x] Migration: tr_routes
 - [x] Migration: tr_vehicles

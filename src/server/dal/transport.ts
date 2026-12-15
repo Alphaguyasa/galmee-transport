@@ -186,6 +186,20 @@ export async function listDepartureParcels(departureId: string): Promise<{ fee: 
   return ((data ?? []) as { fee: number; method: string }[]).map((p) => ({ fee: Number(p.fee), method: p.method }));
 }
 
+/** Parcels received for a route and not yet loaded on a bus, oldest first, for loading at boarding. */
+export async function listParcelsToLoad(routeId: string): Promise<{ id: string; waybillNo: number; receiverName: string; description: string; weight: number | null }[]> {
+  const supabase = await db();
+  const { data } = await supabase
+    .from("tr_parcels")
+    .select("id, waybill_no, receiver_name, description, weight_kg")
+    .eq("route_id", routeId)
+    .eq("status", "received")
+    .order("sold_at")
+    .limit(100);
+  type Row = { id: string; waybill_no: number; receiver_name: string; description: string; weight_kg: number | null };
+  return ((data ?? []) as Row[]).map((r) => ({ id: r.id, waybillNo: r.waybill_no, receiverName: r.receiver_name, description: r.description, weight: r.weight_kg }));
+}
+
 export async function sellTicket(input: {
   departure: string; seat: number; phone: string; name: string; method: string; channel: string; clientRef: string;
 }): Promise<Result<string>> {

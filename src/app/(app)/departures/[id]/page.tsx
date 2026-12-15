@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClipboardList, Printer, ReceiptText } from "lucide-react";
 import { z } from "zod";
-import { setDepartureStatusAction, voidTicketAction } from "@/actions/transport";
+import { setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
 import { Roll } from "@/components/transport/roll";
 import { SaleForm } from "@/components/transport/sale-form";
@@ -13,7 +13,7 @@ import type { Locale } from "@/i18n/config";
 import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
-import { getDeparture, type DepartureStatus } from "@/server/dal/transport";
+import { getDeparture, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
 const NEXT: Record<DepartureStatus, ("boarding" | "departed" | "arrived")[]> = {
@@ -35,6 +35,9 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const { departure: d, tickets } = found;
   const canManage = profile.role !== "staff";
   const canSell = d.status === "scheduled" || d.status === "boarding" || d.status === "departed";
+  const canLoad = d.status === "scheduled" || d.status === "boarding";
+  // Parcels for this route still at the office; a failed read only hides the section.
+  const [toLoad, tLoad] = await Promise.all([canLoad ? listParcelsToLoad(d.routeId).catch(() => []) : Promise.resolve([]), getTranslations("loadParcels")]);
   const canCancel = canManage && (d.status === "scheduled" || d.status === "boarding") && tickets.length === 0;
 
   return (
@@ -74,6 +77,31 @@ export default async function DeparturePage({ params, searchParams }: { params: 
           </ActionForm>
         ) : null}
       </div>
+
+      {toLoad.length > 0 ? (
+        <details className="rounded-md border bg-card p-3">
+          <summary className="flex min-h-10 cursor-pointer items-center font-semibold">{tLoad("title", { count: toLoad.length })}</summary>
+          <p className="pb-1 text-sm text-muted-foreground">{tLoad("hint")}</p>
+          <ul className="grid">
+            {toLoad.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-t py-2 text-sm">
+                <span className="grid min-w-0 gap-0.5">
+                  <span className="num font-semibold">{tLoad("waybill", { no: p.waybillNo })}</span>
+                  <span className="break-words text-muted-foreground">
+                    {p.receiverName} · {p.description}
+                    {p.weight ? ` · ${tLoad("kg", { kg: p.weight })}` : ""}
+                  </span>
+                </span>
+                <ActionForm action={setParcelStatusAction} submitLabel={tLoad("load")} variant="outline">
+                  <input type="hidden" name="parcel" value={p.id} />
+                  <input type="hidden" name="status" value="loaded" />
+                  <input type="hidden" name="departure" value={d.id} />
+                </ActionForm>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
 
       {canSell ? (
         <SaleForm key={soldSeat ?? 0} departure={d.id} seats={d.seats} taken={tickets.map((x) => x.seat)} canOnboard={d.status === "departed"} />

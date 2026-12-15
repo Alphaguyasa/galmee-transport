@@ -582,5 +582,12 @@
     "open": "ammallee karaa irra",
     "hours": "Sa'aatii {hours}",
     "trips": "Imala {count}"
+  },
+  "loadParcels": {
+    "title": "Meeshaalee {count} karaa kanaaf eegan",
+    "hint": "Osoo awtobisichi hin ka'in itti fe'aa.",
+    "waybill": "Meeshaa lak. {no}",
+    "kg": "{kg} kg",
+    "load": "Awtobisii kana irratti fe'i"
   }
 }

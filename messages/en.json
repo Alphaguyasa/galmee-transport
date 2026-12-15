@@ -582,5 +582,12 @@
     "open": "still on the road",
     "hours": "{hours} h",
     "trips": "{count, plural, one {1 trip} other {# trips}}"
+  },
+  "loadParcels": {
+    "title": "{count, plural, one {1 parcel waiting for this route} other {# parcels waiting for this route}}",
+    "hint": "Load them on this bus before it leaves.",
+    "waybill": "Parcel no. {no}",
+    "kg": "{kg} kg",
+    "load": "Load on this bus"
   }
 }
