@@ -96,14 +96,18 @@
     "already_reversed": "Kun duraan deebifameera.",
     "route_exists": "Daandiin kun duraan jira.",
     "plate_taken": "Awtobusiin gabatee kana qabu duraan jira.",
-    "driver_exists": "Konkolaachisaan maqaa kana qabu duraan jira."
+    "driver_exists": "Konkolaachisaan maqaa kana qabu duraan jira.",
+    "nothing_to_copy": "Kan garagalfamu hin jiru: guyyaan sun imala hin qabu ture, ykn guyyaan kun duraan qaba."
   },
   "board": {
     "title": "Ka'umsa",
     "schedule": "Ka'umsa haaraa",
     "empty": "Guyyaa kanaaf ka'umsi hin jiru.",
     "emptyManager": "Guyyaa kanaaf ka'umsi hin jiru. Teessoo gurguruu jalqabuuf ka'umsa galchi.",
-    "seatsSold": "Teessoo {seats} keessaa {sold} gurgurameera"
+    "seatsSold": "Teessoo {seats} keessaa {sold} gurgurameera",
+    "copyTitle": "Guyyaa kana akka guyyaa duraa karoorsi",
+    "copyHint": "Karaa, awtobisii, konkolaachiftoota, sa'aatii fi gatii wal fakkaatu. Booda kamiyyuu jijjiiruu ykn haquu dandeessu.",
+    "copyFrom": "Akka {date}"
   },
   "departureStatus": {
     "scheduled": "Karoorfameera",

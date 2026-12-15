@@ -29,6 +29,7 @@ export type DepartureDTO = {
   vehicle: string;
   vehicleId: string;
   driver: string | null;
+  driverId: string | null;
   departsAt: string;
   fare: number;
   seats: number;
@@ -37,10 +38,10 @@ export type DepartureDTO = {
 };
 
 const DEPARTURE_COLUMNS =
-  "id, route_id, vehicle_id, departs_at, fare, seats, status, tr_routes(origin, destination), tr_vehicles(plate, name), tr_drivers(name)";
+  "id, route_id, vehicle_id, driver_id, departs_at, fare, seats, status, tr_routes(origin, destination), tr_vehicles(plate, name), tr_drivers(name)";
 
 type DepartureRow = {
-  id: string; route_id: string; vehicle_id: string; departs_at: string; fare: number; seats: number; status: DepartureStatus;
+  id: string; route_id: string; vehicle_id: string; driver_id: string | null; departs_at: string; fare: number; seats: number; status: DepartureStatus;
   tr_routes: { origin: string; destination: string };
   tr_vehicles: { plate: string; name: string | null };
   tr_drivers: { name: string } | null;
@@ -49,7 +50,7 @@ type DepartureRow = {
 function toDeparture(r: DepartureRow, sold: number): DepartureDTO {
   return {
     id: r.id, routeId: r.route_id, vehicleId: r.vehicle_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination,
-    vehicle: r.tr_vehicles.name ?? r.tr_vehicles.plate, driver: r.tr_drivers?.name ?? null,
+    vehicle: r.tr_vehicles.name ?? r.tr_vehicles.plate, driver: r.tr_drivers?.name ?? null, driverId: r.driver_id,
     departsAt: r.departs_at, fare: r.fare, seats: r.seats, sold, status: r.status,
   };
 }

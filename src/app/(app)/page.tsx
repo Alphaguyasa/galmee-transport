@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Bus, CheckCircle2, Clock, DoorOpen, Navigation, TriangleAlert, Tv, XCircle } from "lucide-react";
+import { copyDeparturesAction } from "@/actions/transport";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListSheet } from "@/components/galmee/list-row";
 import { StatusBadge } from "@/components/galmee/status-badge";
+import { ActionForm } from "@/components/transport/action-form";
 import { DayNav } from "@/components/transport/day-nav";
 import { Roll } from "@/components/transport/roll";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisTime, addisToday } from "@/lib/day";
+import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
 import { yesterdayBrief } from "@/lib/yesterday-buses";
 import { busReportRange, listBoard, reconcile } from "@/server/dal/transport";
@@ -86,11 +89,27 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         </details>
       ) : null}
       {departures.length === 0 ? (
-        <EmptyState
-          icon={Bus}
-          message={canManage ? t("emptyManager") : t("empty")}
-          action={canManage ? <Link href="/departures/new" className={buttonVariants()}>{t("schedule")}</Link> : undefined}
-        />
+        <>
+          <EmptyState
+            icon={Bus}
+            message={canManage ? t("emptyManager") : t("empty")}
+            action={canManage ? <Link href="/departures/new" className={buttonVariants()}>{t("schedule")}</Link> : undefined}
+          />
+          {canManage && day >= addisToday() ? (
+            <section className="grid gap-2 rounded-md border bg-card p-3" aria-labelledby="copy-day-title">
+              <h2 id="copy-day-title" className="font-semibold">{t("copyTitle")}</h2>
+              <p className="text-sm text-muted-foreground">{t("copyHint")}</p>
+              <div className="flex flex-wrap gap-2">
+                {[addDays(day, -1), addDays(day, -7)].map((from) => (
+                  <ActionForm key={from} action={copyDeparturesAction} submitLabel={t("copyFrom", { date: formatEthiopianDate(from, locale, { withEra: false }) })} variant="outline">
+                    <input type="hidden" name="from" value={from} />
+                    <input type="hidden" name="to" value={day} />
+                  </ActionForm>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </>
       ) : (
         <ListSheet>
           {departures.map((d) => {

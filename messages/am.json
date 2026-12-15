@@ -96,14 +96,18 @@
     "already_reversed": "ይህ አስቀድሞ ተመልሷል።",
     "route_exists": "ይህ መስመር አስቀድሞ አለ።",
     "plate_taken": "ይህ ሰሌዳ ያለው አውቶቡስ አስቀድሞ አለ።",
-    "driver_exists": "ይህ ስም ያለው ሹፌር አስቀድሞ አለ።"
+    "driver_exists": "ይህ ስም ያለው ሹፌር አስቀድሞ አለ።",
+    "nothing_to_copy": "የሚቀዳ የለም፦ ያ ቀን ጉዞ አልነበረውም፣ ወይም ይህ ቀን አስቀድሞ አለው።"
   },
   "board": {
     "title": "መነሻዎች",
     "schedule": "አዲስ መነሻ",
     "empty": "ለዚህ ቀን መነሻ የለም።",
     "emptyManager": "ለዚህ ቀን መነሻ የለም። ወንበር መሸጥ ለመጀመር መነሻ ያስገቡ።",
-    "seatsSold": "ከ{seats} ወንበር {sold} ተሽጧል"
+    "seatsSold": "ከ{seats} ወንበር {sold} ተሽጧል",
+    "copyTitle": "ይህን ቀን እንደ ቀደመው ቀን ያቅዱ",
+    "copyHint": "ያው መስመሮች፣ አውቶቡሶች፣ ሾፌሮች፣ ሰዓቶችና ዋጋዎች። ከዚያ በኋላ ማንኛውንም መቀየር ወይም መሰረዝ ይችላሉ።",
+    "copyFrom": "እንደ {date}"
   },
   "departureStatus": {
     "scheduled": "ታቅዷል",

@@ -96,14 +96,18 @@
     "already_reversed": "This has already been reversed.",
     "route_exists": "That route already exists.",
     "plate_taken": "A bus with that plate already exists.",
-    "driver_exists": "A driver with that name already exists."
+    "driver_exists": "A driver with that name already exists.",
+    "nothing_to_copy": "Nothing to copy: that day had no departures, or this day already has them."
   },
   "board": {
     "title": "Departures",
     "schedule": "New departure",
     "empty": "No departures for this day.",
     "emptyManager": "No departures for this day. Add a departure to start selling seats.",
-    "seatsSold": "{sold} of {seats} seats sold"
+    "seatsSold": "{sold} of {seats} seats sold",
+    "copyTitle": "Schedule this day like an earlier one",
+    "copyHint": "The same routes, buses, drivers, times and fares. You can change or cancel any of them afterwards.",
+    "copyFrom": "Same as {date}"
   },
   "departureStatus": {
     "scheduled": "Scheduled",

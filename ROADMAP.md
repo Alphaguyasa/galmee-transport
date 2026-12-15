@@ -52,6 +52,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 - [x] Ticket sale (route, departure, seat, passenger phone)
 - [x] Departure board
+- [x] An empty day can be scheduled like the day before or the same day last week (same routes, buses, drivers, times and fares; times already past and departures the day has are left out)
 - [x] Cash handover per seller and per vehicle
 - [x] Parcel (cargo) register
 - [x] Daily route report

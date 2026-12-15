@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as dal from "@/server/dal/transport";
+import { planCopy } from "@/lib/copy-departures";
+import { addisTime, addisToday } from "@/lib/day";
 import { IMPORT_KINDS, MAX_IMPORT_CHARS, planSetupImport, type BusRow, type DriverRow, type ImportKind, type RouteRow } from "@/lib/setup-import";
 import { getSession, getUserId } from "@/server/dal/session";
 import {
+  daySchema,
   departureSchema,
   departureStatusSchema,
   driverSchema,
@@ -86,6 +89,32 @@ export async function scheduleDepartureAction(_prev: ActionState, formData: Form
   if (!result.ok) return { error: result.error };
   revalidatePath("/");
   redirect(`/departures/${result.data}`);
+}
+
+/**
+ * Schedules a day like an earlier one (same routes, buses, drivers, times and fares). Only into
+ * today or a later day; departures the day already has are not added twice.
+ */
+export async function copyDeparturesAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireManager();
+  if (denied) return denied;
+  const from = daySchema.safeParse(formData.get("from"));
+  const to = daySchema.safeParse(formData.get("to"));
+  if (!from.success || !to.success || to.data < addisToday() || from.data === to.data) return { error: "form" };
+  const [source, existing] = await Promise.all([dal.listBoard(from.data), dal.listBoard(to.data)]);
+  const asDay = (d: dal.DepartureDTO) => ({ routeId: d.routeId, vehicleId: d.vehicleId, driverId: d.driverId, time: addisTime(d.departsAt), fare: d.fare, status: d.status });
+  // Times already gone today cannot be scheduled; they are left out rather than refused one by one.
+  const now = Date.now();
+  const plan = planCopy(source.map(asDay), existing.map(asDay), to.data).filter((p) => Date.parse(p.departsAt) > now);
+  if (plan.length === 0) return { error: "nothing_to_copy" };
+  let failed: string | null = null;
+  for (const p of plan) {
+    const result = await dal.scheduleDeparture(p);
+    if (!result.ok && !failed) failed = result.error;
+  }
+  revalidatePath("/");
+  if (failed) return { error: failed };
+  redirect(`/?day=${to.data}`);
 }
 
 export async function addRouteAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
