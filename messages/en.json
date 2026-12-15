@@ -478,5 +478,13 @@
     "cashierSigns": "Received by (signature):",
     "print": "Print slip",
     "back": "Back to the departure"
+  },
+  "yesterday": {
+    "title": "Yesterday per bus",
+    "summary": "{tickets} tickets · {takings}",
+    "short": "{count, plural, one {1 bus was short at the count: {amount}} other {# buses were short at the count: {amount}}}",
+    "line": "{trips, plural, one {1 trip} other {# trips}}, {tickets} tickets",
+    "fill": "{pct}% full",
+    "busShort": "short {amount}"
   }
 }

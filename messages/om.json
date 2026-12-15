@@ -478,5 +478,13 @@
     "cashierSigns": "Kan fudhate (mallattoo):",
     "print": "Waraqaa maxxansi",
     "back": "Gara imalaatti deebi'i"
+  },
+  "yesterday": {
+    "title": "Kaleessa awtobisiidhaan",
+    "summary": "Tikeetii {tickets} · {takings}",
+    "short": "Awtobisoonni {count} lakkoofsa herregaa irratti hir'ataniiru: {amount}",
+    "line": "Imala {trips}, tikeetii {tickets}",
+    "fill": "{pct}% guutame",
+    "busShort": "hir'ina {amount}"
   }
 }

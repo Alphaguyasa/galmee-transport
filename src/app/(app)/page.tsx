@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Bus, CheckCircle2, Clock, DoorOpen, Navigation, Tv, XCircle } from "lucide-react";
+import { Bus, CheckCircle2, Clock, DoorOpen, Navigation, TriangleAlert, Tv, XCircle } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListSheet } from "@/components/galmee/list-row";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { DayNav } from "@/components/transport/day-nav";
 import { Roll } from "@/components/transport/roll";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
-import { addisTime, addisToday } from "@/lib/day";
+import { addDays, addisTime, addisToday } from "@/lib/day";
 import { formatBirr } from "@/lib/money";
-import { listBoard } from "@/server/dal/transport";
+import { yesterdayBrief } from "@/lib/yesterday-buses";
+import { busReportRange, listBoard, reconcile } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 
@@ -28,6 +30,14 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const locale = (await getLocale()) as Locale;
   const [t, tStatus, tTv, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), listBoard(day), getSession()]);
   const canManage = profile.role !== "staff";
+  // Owner and manager, on today's board: yesterday per bus. A failing report leaves the section out, never the page.
+  const yesterday = addDays(addisToday(), -1);
+  const brief =
+    canManage && day === addisToday()
+      ? await Promise.all([busReportRange(yesterday, yesterday), reconcile(yesterday), getTranslations("yesterday")])
+          .then(([buses, counts, tY]) => ({ data: yesterdayBrief(buses, counts.filter((c) => c.kind === "vehicle")), tY }))
+          .catch(() => null)
+      : null;
 
   return (
     <div className="grid gap-4">
@@ -35,7 +45,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
         {canManage ? (
           <div className="flex gap-2">
-            <Link href="/board" className={buttonVariants({ variant: "outline", className: "hidden md:inline-flex" })}>
+            <Link href="/board" className={cn(buttonVariants({ variant: "outline" }), "hidden md:inline-flex")}>
               <Tv aria-hidden />
               {tTv("open")}
             </Link>
@@ -44,6 +54,37 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         ) : null}
       </div>
       <DayNav path="/" day={day} />
+      {brief && brief.data.buses.length > 0 ? (
+        <details className="rounded-md border bg-card p-3" open={brief.data.shortBuses > 0}>
+          <summary className="flex min-h-10 cursor-pointer flex-wrap items-center gap-x-2 font-semibold">
+            {brief.tY("title")}
+            <span className="num font-normal text-muted-foreground">
+              {brief.tY("summary", { tickets: brief.data.tickets, takings: formatBirr(brief.data.takings, locale) })}
+            </span>
+          </summary>
+          {brief.data.shortBuses > 0 ? (
+            <p className="mt-1 flex items-start gap-2 text-sm font-semibold text-urgent">
+              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {brief.tY("short", { count: brief.data.shortBuses, amount: formatBirr(brief.data.short, locale) })}
+            </p>
+          ) : null}
+          <ul className="mt-2 grid">
+            {brief.data.buses.map((b) => (
+              <li key={b.vehicleId} className="grid gap-0.5 border-t py-2 text-sm">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="min-w-0 font-medium break-words">{b.label}</span>
+                  <span className="num font-semibold">{formatBirr(b.takings, locale)}</span>
+                </span>
+                <span className="num text-muted-foreground">
+                  {brief.tY("line", { trips: b.departures, tickets: b.tickets })}
+                  {b.fill !== null ? ` · ${brief.tY("fill", { pct: b.fill })}` : ""}
+                  {b.short > 0 ? <span className="font-semibold text-urgent">{` · ${brief.tY("busShort", { amount: formatBirr(b.short, locale) })}`}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {departures.length === 0 ? (
         <EmptyState
           icon={Bus}

@@ -478,5 +478,13 @@
     "cashierSigns": "የተቀበለው (ፊርማ)፦",
     "print": "ወረቀቱን አትም",
     "back": "ወደ ጉዞው ተመለስ"
+  },
+  "yesterday": {
+    "title": "ትናንት በአውቶቡስ",
+    "summary": "{tickets} ትኬቶች · {takings}",
+    "short": "{count} አውቶቡሶች በሂሳብ ቆጠራ ጎድለዋል፦ {amount}",
+    "line": "{trips} ጉዞ፣ {tickets} ትኬቶች",
+    "fill": "{pct}% ሞልቷል",
+    "busShort": "ጉድለት {amount}"
   }
 }

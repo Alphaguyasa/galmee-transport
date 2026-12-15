@@ -14,6 +14,7 @@
 - [ ] Parcel arrival SMS wiring
 - [x] Route and bus report by Ethiopian month, with CSV export
 - [ ] Owner evening Telegram: takings and shorts per bus
+- [x] Yesterday per bus on today's departures screen (owner and manager): trips, tickets, takings, how full each bus ran and any cash short at the count, short buses first
 - [x] Staff invite and roles (invite by code or link, change role, deactivate)
 - [x] Per-seller shortage history (last 7, 14 or 30 days: days short, total short, day by day)
 - [x] Departure manifest print (passenger list for the driver and road checks)
