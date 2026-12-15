@@ -461,5 +461,22 @@
     "print": "ደረሰኝ አትም",
     "back": "ወደ ዕቃዎች ተመለስ",
     "printLink": "ደረሰኝ አትም"
+  },
+  "settlement": {
+    "open": "የሾፌር ሂሳብ ወረቀት",
+    "title": "የጉዞ ሂሳብ",
+    "departs": "የሚነሳው {time}",
+    "bus": "አውቶቡስ፦ {bus}",
+    "driver": "ሾፌር፦ {driver}",
+    "office": "በቢሮ የተሸጡ ትኬቶች",
+    "onboard": "በመኪና ላይ የተሸጡ ትኬቶች",
+    "parcels": "የተጫኑ እቃዎች",
+    "tripTotal": "የጉዞው ጠቅላላ",
+    "cashToHandOver": "የሚያስረክበው ጥሬ ገንዘብ",
+    "footer": "የሚያስረክበው = በመኪና ላይ በጥሬ ገንዘብ የተሸጡ ትኬቶች።",
+    "driverSigns": "ሾፌር (ፊርማ)፦",
+    "cashierSigns": "የተቀበለው (ፊርማ)፦",
+    "print": "ወረቀቱን አትም",
+    "back": "ወደ ጉዞው ተመለስ"
   }
 }

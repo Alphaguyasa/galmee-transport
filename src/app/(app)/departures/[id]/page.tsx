@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ClipboardList, Printer } from "lucide-react";
+import { ClipboardList, Printer, ReceiptText } from "lucide-react";
 import { z } from "zod";
 import { setDepartureStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
@@ -28,8 +28,8 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const [{ id }, { sold }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
   const soldSeat = z.coerce.number().int().min(1).max(80).safeParse(sold).data;
-  const [found, t, tStatus, tMethods, tManifest, tTicket, { profile }, locale] = await Promise.all([
-    getDeparture(id), getTranslations("sale"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>,
+  const [found, t, tStatus, tMethods, tManifest, tTicket, { profile }, locale, tSettle] = await Promise.all([
+    getDeparture(id), getTranslations("sale"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -85,10 +85,16 @@ export default async function DeparturePage({ params, searchParams }: { params: 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold">{t("ticketsTitle")}</h2>
           {tickets.length > 0 ? (
-            <Link href={`/departures/${d.id}/manifest`} className={buttonVariants({ variant: "outline" })}>
-              <ClipboardList aria-hidden />
-              {tManifest("open")}
-            </Link>
+            <span className="flex flex-wrap gap-2">
+              <Link href={`/departures/${d.id}/manifest`} className={buttonVariants({ variant: "outline" })}>
+                <ClipboardList aria-hidden />
+                {tManifest("open")}
+              </Link>
+              <Link href={`/departures/${d.id}/settlement`} className={buttonVariants({ variant: "outline" })}>
+                <ReceiptText aria-hidden />
+                {tSettle("open")}
+              </Link>
+            </span>
           ) : null}
         </div>
         {tickets.length === 0 ? (

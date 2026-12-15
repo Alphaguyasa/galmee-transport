@@ -81,6 +81,13 @@ export async function getDeparture(id: string): Promise<{ departure: DepartureDT
   return { departure: toDeparture(data as unknown as DepartureRow, tickets.length), tickets };
 }
 
+/** Parcels loaded on a departure (cancelled ones left out): fee and how it was paid. */
+export async function listDepartureParcels(departureId: string): Promise<{ fee: number; method: string }[]> {
+  const supabase = await db();
+  const { data } = await supabase.from("tr_parcels").select("fee, method, status").eq("departure_id", departureId).neq("status", "cancelled");
+  return ((data ?? []) as { fee: number; method: string }[]).map((p) => ({ fee: Number(p.fee), method: p.method }));
+}
+
 export async function sellTicket(input: {
   departure: string; seat: number; phone: string; name: string; method: string; channel: string; clientRef: string;
 }): Promise<Result<string>> {

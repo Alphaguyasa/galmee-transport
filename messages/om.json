@@ -461,5 +461,22 @@
     "print": "Waraqaa maxxansi",
     "back": "Gara meeshaaleetti deebi'i",
     "printLink": "Waraqaa maxxansi"
+  },
+  "settlement": {
+    "open": "Waraqaa herrega konkolaachisaa",
+    "title": "Herrega imalaa",
+    "departs": "Ka'umsa {time}",
+    "bus": "Awtobisii: {bus}",
+    "driver": "Konkolaachisaa: {driver}",
+    "office": "Tikeetii waajjiratti gurguraman",
+    "onboard": "Tikeetii konkolaataa irratti gurguraman",
+    "parcels": "Meeshaalee fe'aman",
+    "tripTotal": "Waliigala imalaa",
+    "cashToHandOver": "Maallaqa callaa kan dabarfamu",
+    "footer": "Kan dabarfamu = tikeetii konkolaataa irratti callaan gurguraman.",
+    "driverSigns": "Konkolaachisaa (mallattoo):",
+    "cashierSigns": "Kan fudhate (mallattoo):",
+    "print": "Waraqaa maxxansi",
+    "back": "Gara imalaatti deebi'i"
   }
 }

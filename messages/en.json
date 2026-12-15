@@ -461,5 +461,22 @@
     "print": "Print waybill",
     "back": "Back to parcels",
     "printLink": "Print waybill"
+  },
+  "settlement": {
+    "open": "Driver settlement slip",
+    "title": "Trip settlement",
+    "departs": "Departs {time}",
+    "bus": "Bus: {bus}",
+    "driver": "Driver: {driver}",
+    "office": "Tickets at the office",
+    "onboard": "Tickets on the bus",
+    "parcels": "Parcels carried",
+    "tripTotal": "Trip total",
+    "cashToHandOver": "Cash to hand over",
+    "footer": "Cash to hand over = tickets sold on the bus and paid in cash.",
+    "driverSigns": "Driver (signature):",
+    "cashierSigns": "Received by (signature):",
+    "print": "Print slip",
+    "back": "Back to the departure"
   }
 }
