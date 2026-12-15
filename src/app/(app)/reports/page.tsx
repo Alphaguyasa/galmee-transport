@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Download } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DayNav } from "@/components/transport/day-nav";
 import type { Locale } from "@/i18n/config";
@@ -37,7 +37,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const params = await searchParams;
-  const t = await getTranslations("report");
+  const [t, tTimes] = await Promise.all([getTranslations("report"), getTranslations("times")]);
   const view = params.view === "month" || params.view === "week" ? params.view : "day";
 
   return (
@@ -48,6 +48,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <ViewLink href="/reports?view=week" active={view === "week"}>{t("viewWeek")}</ViewLink>
         <ViewLink href="/reports?view=month" active={view === "month"}>{t("viewMonth")}</ViewLink>
       </nav>
+      <Link href="/reports/times" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
+        <Clock aria-hidden className="size-4 shrink-0" />
+        {tTimes("link")}
+      </Link>
       {view === "month" ? <MonthReport raw={params.month} /> : view === "week" ? <WeekReport raw={params.end} /> : <DayReport raw={params.day} />}
       {profile.role === "owner" ? <ExportAll /> : null}
     </div>

@@ -508,5 +508,20 @@
     "handed": "Handed in: {amount}",
     "short": "Short: {amount}",
     "noShort": "Nobody short"
+  },
+  "times": {
+    "link": "Departure times: which times fill and which run half empty",
+    "title": "Departure times",
+    "back": "Back to reports",
+    "period": "{from} to {to}",
+    "hint": "Each route by clock time. Under {low}% full is flagged; {full}% or more means people may be turned away.",
+    "window": "Period",
+    "lastDays": "Last {days} days",
+    "empty": "No trips ran in this period.",
+    "trips": "{count, plural, one {1 trip} other {# trips}}",
+    "avgSold": "{sold} sold on average",
+    "empty_seats": "{count} empty seats",
+    "full": "{pct}% · fills",
+    "low": "{pct}% · low"
   }
 }

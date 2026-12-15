@@ -66,6 +66,29 @@ export async function listBoard(day: string): Promise<DepartureDTO[]> {
   return rows.map((r) => toDeparture(r, sold.get(r.id) ?? 0));
 }
 
+/** Departures leaving between two days (Addis days, inclusive) with seats sold, for the departure-times report. */
+export async function listDeparturesRange(from: string, to: string): Promise<{ routeId: string; origin: string; destination: string; departsAt: string; seats: number; sold: number; status: DepartureStatus }[]> {
+  const supabase = await db();
+  const [deps, tickets] = await Promise.all([
+    supabase.from("tr_departures").select(DEPARTURE_COLUMNS).gte("departs_day", from).lte("departs_day", to).order("departs_at").limit(5000),
+    supabase
+      .from("tr_tickets")
+      .select("departure_id, tr_departures!inner(departs_day)")
+      .gte("tr_departures.departs_day", from)
+      .lte("tr_departures.departs_day", to)
+      .is("voided_at", null)
+      .limit(100000),
+  ]);
+  if (deps.error) throw new Error(deps.error.message);
+  if (tickets.error) throw new Error(tickets.error.message);
+  const sold = new Map<string, number>();
+  for (const t of (tickets.data ?? []) as { departure_id: string }[]) sold.set(t.departure_id, (sold.get(t.departure_id) ?? 0) + 1);
+  return ((deps.data ?? []) as unknown as DepartureRow[]).map((r) => ({
+    routeId: r.route_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination, departsAt: r.departs_at,
+    seats: r.seats, sold: sold.get(r.id) ?? 0, status: r.status,
+  }));
+}
+
 export type TicketDTO = { id: string; seat: number; phone: string | null; name: string | null; method: string; channel: "office" | "onboard"; fare: number };
 
 export async function getDeparture(id: string): Promise<{ departure: DepartureDTO; tickets: TicketDTO[] } | null> {

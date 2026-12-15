@@ -14,6 +14,7 @@
 - [ ] Parcel arrival SMS wiring
 - [x] Until the SMS sender is live: the ticket can be sent to the passenger as a message from the office phone (SMS, Telegram or copy), and an arrived parcel has a "tell the receiver" SMS from the office phone
 - [x] Route and bus report by Ethiopian month, with CSV export
+- [x] Departure times report (owner and manager): per route and clock time over the last 14, 30 or 60 days, trips, seats sold on average, empty seats and how full; times that fill and times under 40% flagged
 - [ ] Owner evening Telegram: takings and shorts per bus
 - [x] Until the evening Telegram is automatic: the day's cash summary (sold, handed in, short and who was short) as a message from the cash screen, shared to Telegram or copied
 - [x] Yesterday per bus on today's departures screen (owner and manager): trips, tickets, takings, how full each bus ran and any cash short at the count, short buses first

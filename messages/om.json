@@ -508,5 +508,20 @@
     "handed": "Kan galfame: {amount}",
     "short": "Hir'ina: {amount}",
     "noShort": "Hir'inni hin jiru"
+  },
+  "times": {
+    "link": "Sa'aatii ka'umsaa: kamtu guuta, kamtu walakkaa duwwaa deema",
+    "title": "Sa'aatii ka'umsaa",
+    "back": "Gara gabaasaatti",
+    "period": "{from} hanga {to}",
+    "hint": "Karaa tokkoon tokkoon sa'aatiin. {low}% gadi kan guutame ni agarsiifama; {full}% fi isaa ol jechuun namoonni deebi'uu danda'u.",
+    "window": "Yeroo",
+    "lastDays": "Guyyoota {days} darban",
+    "empty": "Yeroo kana keessa imalli hin jiru.",
+    "trips": "Imala {count}",
+    "avgSold": "Giddugaleessaan {sold} gurgurame",
+    "empty_seats": "Teessoo duwwaa {count}",
+    "full": "{pct}% · guuta",
+    "low": "{pct}% · gadi aanaa"
   }
 }

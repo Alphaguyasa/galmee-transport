@@ -508,5 +508,20 @@
     "handed": "የገባ፦ {amount}",
     "short": "ጉድለት፦ {amount}",
     "noShort": "ጉድለት የለም"
+  },
+  "times": {
+    "link": "የመነሻ ሰዓቶች፦ የትኞቹ ይሞላሉ፣ የትኞቹ ግማሽ ባዶ ይሄዳሉ",
+    "title": "የመነሻ ሰዓቶች",
+    "back": "ወደ ሪፖርቶች",
+    "period": "ከ{from} እስከ {to}",
+    "hint": "እያንዳንዱ መስመር በሰዓት። ከ{low}% በታች የሞላው ይጠቆማል፤ {full}% እና በላይ ሰዎች ሊመለሱ ይችላሉ ማለት ነው።",
+    "window": "ጊዜ",
+    "lastDays": "ያለፉት {days} ቀናት",
+    "empty": "በዚህ ጊዜ የሄደ ጉዞ የለም።",
+    "trips": "{count} ጉዞ",
+    "avgSold": "በአማካይ {sold} ተሽጧል",
+    "empty_seats": "{count} ባዶ ወንበሮች",
+    "full": "{pct}% · ይሞላል",
+    "low": "{pct}% · ዝቅተኛ"
   }
 }
