@@ -550,5 +550,23 @@
     "noName": "Maqaan hin kennamne",
     "trips": "Imala {count}",
     "last": "Imala dhumaa {date}"
+  },
+  "voids": {
+    "link": "Tikeetii haqaman: eenyutu haqa, maaliif",
+    "title": "Tikeetii haqaman",
+    "back": "Gara gabaasaatti",
+    "hint": "Gurgurtaa tokkoon tokkoon: tikeetii gurguramanii fi haqaman. {pct}% ol kan haqame ni agarsiifama. Haquun hundi sababa isaa waliin gadii jira.",
+    "window": "Yeroo",
+    "lastDays": "Guyyoota {days} darban",
+    "noTickets": "Yeroo kana keessa tikeetiin hin gurguramne.",
+    "unknown": "Hin beekamu",
+    "share": "{pct}% haqame",
+    "counts": "{sold} gurgurame, {voided} haqame",
+    "listTitle": "{count, plural, =0 {Haqamni} other {Haqama {count}}}",
+    "none": "Yeroo kana keessa tikeetiin hin haqamne.",
+    "seat": "Teessoo {seat}",
+    "by": "kan gurgure {sold}, kan haqe {voided}",
+    "reason": "Sababa: {reason}",
+    "noReason": "Sababni hin kennamne"
   }
 }

@@ -21,6 +21,7 @@
 - [x] Yesterday per bus on today's departures screen (owner and manager): trips, tickets, takings, how full each bus ran and any cash short at the count, short buses first
 - [x] Staff invite and roles (invite by code or link, change role, deactivate)
 - [x] Per-seller shortage history (last 7, 14 or 30 days: days short, total short, day by day)
+- [x] Voided tickets review (owner and manager): per seller sold and voided over 7 or 30 days with the share (over 5% flagged) and the money voided, then every void with route, seat, who sold, who voided and the reason
 - [x] Departure manifest print (passenger list for the driver and road checks)
 - [x] Driver settlement slip per trip on the 58 mm printer: tickets at the office and on the bus (by how they were paid), parcels carried, trip total and the on-board cash to hand over, with signature lines
 - [x] TV departure board (`/board`) for the office screen: next buses, seats left, refreshes every minute

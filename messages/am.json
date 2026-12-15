@@ -550,5 +550,23 @@
     "noName": "ስም አልተሰጠም",
     "trips": "{count} ጉዞ",
     "last": "የመጨረሻ ጉዞ {date}"
+  },
+  "voids": {
+    "link": "የተሰረዙ ትኬቶች፦ ማን ይሰርዛል፣ ለምን",
+    "title": "የተሰረዙ ትኬቶች",
+    "back": "ወደ ሪፖርቶች",
+    "hint": "በሻጭ፦ የተሸጡና የተሰረዙ ትኬቶች። ከ{pct}% በላይ የተሰረዘ ይጠቆማል። ከታች እያንዳንዱ ስረዛ ከምክንያቱ ጋር።",
+    "window": "ጊዜ",
+    "lastDays": "ያለፉት {days} ቀናት",
+    "noTickets": "በዚህ ጊዜ የተሸጠ ትኬት የለም።",
+    "unknown": "ያልታወቀ",
+    "share": "{pct}% ተሰርዟል",
+    "counts": "{sold} ተሽጧል፣ {voided} ተሰርዟል",
+    "listTitle": "{count, plural, =0 {ስረዛዎች} other {{count} ስረዛዎች}}",
+    "none": "በዚህ ጊዜ የተሰረዘ ትኬት የለም።",
+    "seat": "ወንበር {seat}",
+    "by": "የሸጠው {sold}፣ የሰረዘው {voided}",
+    "reason": "ምክንያት፦ {reason}",
+    "noReason": "ምክንያት አልተሰጠም"
   }
 }

@@ -550,5 +550,23 @@
     "noName": "No name given",
     "trips": "{count, plural, one {1 trip} other {# trips}}",
     "last": "Last trip {date}"
+  },
+  "voids": {
+    "link": "Voided tickets: who voids and why",
+    "title": "Voided tickets",
+    "back": "Back to reports",
+    "hint": "Per seller: tickets sold and voided. Over {pct}% voided is flagged. Every void below with its reason.",
+    "window": "Period",
+    "lastDays": "Last {days} days",
+    "noTickets": "No tickets sold in this period.",
+    "unknown": "Unknown",
+    "share": "{pct}% voided",
+    "counts": "{sold} sold, {voided} voided",
+    "listTitle": "{count, plural, =0 {Voids} one {1 void} other {# voids}}",
+    "none": "No ticket was voided in this period.",
+    "seat": "Seat {seat}",
+    "by": "sold by {sold}, voided by {voided}",
+    "reason": "Reason: {reason}",
+    "noReason": "No reason given"
   }
 }

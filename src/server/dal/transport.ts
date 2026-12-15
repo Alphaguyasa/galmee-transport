@@ -111,6 +111,41 @@ export async function listPassengerTickets(fromDay: string): Promise<{ phone: st
   }));
 }
 
+export type VoidedTicketDTO = { id: string; seat: number; fare: number; reason: string | null; voidedAt: string; voidedBy: string; soldBy: string; route: string; departsAt: string };
+
+/**
+ * Tickets sold between two days (inclusive) for the voids review: every ticket's seller, fare and
+ * whether it was voided, plus the voided ones in full with names, newest void first.
+ */
+export async function listVoidReview(from: string, to: string): Promise<{ tickets: { soldBy: string | null; fare: number; voided: boolean }[]; voided: VoidedTicketDTO[]; names: Map<string, string> }> {
+  const supabase = await db();
+  const { data, error } = await supabase
+    .from("tr_tickets")
+    .select("id, seat, fare, sold_by, voided_at, voided_by, void_reason, tr_departures(departs_at, tr_routes(origin, destination))")
+    .gte("sold_day", from)
+    .lte("sold_day", to)
+    .limit(100000);
+  if (error) throw new Error(error.message);
+  type Row = {
+    id: string; seat: number; fare: number; sold_by: string | null; voided_at: string | null; voided_by: string | null; void_reason: string | null;
+    tr_departures: { departs_at: string; tr_routes: { origin: string; destination: string } | null } | null;
+  };
+  const rows = (data ?? []) as unknown as Row[];
+  const ids = [...new Set(rows.flatMap((r) => [r.sold_by, r.voided_by].filter((x): x is string => !!x)))];
+  const { data: people } = ids.length ? await supabase.from("profiles").select("user_id, full_name").in("user_id", ids) : { data: [] };
+  const names = new Map(((people ?? []) as { user_id: string; full_name: string }[]).map((p) => [p.user_id, p.full_name]));
+  const voided = rows
+    .filter((r) => r.voided_at)
+    .sort((a, b) => Date.parse(b.voided_at as string) - Date.parse(a.voided_at as string))
+    .map((r) => ({
+      id: r.id, seat: r.seat, fare: Number(r.fare), reason: r.void_reason, voidedAt: r.voided_at as string,
+      voidedBy: r.voided_by ? (names.get(r.voided_by) ?? "") : "", soldBy: r.sold_by ? (names.get(r.sold_by) ?? "") : "",
+      route: r.tr_departures?.tr_routes ? `${r.tr_departures.tr_routes.origin} → ${r.tr_departures.tr_routes.destination}` : "",
+      departsAt: r.tr_departures?.departs_at ?? r.voided_at as string,
+    }));
+  return { tickets: rows.map((r) => ({ soldBy: r.sold_by, fare: Number(r.fare), voided: r.voided_at !== null })), voided, names };
+}
+
 export type TicketDTO = { id: string; seat: number; phone: string | null; name: string | null; method: string; channel: "office" | "onboard"; fare: number };
 
 export async function getDeparture(id: string): Promise<{ departure: DepartureDTO; tickets: TicketDTO[] } | null> {
