@@ -500,5 +500,13 @@
   "parcelArrived": {
     "button": "Tell the receiver by SMS",
     "text": "{office}: Hello {name}, your parcel (waybill {no}) from {from} has arrived in {to}. Please collect it at our office with this number."
+  },
+  "cashSummary": {
+    "title": "Send the day's summary",
+    "hint": "For the owner when away: share it to Telegram or copy it.",
+    "sold": "Sold: {amount} ({tickets} tickets, {parcels} parcels)",
+    "handed": "Handed in: {amount}",
+    "short": "Short: {amount}",
+    "noShort": "Nobody short"
   }
 }

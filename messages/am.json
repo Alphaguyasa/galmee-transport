@@ -500,5 +500,13 @@
   "parcelArrived": {
     "button": "ለተቀባዩ በኤስኤምኤስ ይንገሩ",
     "text": "{office}፦ ጤና ይስጥልኝ {name}፣ ከ{from} የተላከው እቃዎ (ደረሰኝ {no}) {to} ደርሷል። እባክዎ በዚህ ቁጥር ከቢሯችን ይውሰዱ።"
+  },
+  "cashSummary": {
+    "title": "የቀኑን ማጠቃለያ ይላኩ",
+    "hint": "ባለቤቱ በሌለበት ጊዜ፦ በቴሌግራም ያጋሩ ወይም ይቅዱ።",
+    "sold": "የተሸጠ፦ {amount} ({tickets} ትኬቶች፣ {parcels} እቃዎች)",
+    "handed": "የገባ፦ {amount}",
+    "short": "ጉድለት፦ {amount}",
+    "noShort": "ጉድለት የለም"
   }
 }

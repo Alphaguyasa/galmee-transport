@@ -500,5 +500,13 @@
   "parcelArrived": {
     "button": "Fudhataatti SMS'n himi",
     "text": "{office}: Akkam {name}, meeshaan keessan (nagahee {no}) {from} irraa ergame {to} ga'eera. Maaloo lakkoofsa kanaan waajjira keenya irraa fudhadhaa."
+  },
+  "cashSummary": {
+    "title": "Cuunfaa guyyaa ergi",
+    "hint": "Abbaa qabeenyaa yeroo hin jirretti: Telegram irratti qoodi ykn garagalchi.",
+    "sold": "Kan gurgurame: {amount} (tikeetii {tickets}, meeshaa {parcels})",
+    "handed": "Kan galfame: {amount}",
+    "short": "Hir'ina: {amount}",
+    "noShort": "Hir'inni hin jiru"
   }
 }

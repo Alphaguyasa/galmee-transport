@@ -10,21 +10,38 @@ import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { ActionForm } from "@/components/transport/action-form";
 import { DayNav } from "@/components/transport/day-nav";
+import { MessageShare } from "@/components/transport/message-share";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
+import { cashDaySummary } from "@/lib/cash-day-summary";
 import { addisToday } from "@/lib/day";
+import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
 import { listHandovers, reconcile } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 
 export default async function CashPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const { profile } = await getSession();
+  const { profile, tenant } = await getSession();
   if (profile.role === "staff") redirect("/");
   const { day: dayRaw } = await searchParams;
   const today = addisToday();
   const day = daySchema.safeParse(dayRaw).data && dayRaw! <= today ? dayRaw! : today;
-  const [t, rows, handovers, locale] = await Promise.all([getTranslations("cash"), reconcile(day), listHandovers(day), getLocale() as Promise<Locale>]);
+  const [t, rows, handovers, locale, tSum] = await Promise.all([
+    getTranslations("cash"),
+    reconcile(day),
+    listHandovers(day),
+    getLocale() as Promise<Locale>,
+    getTranslations("cashSummary"),
+  ]);
+  const summary = cashDaySummary(rows);
+  const summaryText = [
+    `${tenant.name} · ${formatEthiopianDate(day, locale)}`,
+    tSum("sold", { amount: formatBirr(summary.sold, locale), tickets: summary.tickets, parcels: summary.parcels }),
+    tSum("handed", { amount: formatBirr(summary.handed, locale) }),
+    summary.short > 0 ? tSum("short", { amount: formatBirr(summary.short, locale) }) : tSum("noShort"),
+    ...summary.shortRows.map((r) => `- ${r.label}: ${formatBirr(r.short, locale)}`),
+  ].join("\n");
   const short = rows.reduce((sum, r) => sum + (r.short > 0 ? r.short : 0), 0);
 
   return (
@@ -81,6 +98,11 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
               );
             })}
           </ListSheet>
+          <details className="rounded-md border bg-card p-3">
+            <summary className="flex min-h-10 cursor-pointer items-center font-medium">{tSum("title")}</summary>
+            <p className="pb-2 text-sm text-muted-foreground">{tSum("hint")}</p>
+            <MessageShare phone={null} text={summaryText} />
+          </details>
         </>
       )}
 
