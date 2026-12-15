@@ -1,16 +1,18 @@
 import Link from "next/link";
+import { MessageSquareText } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { registerParcelAction, setParcelStatusAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
 import { SelectField, selectClass } from "@/components/transport/fields";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisTime, addisToday } from "@/lib/day";
 import { formatBirr } from "@/lib/money";
+import { smsHref } from "@/lib/share-links";
 import { listBoard, listParcels, listSetup } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
@@ -20,9 +22,9 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
   const { q } = await searchParams;
   const query = queryParam.safeParse(q ?? "").data ?? "";
   const today = addisToday();
-  const [t, tMethods, tStatus, tWaybill, { routes }, parcels, todayBoard, tomorrowBoard, { profile }, locale] = await Promise.all([
+  const [t, tMethods, tStatus, tWaybill, { routes }, parcels, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive] = await Promise.all([
     getTranslations("parcels"), getTranslations("methods"), getTranslations("parcelStatus"), getTranslations("waybill"),
-    listSetup(), listParcels(query), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>,
+    listSetup(), listParcels(query), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"),
   ]);
   const open = [...todayBoard, ...tomorrowBoard].filter((d) => d.status === "scheduled" || d.status === "boarding");
   const canManage = profile.role !== "staff";
@@ -66,6 +68,15 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
                       </select>
                     </ActionForm>
                   ) : <p className="text-sm text-muted-foreground">{t("noDeparture")}</p>
+                ) : null}
+                {p.status === "arrived" && p.receiverPhone ? (
+                  <a
+                    href={smsHref(p.receiverPhone, tArrive("text", { office: tenant.name, name: p.receiverName, no: p.waybillNo, from: p.origin, to: p.destination }))}
+                    className={`${buttonVariants({ variant: "outline" })} justify-self-start`}
+                  >
+                    <MessageSquareText aria-hidden />
+                    {tArrive("button")}
+                  </a>
                 ) : null}
                 {p.status === "loaded" ? (
                   <ActionForm action={setParcelStatusAction} submitLabel={t("arrived")} variant="outline" className="grid gap-1">

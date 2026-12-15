@@ -486,5 +486,19 @@
     "line": "{trips} ጉዞ፣ {tickets} ትኬቶች",
     "fill": "{pct}% ሞልቷል",
     "busShort": "ጉድለት {amount}"
+  },
+  "share": {
+    "ticketTitle": "ትኬቱን በመልዕክት ይላኩ",
+    "hint": "ከዚህ ስልክ ስለሚላክ ተሳፋሪው አሁኑኑ ያገኘዋል። እዚያ ላክ እስኪጫኑ ምንም አይላክም።",
+    "preview": "መልዕክት",
+    "sms": "ኤስኤምኤስ",
+    "share": "አጋራ",
+    "copy": "ቅዳ",
+    "copied": "ተቀድቷል",
+    "ticketText": "{office}፦ ትኬት {from} → {to}፣ {date} {time}። አውቶቡስ {bus}፣ ወንበር {seat}። የተከፈለ {fare}።"
+  },
+  "parcelArrived": {
+    "button": "ለተቀባዩ በኤስኤምኤስ ይንገሩ",
+    "text": "{office}፦ ጤና ይስጥልኝ {name}፣ ከ{from} የተላከው እቃዎ (ደረሰኝ {no}) {to} ደርሷል። እባክዎ በዚህ ቁጥር ከቢሯችን ይውሰዱ።"
   }
 }

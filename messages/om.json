@@ -486,5 +486,19 @@
     "line": "Imala {trips}, tikeetii {tickets}",
     "fill": "{pct}% guutame",
     "busShort": "hir'ina {amount}"
+  },
+  "share": {
+    "ticketTitle": "Tikeeticha ergaadhaan ergi",
+    "hint": "Bilbila kana irraa waan ergamuuf imaltichi amma argata. Achitti erguu hanga tuqxanitti homtuu hin ergamu.",
+    "preview": "Ergaa",
+    "sms": "SMS",
+    "share": "Qoodi",
+    "copy": "Garagalchi",
+    "copied": "Garagalfameera",
+    "ticketText": "{office}: tikeetii {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}, teessoo {seat}. Kaffalame {fare}."
+  },
+  "parcelArrived": {
+    "button": "Fudhataatti SMS'n himi",
+    "text": "{office}: Akkam {name}, meeshaan keessan (nagahee {no}) {from} irraa ergame {to} ga'eera. Maaloo lakkoofsa kanaan waajjira keenya irraa fudhadhaa."
   }
 }

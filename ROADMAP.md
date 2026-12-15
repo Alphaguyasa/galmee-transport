@@ -12,6 +12,7 @@
 
 - [x] Offline queue for `tr_sell_ticket` (`client_ref` already idempotent)
 - [ ] Parcel arrival SMS wiring
+- [x] Until the SMS sender is live: the ticket can be sent to the passenger as a message from the office phone (SMS, Telegram or copy), and an arrived parcel has a "tell the receiver" SMS from the office phone
 - [x] Route and bus report by Ethiopian month, with CSV export
 - [ ] Owner evening Telegram: takings and shorts per bus
 - [x] Yesterday per bus on today's departures screen (owner and manager): trips, tickets, takings, how full each bus ran and any cash short at the count, short buses first

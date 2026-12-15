@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { ReceiptPreview, type ReceiptLine } from "@/components/galmee/receipt-preview";
+import { MessageShare } from "@/components/transport/message-share";
 import { PrintButton } from "@/components/transport/print-button";
 import type { Locale } from "@/i18n/config";
 import { addisTime } from "@/lib/day";
@@ -22,12 +23,13 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
   if (!z.string().uuid().safeParse(id).success) notFound();
   const seatNo = seatParam.safeParse(seat);
   if (!seatNo.success) notFound();
-  const [found, t, tMethods, { tenant }, locale] = await Promise.all([
+  const [found, t, tMethods, { tenant }, locale, tShare] = await Promise.all([
     getDeparture(id),
     getTranslations("ticket"),
     getTranslations("methods"),
     getSession(),
     getLocale() as Promise<Locale>,
+    getTranslations("share"),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -54,6 +56,25 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
         footer={t("footer")}
       />
       <PrintButton label={t("print")} />
+      <section aria-labelledby="ticket-share-title" className="grid gap-2 border-t border-border pt-4 print:hidden">
+        <h2 id="ticket-share-title" className="text-base font-semibold">
+          {tShare("ticketTitle")}
+        </h2>
+        <p className="text-sm text-muted-foreground">{tShare("hint")}</p>
+        <MessageShare
+          phone={ticket.phone}
+          text={tShare("ticketText", {
+            office: tenant.name,
+            from: d.origin,
+            to: d.destination,
+            date: formatEthiopianDate(d.departsAt, locale),
+            time: addisTime(d.departsAt),
+            bus: d.vehicle,
+            seat: ticket.seat,
+            fare: formatBirr(ticket.fare, locale),
+          })}
+        />
+      </section>
       <Link href={`/departures/${d.id}`} className="flex h-12 items-center justify-center text-sm text-primary print:hidden">
         {t("back")}
       </Link>

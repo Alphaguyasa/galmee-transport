@@ -486,5 +486,19 @@
     "line": "{trips, plural, one {1 trip} other {# trips}}, {tickets} tickets",
     "fill": "{pct}% full",
     "busShort": "short {amount}"
+  },
+  "share": {
+    "ticketTitle": "Send the ticket as a message",
+    "hint": "Sent from this phone, so it reaches the passenger now. Nothing goes out until you press send there.",
+    "preview": "Message",
+    "sms": "SMS",
+    "share": "Share",
+    "copy": "Copy",
+    "copied": "Copied",
+    "ticketText": "{office}: ticket {from} → {to}, {date} at {time}. Bus {bus}, seat {seat}. Paid {fare}."
+  },
+  "parcelArrived": {
+    "button": "Tell the receiver by SMS",
+    "text": "{office}: Hello {name}, your parcel (waybill {no}) from {from} has arrived in {to}. Please collect it at our office with this number."
   }
 }
