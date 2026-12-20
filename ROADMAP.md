@@ -77,7 +77,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 ## M4: Demo ready
 
-- [ ] Demo tenant "Galmee Transport Demo" with data: Routes from Shashamane to Hawassa, Addis Ababa, Arsi Negele, Dodola; 8 buses; a week of tickets
+- [x] Demo tenant "Galmee Transport Demo" with data: Routes from Shashamane to Hawassa, Addis Ababa, Arsi Negele, Dodola; 8 buses; a week of tickets (`supabase/demo/transport_demo_data.sql`: 4 routes, 8 vehicles and drivers, 12 departures a day from six days ago to tomorrow, about 1,350 tickets, parcels at every stage, past evenings handed in with two shortages)
 - [ ] Demo login documented in the decision log for Alpha (password set by Alpha, never committed)
 - [ ] 5-minute demo path works on a phone in airplane mode for the main action
 - [ ] Amharic and Afaan Oromo text reviewed list in the decision log for Alpha (native speaker)
