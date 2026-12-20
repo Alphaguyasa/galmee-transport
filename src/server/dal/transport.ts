@@ -1,16 +1,16 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/lib/database.types";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { addDays } from "@/lib/day";
 import { shortHistory, type DayLine, type ShortHistoryRow } from "@/lib/short-history";
 
+export type PayMethod = Database["public"]["Enums"]["pay_method"];
+
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
-// The generated database types cover the core tables; tr_* rows are typed by the DTOs below.
-async function db(): Promise<SupabaseClient> {
-  return (await createClient()) as unknown as SupabaseClient;
-}
+// Typed by the generated database types (core, tr_* and staff_* objects); rows are mapped to the DTOs below.
+const db = createClient;
 
 function failure(message: string | undefined): Result<never> {
   return { ok: false, error: transportErrorKey(message) };
@@ -201,12 +201,12 @@ export async function listParcelsToLoad(routeId: string): Promise<{ id: string; 
 }
 
 export async function sellTicket(input: {
-  departure: string; seat: number; phone: string; name: string; method: string; channel: string; clientRef: string;
+  departure: string; seat: number; phone: string; name: string; method: PayMethod; channel: string; clientRef: string;
 }): Promise<Result<string>> {
   const supabase = await db();
   const { data, error } = await supabase.rpc("tr_sell_ticket", {
-    p_departure: input.departure, p_seat: input.seat, p_phone: input.phone || null, p_name: input.name || null,
-    p_method: input.method, p_channel: input.channel, p_client_ref: input.clientRef || null,
+    p_departure: input.departure, p_seat: input.seat, p_phone: input.phone || undefined, p_name: input.name || undefined,
+    p_method: input.method, p_channel: input.channel, p_client_ref: input.clientRef || undefined,
   });
   return error ? failure(error.message) : { ok: true, data: data as string };
 }
@@ -226,7 +226,7 @@ export async function setDepartureStatus(departure: string, status: string): Pro
 export async function scheduleDeparture(input: { route: string; vehicle: string; driver: string; departsAt: string; fare: number | null }): Promise<Result<string>> {
   const supabase = await db();
   const { data, error } = await supabase.rpc("tr_schedule_departure", {
-    p_route: input.route, p_vehicle: input.vehicle, p_departs_at: input.departsAt, p_driver: input.driver || null, p_fare: input.fare,
+    p_route: input.route, p_vehicle: input.vehicle, p_departs_at: input.departsAt, p_driver: input.driver || undefined, p_fare: input.fare ?? undefined,
   });
   return error ? failure(error.message) : { ok: true, data: data as string };
 }
@@ -259,13 +259,13 @@ export async function addRoute(input: { origin: string; destination: string; far
 
 export async function addVehicle(input: { plate: string; name: string; seats: number }): Promise<Result> {
   const supabase = await db();
-  const { error } = await supabase.from("tr_vehicles").insert({ plate: input.plate, name: input.name || null, seats: input.seats });
+  const { error } = await supabase.from("tr_vehicles").insert({ plate: input.plate, name: input.name || undefined, seats: input.seats });
   return error ? insertFailure(error, "plate_taken") : { ok: true, data: undefined };
 }
 
 export async function addDriver(input: { name: string; phone: string }): Promise<Result> {
   const supabase = await db();
-  const { error } = await supabase.from("tr_drivers").insert({ name: input.name, phone: input.phone || null });
+  const { error } = await supabase.from("tr_drivers").insert({ name: input.name, phone: input.phone || undefined });
   return error ? insertFailure(error, "driver_exists") : { ok: true, data: undefined };
 }
 
@@ -324,20 +324,20 @@ export async function getParcel(id: string): Promise<ParcelSlipDTO | null> {
 
 export async function registerParcel(input: {
   route: string; senderName: string; senderPhone: string; receiverName: string; receiverPhone: string;
-  description: string; weight: number | null; fee: number; method: string; clientRef: string;
+  description: string; weight: number | null; fee: number; method: PayMethod; clientRef: string;
 }): Promise<Result<string>> {
   const supabase = await db();
   const { data, error } = await supabase.rpc("tr_register_parcel", {
-    p_route: input.route, p_sender_name: input.senderName, p_sender_phone: input.senderPhone || null,
+    p_route: input.route, p_sender_name: input.senderName, p_sender_phone: input.senderPhone || undefined,
     p_receiver_name: input.receiverName, p_receiver_phone: input.receiverPhone, p_description: input.description,
-    p_weight: input.weight, p_fee: input.fee, p_method: input.method, p_client_ref: input.clientRef || null,
+    p_weight: input.weight ?? undefined, p_fee: input.fee, p_method: input.method, p_client_ref: input.clientRef || undefined,
   });
   return error ? failure(error.message) : { ok: true, data: data as string };
 }
 
 export async function setParcelStatus(parcel: string, status: string, departure: string): Promise<Result> {
   const supabase = await db();
-  const { error } = await supabase.rpc("tr_set_parcel_status", { p_parcel: parcel, p_status: status, p_departure: departure || null });
+  const { error } = await supabase.rpc("tr_set_parcel_status", { p_parcel: parcel, p_status: status, p_departure: departure || undefined });
   return error ? failure(error.message) : { ok: true, data: undefined };
 }
 
@@ -380,9 +380,9 @@ export async function recordHandover(input: { day: string; kind: string; subject
   const supabase = await db();
   const { data, error } = await supabase.rpc("tr_record_handover", {
     p_day: input.day, p_kind: input.kind, p_amount: input.amount,
-    p_seller: input.kind === "seller" ? input.subject : null,
-    p_vehicle: input.kind === "vehicle" ? input.subject : null,
-    p_note: input.note || null, p_client_ref: input.clientRef || null,
+    p_seller: input.kind === "seller" ? input.subject : undefined,
+    p_vehicle: input.kind === "vehicle" ? input.subject : undefined,
+    p_note: input.note || undefined, p_client_ref: input.clientRef || undefined,
   });
   return error ? failure(error.message) : { ok: true, data: data as string };
 }
