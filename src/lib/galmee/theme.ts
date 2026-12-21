@@ -5,6 +5,7 @@
  * `@media (prefers-color-scheme: dark)`; the contrast test checks both copies are the same.
  * Strings live here in am/om/en so the component needs no message files.
  */
+import { mixOklab, parseHex, toHex } from "./contrast";
 import type { EthLang } from "./eth-calendar";
 
 export const THEME_COOKIE = "galmee-theme";
@@ -33,4 +34,24 @@ const STRINGS: Record<EthLang, ThemeStrings> = {
 
 export function themeStrings(lang: string): ThemeStrings {
   return STRINGS[lang as EthLang] ?? STRINGS.en;
+}
+
+type ThemeColor = string | { media: string; color: string }[];
+
+/**
+ * The phone's address-bar colour, matching the header (`bg-primary`): the trade colour in light, and in dark the
+ * lifted primary from globals.css (`color-mix(in oklab, var(--trade) 45%, #ffffff)`). "Phone" gives both with
+ * media queries so the browser picks. `trade` is the app's `--trade` hex.
+ */
+export function themeColorFor(theme: Theme, trade: string): ThemeColor {
+  const rgb = parseHex(trade);
+  if (!rgb) throw new Error(`trade colour must be a hex value, got "${trade}"`);
+  const light = toHex(rgb);
+  const dark = toHex(mixOklab(rgb, [1, 1, 1], 0.45));
+  if (theme === "light") return light;
+  if (theme === "dark") return dark;
+  return [
+    { media: "(prefers-color-scheme: light)", color: light },
+    { media: "(prefers-color-scheme: dark)", color: dark },
+  ];
 }

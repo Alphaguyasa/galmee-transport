@@ -5,7 +5,7 @@ import { ServiceWorkerRegister } from "@/components/sw-register";
 import { ethiopic, latin } from "./fonts";
 import "./globals.css";
 import { cookies } from "next/headers";
-import { parseTheme, THEME_COOKIE } from "@/lib/galmee/theme";
+import { parseTheme, THEME_COOKIE, themeColorFor } from "@/lib/galmee/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
@@ -18,11 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
-  themeColor: "#1b3a78",
-  width: "device-width",
-  initialScale: 1,
-};
+/** The app's --trade colour (globals.css): the address bar follows the header in the chosen theme. */
+const TRADE = "#1b3a78";
+
+export async function generateViewport(): Promise<Viewport> {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  return { themeColor: themeColorFor(theme, TRADE), width: "device-width", initialScale: 1 };
+}
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [locale, store] = await Promise.all([getLocale(), cookies()]);
