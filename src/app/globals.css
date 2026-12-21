@@ -46,7 +46,7 @@
   --destructive: var(--owed);
   --warning: var(--warn);
   --border: var(--rule);
-  --input: color-mix(in oklab, var(--trade) 18%, #b5bcb7);
+  --input: color-mix(in oklab, var(--trade) 18%, #8f9691); /* field edge 3:1 on paper and sheet */
   --ring: var(--trade);
 }
 
@@ -63,10 +63,13 @@
   --owed: #ff8d80;
   --warn: #e0a34e;
   --sync: #7cb5ec;
+  /* The trade colour itself is too dark for dark paper: lift it for buttons, links and the focus ring. */
+  --primary: color-mix(in oklab, var(--trade) 45%, #ffffff);
   --primary-foreground: #0c0f0d;
+  --ring: var(--primary);
   --accent: color-mix(in oklab, var(--trade) 32%, #22261f);
   --accent-foreground: #e8eae6;
-  --input: color-mix(in oklab, var(--trade) 30%, #555c55);
+  --input: color-mix(in oklab, var(--trade) 25%, #8a928a);
 }
 
 @theme inline {
