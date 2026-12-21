@@ -2,6 +2,8 @@
 // Usage: npm run build && npx next start -p 3123 &  then  npm run screenshots
 // Logged-in screens need SHOT_EMAIL and SHOT_PASSWORD (a demo account; never commit them).
 // Needs Playwright with Chromium (`npx playwright install chromium` on a new machine).
+// Every screen is also run through axe-core (WCAG 2.1 A/AA, colour contrast included, since the real
+// stylesheet is loaded here); violations are listed with the other problems. SHOTS=0 skips the PNGs.
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- plain Node script, Playwright resolves via require
 const { chromium } = require("playwright");
 
@@ -14,6 +16,10 @@ const VIEWPORTS = [
   { width: 1280, height: 800 },
 ];
 const LOCALES = ["am", "en"];
+
+const AXE = require.resolve("axe-core/axe.min.js");
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const SHOTS = process.env.SHOTS !== "0";
 
 const slug = (path) => (path === "/" ? "home" : path.slice(1).replaceAll("/", "-"));
 const problems = [];
@@ -40,7 +46,13 @@ for (const locale of LOCALES) {
       await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       if (overflow) problems.push(`${locale} ${viewport.width} ${path}: horizontal scroll`);
-      await page.screenshot({ path: `${OUT}/${slug(path)}-${locale}-${viewport.width}.png`, fullPage: true });
+      await page.addScriptTag({ path: AXE });
+      const violations = await page.evaluate(async (tags) => {
+        const res = await window.axe.run(document, { runOnly: { type: "tag", values: tags } });
+        return res.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`);
+      }, AXE_TAGS);
+      for (const v of violations) problems.push(`${locale} ${viewport.width} ${path}: axe ${v}`);
+      if (SHOTS) await page.screenshot({ path: `${OUT}/${slug(path)}-${locale}-${viewport.width}.png`, fullPage: true });
     }
     await context.close();
   }
@@ -51,7 +63,7 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log("Screenshots saved, no console errors, no horizontal scroll.");
+  console.log(`${SHOTS ? "Screenshots saved, n" : "N"}o console errors, no horizontal scroll, no axe violations.`);
 }
 }
 
