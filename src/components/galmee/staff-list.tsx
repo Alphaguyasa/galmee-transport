@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, Crown, UserPlus } from "lucide-react";
+import { Ban, Crown, LogOut, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   canManageMember,
@@ -24,6 +24,9 @@ const ROLE_ORDER: StaffRole[] = ["owner", "manager", "staff"];
  * own; a manager sees the list read-only plus "Invite staff"; staff see no
  * buttons. The app passes the rows and runs the RPCs; a refused call comes
  * back as `error` (already in plain words, see staffErrorKey).
+ * With `onSignOutAll` the owner also gets "Sign out all devices" on every active
+ * row (a lost phone), and everyone gets it on their own row; `notice` shows
+ * the result.
  */
 export function StaffList({
   lang,
@@ -32,9 +35,11 @@ export function StaffList({
   myUserId,
   busyUserId,
   error,
+  notice,
   onInvite,
   onSetRole,
   onSetActive,
+  onSignOutAll,
 }: {
   lang: string;
   members: StaffMember[];
@@ -43,13 +48,17 @@ export function StaffList({
   /** Row with a call in flight: its controls are disabled. */
   busyUserId?: string | null;
   error?: string | null;
+  notice?: string | null;
   onInvite: () => void;
   onSetRole: (userId: string, role: StaffRole) => void;
   onSetActive: (userId: string, active: boolean) => void;
+  /** Ends every session of that account (core sign_out_everywhere). Leave out to hide the button. */
+  onSignOutAll?: (userId: string) => void;
 }) {
   const s = staffStrings(lang);
   const perms = staffPermissions(myRole);
   const [confirming, setConfirming] = useState<StaffMember | null>(null);
+  const [signingOut, setSigningOut] = useState<StaffMember | null>(null);
   const rows = [...members].sort(
     (a, b) =>
       Number(b.active) - Number(a.active) ||
@@ -76,10 +85,16 @@ export function StaffList({
           {error}
         </p>
       )}
+      {notice && !error && (
+        <p role="status" className="rounded-md bg-money-in/10 p-3 text-sm text-money-in">
+          {notice}
+        </p>
+      )}
       <ListSheet>
         {rows.map((m) => {
           const manage = canManageMember(myRole, myUserId, m);
           const busy = busyUserId === m.user_id;
+          const canSignOut = Boolean(onSignOutAll) && m.active && (m.user_id === myUserId || myRole === "owner");
           return (
             <ListRow
               key={m.user_id}
@@ -101,6 +116,19 @@ export function StaffList({
                     <StatusBadge tone="urgent" icon={Ban}>
                       {s.inactive}
                     </StatusBadge>
+                  )}
+                  {canSignOut && !manage && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-auto min-h-8 whitespace-normal text-right"
+                      disabled={busy}
+                      data-action="sign-out-all"
+                      onClick={() => setSigningOut(m)}
+                    >
+                      <LogOut aria-hidden />
+                      {s.signOutAll}
+                    </Button>
                   )}
                   {manage && (
                     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -129,6 +157,19 @@ export function StaffList({
                       >
                         {m.active ? s.deactivate : s.reactivate}
                       </Button>
+                      {canSignOut && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-auto min-h-8 whitespace-normal text-right"
+                          disabled={busy}
+                          data-action="sign-out-all"
+                          onClick={() => setSigningOut(m)}
+                        >
+                          <LogOut aria-hidden />
+                          {s.signOutAll}
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -153,6 +194,27 @@ export function StaffList({
                 }}
               >
                 {s.confirm}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Sheet>
+      <Sheet open={signingOut !== null} onClose={() => setSigningOut(null)} title={s.signOutAll} closeLabel={s.close}>
+        {signingOut && (
+          <div className="grid gap-4">
+            <p>{s.signOutAllConfirm(signingOut.full_name, signingOut.user_id === myUserId)}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" onClick={() => setSigningOut(null)}>
+                {s.cancel}
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => {
+                  onSignOutAll?.(signingOut.user_id);
+                  setSigningOut(null);
+                }}
+              >
+                {s.signOutAllYes}
               </Button>
             </div>
           </div>

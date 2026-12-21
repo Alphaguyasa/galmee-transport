@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it } from "vitest";
 import { createOfflineQueue, NotQueueableError, type OfflineQueue } from "./offline-queue";
-import { classify, createSyncEngine, type RpcResult, type ReplayReport } from "./offline-sync";
+import { classify, createSyncEngine, QueueClosedError, type RpcResult, type ReplayReport } from "./offline-sync";
 
 const ok = (data: unknown = null): RpcResult => ({ data, error: null, status: 200 });
 const down = (): RpcResult => ({ data: null, error: { message: "TypeError: Failed to fetch", code: "" }, status: 0 });
@@ -12,7 +12,11 @@ let q: OfflineQueue;
 afterEach(async () => q?.close());
 
 /** A fake server: `script` decides each answer; `seen` records what reached it, in order. */
-function setup(script: (rpc: string, args: Record<string, unknown>, nth: number) => RpcResult | Promise<RpcResult>, online = { v: true }) {
+function setup(
+  script: (rpc: string, args: Record<string, unknown>, nth: number) => RpcResult | Promise<RpcResult>,
+  online = { v: true },
+  closed = { v: false },
+) {
   let i = 0;
   let r = 0;
   q = createOfflineQueue({ dbName: `sync-test-${++n}`, rpcs: ["record_sale", "record_repayment"], newRef: () => `q-${++i}` });
@@ -29,8 +33,9 @@ function setup(script: (rpc: string, args: Record<string, unknown>, nth: number)
     sleep: async (ms) => void slept.push(ms),
     onSynced: (rep) => synced.push(rep),
     newRef: () => `c-${++r}`,
+    isClosed: () => closed.v,
   });
-  return { engine, seen, slept, synced, online };
+  return { engine, seen, slept, synced, online, closed };
 }
 
 describe("classify", () => {
@@ -239,5 +244,31 @@ describe("sync beacon", () => {
     await q.enqueue("record_sale", {});
     expect(await engine.replayNow()).toEqual({ synced: 1, dead: 0, held: false });
     expect((await q.deviceId()).length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe("read-only business (queue closed)", () => {
+  it("refuses new writes instead of queuing what the server would refuse", async () => {
+    const { engine, seen } = setup(() => ok(), { v: true }, { v: true });
+    await expect(engine.callOrQueue("record_sale", {})).rejects.toBeInstanceOf(QueueClosedError);
+    expect(seen).toEqual([]);
+    expect(await q.counts()).toEqual({ pending: 0, dead: 0 });
+  });
+
+  it("holds the entries already waiting, then lands them once the business is open again", async () => {
+    const online = { v: false };
+    const closed = { v: false };
+    const { engine, seen } = setup(() => ok(), online, closed);
+    await engine.callOrQueue("record_sale", {});
+    await engine.callOrQueue("record_repayment", {});
+    online.v = true;
+    closed.v = true;
+    expect(await engine.replayNow()).toEqual({ synced: 0, dead: 0, held: true });
+    expect(seen).toEqual([]);
+    expect(await q.counts()).toEqual({ pending: 2, dead: 0 });
+    closed.v = false;
+    expect(await engine.replayNow()).toMatchObject({ synced: 2, dead: 0 });
+    expect(seen).toEqual(["c-1", "c-2"]);
+    expect(await q.counts()).toEqual({ pending: 0, dead: 0 });
   });
 });

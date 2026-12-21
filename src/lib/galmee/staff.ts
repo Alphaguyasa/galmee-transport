@@ -79,13 +79,15 @@ export function hoursLeft(expiresAt: string, now: number): number {
 }
 
 /** Server error message -> key of StaffStrings.errors. Anything unknown is "generic". */
-export type StaffErrorKey = "last_owner" | "self_change" | "forbidden" | "not_found" | "too_many_invites" | "generic";
+export type StaffErrorKey = "last_owner" | "self_change" | "forbidden" | "not_found" | "too_many_invites" | "unavailable" | "reauth" | "generic";
 export function staffErrorKey(message: string | null | undefined): StaffErrorKey {
   const m = message ?? "";
   for (const k of ["last_owner", "self_change", "forbidden", "not_found", "too_many_invites"] as const) {
     if (m.includes(k)) return k;
   }
-  if (m.includes("not_a_member")) return "forbidden";
+  if (m.includes("not_a_member") || m.includes("not_allowed")) return "forbidden";
+  // the database function is not there yet (PostgREST: "Could not find the function …")
+  if (m.includes("Could not find the function") || m.includes("PGRST202")) return "unavailable";
   return "generic";
 }
 
@@ -113,6 +115,10 @@ export type StaffStrings = {
   deactivate: string;
   reactivate: string;
   deactivateConfirm: (name: string) => string;
+  signOutAll: string;
+  signOutAllConfirm: (name: string, self: boolean) => string;
+  signOutAllYes: string;
+  signOutAllDone: (devices: number) => string;
   cancel: string;
   confirm: string;
   managerNote: string;
@@ -158,6 +164,13 @@ const STRINGS: Record<StaffLang, StaffStrings> = {
     deactivate: "Deactivate",
     reactivate: "Reactivate",
     deactivateConfirm: (n) => `Deactivate ${n}? They can no longer sign in to this business. Their past work stays.`,
+    signOutAll: "Sign out all devices",
+    signOutAllConfirm: (n, self) =>
+      self
+        ? "Sign yourself out on every phone and computer, this one too? You sign in again with your password."
+        : `Sign ${n} out on every phone and computer, now? Use it for a lost phone. They can sign in again with their password unless you also deactivate them.`,
+    signOutAllYes: "Yes, sign out",
+    signOutAllDone: (d) => (d === 1 ? "Signed out on 1 device." : `Signed out on ${d} devices.`),
     cancel: "Cancel",
     confirm: "Yes, deactivate",
     managerNote: "Only the owner can change roles or deactivate.",
@@ -184,6 +197,8 @@ const STRINGS: Record<StaffLang, StaffStrings> = {
       forbidden: "You are not allowed to do this.",
       not_found: "This person is not in your business.",
       too_many_invites: "10 invites are already open. Revoke one first.",
+      unavailable: "This is not switched on for your business yet.",
+      reauth: "Type your password again to make this change.",
       generic: "That did not work. Try again.",
     },
     joinTitle: "Join a business",
@@ -216,6 +231,13 @@ const STRINGS: Record<StaffLang, StaffStrings> = {
     deactivate: "አግድ",
     reactivate: "መልሰህ አንቃ",
     deactivateConfirm: (n) => `${n} ይታገዱ? ከዚህ በኋላ ወደዚህ ንግድ መግባት አይችሉም። የቀድሞ ሥራቸው ይቀመጣል።`,
+    signOutAll: "ከሁሉም መሣሪያ አስወጣ",
+    signOutAllConfirm: (n, self) =>
+      self
+        ? "ይህንኑ ጨምሮ ከሁሉም ስልክና ኮምፒውተር ይውጡ? እንደገና በይለፍ ቃልዎ ይገባሉ።"
+        : `${n} አሁኑኑ ከሁሉም ስልክና ኮምፒውተር ይውጡ? ስልክ ሲጠፋ ይጠቀሙበት። ካላገዷቸው በስተቀር በይለፍ ቃላቸው እንደገና መግባት ይችላሉ።`,
+    signOutAllYes: "አዎ፣ አስወጣ",
+    signOutAllDone: (d) => `ከ${d} መሣሪያ ወጥተዋል።`,
     cancel: "ተው",
     confirm: "አዎ፣ አግድ",
     managerNote: "ሚና መቀየር ወይም ማገድ የሚችለው ባለቤቱ ብቻ ነው።",
@@ -242,6 +264,8 @@ const STRINGS: Record<StaffLang, StaffStrings> = {
       forbidden: "ይህን ለማድረግ ፈቃድ የለዎትም።",
       not_found: "ይህ ሰው በንግድዎ ውስጥ የለም።",
       too_many_invites: "10 ግብዣዎች ክፍት ናቸው። መጀመሪያ አንዱን ይሰርዙ።",
+      unavailable: "ይህ ለንግድዎ ገና አልተከፈተም።",
+      reauth: "ይህን ለውጥ ለማድረግ የይለፍ ቃልዎን እንደገና ያስገቡ።",
       generic: "አልተሳካም። እንደገና ይሞክሩ።",
     },
     joinTitle: "ንግድ ይቀላቀሉ",
@@ -274,6 +298,13 @@ const STRINGS: Record<StaffLang, StaffStrings> = {
     deactivate: "Dhaabi",
     reactivate: "Deebisii banuu",
     deactivateConfirm: (n) => `${n} haa dhaabbatu? Kana booda daldala kana seenuu hin danda'u. Hojiin isaa duraa ni hafa.`,
+    signOutAll: "Hunda irraa baasi",
+    signOutAllConfirm: (n, self) =>
+      self
+        ? "Bilbila fi kompiitara hunda irraa, kana dabalatee, ba'uu barbaaddu? Jecha darbii keetiin irra deebitee seenta."
+        : `${n} amma bilbila fi kompiitara hunda irraa haa ba'u? Yeroo bilbilli bade itti fayyadami. Yoo hin dhaabne malee jecha darbii isaatiin irra deebi'ee seenuu danda'a.`,
+    signOutAllYes: "Eeyyee, baasi",
+    signOutAllDone: (d) => `Meeshaa ${d} irraa ba'eera.`,
     cancel: "Dhiisi",
     confirm: "Eeyyee, dhaabi",
     managerNote: "Gahee jijjiiruu ykn dhaabuu kan danda'u abbaa qabeenyaa qofa.",
@@ -300,6 +331,8 @@ const STRINGS: Record<StaffLang, StaffStrings> = {
       forbidden: "Kana gochuuf hayyama hin qabdan.",
       not_found: "Namni kun daldala keessan keessa hin jiru.",
       too_many_invites: "Affeerraan 10 banaadha. Dura tokko haqaa.",
+      unavailable: "Kun daldala keessaniif ammallee hin banamne.",
+      reauth: "Jijjiirama kana gochuuf jecha icciitii irra deebi'ii galchi.",
       generic: "Hin milkoofne. Irra deebi'aa yaalaa.",
     },
     joinTitle: "Daldala makamaa",
