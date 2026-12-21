@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { contrast, mixOklab, over, parseHex, resolve, themes, toHex, token, type Rgb, type TokenMap } from "./contrast";
+import { contrast, mixOklab, over, parseHex, resolve, themes, toHex, token, tokenBlock, type Rgb, type TokenMap } from "./contrast";
 
 const hex = (h: string) => parseHex(h) as Rgb;
 
@@ -43,6 +43,7 @@ function failures(t: TokenMap): string[] {
   for (const s of SURFACES) for (const f of TEXT) need(`${f} on ${s}`, contrast(token(t, f), token(t, s)), 4.5);
   for (const [f, b] of [
     ["primary-foreground", "primary"],
+    ["destructive-foreground", "destructive"],
     ["accent-foreground", "accent"],
     ["secondary-foreground", "secondary"],
     ["card-foreground", "card"],
@@ -67,5 +68,14 @@ describe("design tokens in globals.css", () => {
   });
   it("dark theme: every text and control pair meets WCAG AA", () => {
     expect(failures(dark)).toEqual([]);
+  });
+  it('"follow the phone" uses exactly the dark tokens', () => {
+    const system = tokenBlock(css, '[data-theme="system"]');
+    expect(Object.keys(system).length).toBeGreaterThan(10);
+    expect(system).toEqual(tokenBlock(css, '[data-theme="dark"]'));
+  });
+  it("the dark variant covers both the dark choice and the phone's dark setting", () => {
+    expect(css).toMatch(/@custom-variant dark \{\s*&:is\(\[data-theme="dark"\] \*\)/);
+    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*&:is\(\[data-theme="system"\] \*\)/);
   });
 });

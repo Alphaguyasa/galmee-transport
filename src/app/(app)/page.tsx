@@ -18,6 +18,7 @@ import { yesterdayBrief } from "@/lib/yesterday-buses";
 import { busReportRange, listBoard, reconcile } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
+import { ThemeSetting } from "@/components/galmee/theme-setting";
 
 const STATUS = {
   scheduled: { tone: "neutral", icon: Clock },
@@ -137,6 +138,8 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           })}
         </ListSheet>
       )}
+      {/* On a phone the header has no room: the screen theme sits at the end of home (the side bar has it on wide screens). */}
+      <ThemeSetting className="md:hidden" />
     </div>
   );
 }

@@ -1,6 +1,16 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is([data-theme="dark"] *));
+/* Dark: chosen outright, or "follow the phone" while the phone is dark (src/lib/galmee/theme.ts). */
+@custom-variant dark {
+  &:is([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is([data-theme="system"] *) {
+      @slot;
+    }
+  }
+}
 
 :root {
   /*
@@ -44,14 +54,17 @@
   --accent: color-mix(in oklab, var(--trade) 13%, #f0f2ee);
   --accent-foreground: color-mix(in oklab, var(--trade) 85%, #000000);
   --destructive: var(--owed);
+  --destructive-foreground: #ffffff;
   --warning: var(--warn);
   --border: var(--rule);
   --input: color-mix(in oklab, var(--trade) 18%, #8f9691); /* field edge 3:1 on paper and sheet */
   --ring: var(--trade);
+  color-scheme: light;
 }
 
-/* Dark tokens only, behind an attribute nothing sets yet: screens go dark
- * once each one is audited. Semantic colours lifted to stay AA on dark paper. */
+/* Dark tokens: the person picks Light, Dark or Phone (src/lib/galmee/theme.ts; light when nothing is picked).
+ * The same block twice: the contrast test fails if the two copies ever differ.
+ * Semantic colours lifted to stay AA on dark paper. */
 [data-theme="dark"] {
   --paper: color-mix(in oklab, var(--trade) 12%, #101211);
   --sheet: color-mix(in oklab, var(--trade) 16%, #171a18);
@@ -67,9 +80,35 @@
   --primary: color-mix(in oklab, var(--trade) 45%, #ffffff);
   --primary-foreground: #0c0f0d;
   --ring: var(--primary);
+  --destructive-foreground: #1d0b09;
   --accent: color-mix(in oklab, var(--trade) 32%, #22261f);
   --accent-foreground: #e8eae6;
   --input: color-mix(in oklab, var(--trade) 25%, #8a928a);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --paper: color-mix(in oklab, var(--trade) 12%, #101211);
+    --sheet: color-mix(in oklab, var(--trade) 16%, #171a18);
+    --ink: #e8eae6;
+    --ink-soft: #b2b8b2;
+    --rule: color-mix(in oklab, var(--trade) 25%, #31352f);
+    --band: color-mix(in oklab, var(--trade) 24%, #1c201d);
+    --money-in: #57c08a;
+    --owed: #ff8d80;
+    --warn: #e0a34e;
+    --sync: #7cb5ec;
+    /* The trade colour itself is too dark for dark paper: lift it for buttons, links and the focus ring. */
+    --primary: color-mix(in oklab, var(--trade) 45%, #ffffff);
+    --primary-foreground: #0c0f0d;
+    --ring: var(--primary);
+    --destructive-foreground: #1d0b09;
+    --accent: color-mix(in oklab, var(--trade) 32%, #22261f);
+    --accent-foreground: #e8eae6;
+    --input: color-mix(in oklab, var(--trade) 25%, #8a928a);
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
@@ -87,6 +126,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
   --color-trade: var(--trade);
   --color-band: var(--band);

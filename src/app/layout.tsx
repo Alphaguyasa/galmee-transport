@@ -4,6 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { ethiopic, latin } from "./fonts";
 import "./globals.css";
+import { cookies } from "next/headers";
+import { parseTheme, THEME_COOKIE } from "@/lib/galmee/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
@@ -23,9 +25,10 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const locale = await getLocale();
+  const [locale, store] = await Promise.all([getLocale(), cookies()]);
+  const theme = parseTheme(store.get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} className={`${latin.variable} ${ethiopic.variable}`}>
+    <html lang={locale} data-theme={theme} className={`${latin.variable} ${ethiopic.variable}`}>
       <body className="min-h-dvh">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
