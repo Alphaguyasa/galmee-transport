@@ -21,7 +21,8 @@
     "chooseDay": "Guyyaa filadhu",
     "previousDay": "Guyyaa darbe",
     "nextDay": "Guyyaa itti aanu",
-    "savedOffline": "Bilbila kana irratti olkaa'ameera. Yeroo neetworkiin deebi'u ni ergama."
+    "savedOffline": "Bilbila kana irratti olkaa'ameera. Yeroo neetworkiin deebi'u ni ergama.",
+    "dayFrom": "{date} ykn sana booda filadhu."
   },
   "auth": {
     "loginTitle": "Seeni",

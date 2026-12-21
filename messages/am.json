@@ -21,7 +21,8 @@
     "chooseDay": "ቀን ይምረጡ",
     "previousDay": "ያለፈው ቀን",
     "nextDay": "የሚቀጥለው ቀን",
-    "savedOffline": "በዚህ ስልክ ተቀምጧል። ኔትወርክ ሲመለስ ይላካል።"
+    "savedOffline": "በዚህ ስልክ ተቀምጧል። ኔትወርክ ሲመለስ ይላካል።",
+    "dayFrom": "{date} ወይም ከዚያ በኋላ ይምረጡ።"
   },
   "auth": {
     "loginTitle": "ይግቡ",

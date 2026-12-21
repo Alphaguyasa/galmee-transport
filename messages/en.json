@@ -21,7 +21,8 @@
     "chooseDay": "Choose a day",
     "previousDay": "Previous day",
     "nextDay": "Next day",
-    "savedOffline": "Saved on this phone. It will be sent when the network is back."
+    "savedOffline": "Saved on this phone. It will be sent when the network is back.",
+    "dayFrom": "Pick {date} or later."
   },
   "auth": {
     "loginTitle": "Log in",

@@ -1,25 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
-import { Input } from "@/components/ui/input";
+import { EthDateFields } from "@/components/galmee/period-picker";
+import { addisDay, isoToEth, shiftDay } from "@/lib/galmee/eth-calendar";
+import { fieldsToDay } from "@/lib/galmee/period-picker";
 import { Label } from "@/components/ui/label";
 
 export const selectClass =
   "h-12 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
-/** Native date input with the Ethiopian date under it; the value stored is Gregorian. */
+/**
+ * A day picked in the Ethiopian calendar (day, month, year selects from the shared kit), with the full Ethiopian
+ * date under it; the form gets the matching Gregorian day in a hidden input named `name`.
+ * Years run from next year back, so departures can cross the Ethiopian new year.
+ */
 export function DateField({ name, label, defaultValue, min }: { name: string; label: string; defaultValue: string; min?: string }) {
   const locale = useLocale() as Locale;
-  const [value, setValue] = useState(defaultValue);
+  const t = useTranslations("common");
+  const [value, setValue] = useState(/^\d{4}-\d{2}-\d{2}$/.test(defaultValue) ? defaultValue : (min ?? addisDay()));
+  const early = Boolean(min && value < min);
   return (
     <div className="grid gap-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type="date" min={min} value={value} onChange={(e) => setValue(e.target.value)} required />
-      <p className="num text-sm text-muted-foreground" aria-live="polite">
-        {/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatEthiopianDate(value, locale) : ""}
+      <input type="hidden" name={name} value={value} />
+      <EthDateFields legend={label} lang={locale} today={shiftDay(addisDay(), 366)} value={isoToEth(value)} onChange={(e) => setValue(fieldsToDay(e))} />
+      <p className={`num text-sm ${early ? "font-semibold text-destructive" : "text-muted-foreground"}`} aria-live="polite">
+        {early && min ? t("dayFrom", { date: formatEthiopianDate(min, locale) }) : formatEthiopianDate(value, locale)}
       </p>
     </div>
   );

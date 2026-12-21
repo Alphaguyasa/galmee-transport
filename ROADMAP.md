@@ -1,5 +1,9 @@
 # ROADMAP: Galmee Transport
 
+## M-polish: everyday details
+
+- [x] The day of a new departure is picked in the Ethiopian calendar (day, month, year) instead of a Gregorian date box; a past day is flagged
+
 ## M-next: Tier 1 close-out
 
 - [x] App shell: bottom nav + tenant header
