@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fuelByBus, fuelVerdict, judgeFills, median, pctAbove, suggestCost, weeklyLitres, type FuelFill } from "./fuel";
+import { fuelByBus, fuelCreep, fuelVerdict, judgeFills, median, pctAbove, suggestCost, weeklyLitres, type FuelFill } from "./fuel";
 
 const fill = (n: number, day: string, over: Partial<FuelFill> = {}): FuelFill => ({
   id: String(n), busId: "a", day, createdAt: `${day}T0${n % 10}:00:00Z`, litres: 50, cost: 5000, odoKm: null, station: null, note: null,
@@ -60,5 +60,27 @@ describe("small helpers", () => {
     expect(pctAbove(26, 20)).toBe(30);
     expect(pctAbove(20, 20)).toBeNull();
     expect(pctAbove(null, 20)).toBeNull();
+  });
+});
+
+describe("fuelCreep", () => {
+  const today = "2026-12-22";
+  const day = (ago: number) => new Date(Date.parse(today) - ago * 86_400_000).toISOString().slice(0, 10);
+  const run = (l100: number, agos: number[]) => agos.map((a, i) => fill(i, day(a), { id: `${l100}-${a}`, km: 250, litres: (l100 * 250) / 100, litresPer100: l100, cost: l100 * 250 }));
+  const before = run(24, [35, 45, 55, 65, 75, 85, 95, 110]);
+
+  it("sees a slow rise that no single fill shows, and what it cost", () => {
+    // 4 fills x 250 km x 4 L per 100 km more = 40 L, at 100 birr a litre.
+    expect(fuelCreep([...before, ...run(28, [1, 8, 15, 29])], today)).toEqual({ now: 28, before: 24, pct: 17, litres: 40, cost: 4000 });
+  });
+  it("stays quiet up to 10%, with too few fills, and without distances", () => {
+    expect(fuelCreep([...before, ...run(26.4, [1, 8, 15, 29])], today)).toBeNull();
+    expect(fuelCreep([...before, ...run(28, [1, 8, 15])], today)).toBeNull();
+    expect(fuelCreep([...before.slice(1), ...run(28, [1, 8, 15, 29])], today)).toBeNull();
+    expect(fuelCreep([...before, ...run(28, [1, 8, 15, 29]).map((f) => ({ ...f, km: null, litresPer100: null }))], today)).toBeNull();
+  });
+  it("is not moved by one bad fill or by fills older than the 90 days before", () => {
+    expect(fuelCreep([...before, ...run(24, [1, 8, 15]), ...run(60, [20])], today)).toBeNull();
+    expect(fuelCreep([...run(24, [121, 130, 140, 150, 160, 170, 180, 190]), ...run(28, [1, 8, 15, 29])], today)).toBeNull();
   });
 });

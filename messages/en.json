@@ -674,7 +674,11 @@
     "odoAt": "at {km} km",
     "fix": "Correct this fill",
     "fixSave": "Save correction",
-    "fixed": "Corrected."
+    "fixed": "Corrected.",
+    "creepTitle": "Uses {pct}% more fuel than before",
+    "creepRates": "{now} L per 100 km in the last {days} days, {before} L in the {base} days before.",
+    "creepCost": "That is about {litres} L more, {cost}.",
+    "creepWhy": "No single fill stands out, it grew slowly. Have the engine, injectors and tyres checked, and compare the fills with the station receipts."
   },
   "standby": {
     "title": "Bus full",

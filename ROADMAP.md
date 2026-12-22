@@ -8,6 +8,7 @@
 - [x] Standby places for a full departure: numbered line, slip, first in line gets a freed seat, money given back when the bus leaves without them
 - [x] Tickets made from a standby place carry a check code too
 - [x] A ticket let on without a network that the office list refuses later (used at another door, or voided) is shown on the phone that let it on, on the home screen and at the door, until someone has seen it
+- [x] A bus that slowly drinks more: litres per 100 km of the last 30 days against the 90 days before; over 10% is shown on the fuel list and on the bus, with the litres and birr it came to
 - [ ] Fuel flag in the owner's evening summary
 - [ ] Parcel photo at handover
 

@@ -674,7 +674,11 @@
     "odoAt": "km {km} irratti",
     "fix": "Kana sirreessi",
     "fixSave": "Sirreeffama olkaa'i",
-    "fixed": "Sirreeffameera."
+    "fixed": "Sirreeffameera.",
+    "creepTitle": "Kan duraa irra boba'aa %{pct} caalaa fayyadama",
+    "creepRates": "Guyyoota {days} darban km 100 keessatti liitira {now}, guyyoota {base} sana duraa liitira {before}.",
+    "creepCost": "Kun gara liitira {litres} dabalata, {cost}.",
+    "creepWhy": "Guutiin tokko qofaan adda hin baane, suuta suutaan dabale. Motora, injektaraafi goommaa sakattachiisi, guutii immoo nagahee buufataa wajjin wal bira qabi."
   },
   "standby": {
     "title": "Awtobisiin guuteera",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { TriangleAlert } from "lucide-react";
+import { TrendingUp, TriangleAlert } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { fixFuelAction } from "@/actions/fuel";
@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
-import { judgeFills, weeklyLitres } from "@/lib/fuel";
+import { CREEP_BASE_DAYS, CREEP_DAYS, fuelCreep, judgeFills, weeklyLitres } from "@/lib/fuel";
 import { formatBirr } from "@/lib/money";
 import { listBusFills, listFuelStats } from "@/server/dal/fuel";
 import { getSession } from "@/server/dal/session";
@@ -32,6 +32,7 @@ export default async function BusFuelPage({ params }: { params: Promise<{ bus: s
   const today = addisToday();
   const fills = judgeFills(read).slice(0, SHOWN);
   const weeks = weeklyLitres(read, today, WEEKS);
+  const creep = fuelCreep(read, today);
   const most = Math.max(...weeks, 1);
 
   return (
@@ -46,6 +47,17 @@ export default async function BusFuelPage({ params }: { params: Promise<{ bus: s
         <p className="text-muted-foreground">{t("noFills")}</p>
       ) : (
         <>
+          {creep ? (
+            <section aria-labelledby="fuel-creep" className="grid gap-1 rounded-md border border-urgent/40 bg-urgent/10 p-3 text-sm">
+              <h2 id="fuel-creep" className="flex items-start gap-2 text-base font-semibold">
+                <TrendingUp aria-hidden className="mt-0.5 size-5 shrink-0 text-urgent" />
+                {t("creepTitle", { pct: creep.pct })}
+              </h2>
+              <p className="num">{t("creepRates", { now: creep.now.toFixed(1), before: creep.before.toFixed(1), days: CREEP_DAYS, base: CREEP_BASE_DAYS })}</p>
+              <p className="num font-semibold">{t("creepCost", { litres: creep.litres, cost: formatBirr(creep.cost, locale) })}</p>
+              <p>{t("creepWhy")}</p>
+            </section>
+          ) : null}
           <section aria-labelledby="fuel-weeks" className="grid gap-2 rounded-md border bg-card p-3">
             <h2 id="fuel-weeks" className="font-semibold">{t("weeksTitle", { weeks: WEEKS })}</h2>
             <ol className="grid grid-cols-8 gap-2">

@@ -60,6 +60,36 @@ export function pctAbove(rate: number | null, usual: number | null): number | nu
   return Math.round((rate / usual - 1) * 100);
 }
 
+/** Days of the recent stretch, and of the stretch before it that it is compared with. */
+export const CREEP_DAYS = 30;
+export const CREEP_BASE_DAYS = 90;
+const CREEP_ABOVE = 1.1;
+const CREEP_MIN_RECENT = 4;
+const CREEP_MIN_BASE = 8;
+
+export type FuelCreep = { now: number; before: number; pct: number; litres: number; cost: number };
+
+/**
+ * A bus that slowly drinks more: the median litres per 100 km of the last 30 days is more than 10% above the median
+ * of the 90 days before. No single fill has to stand out, so the 25% flag never sees it. Only fills with a distance
+ * count (litres per day also rise when the bus simply works more), and both stretches need enough of them.
+ * `litres` and `cost` are what the difference came to over the recent kilometres.
+ */
+export function fuelCreep(fills: readonly FuelFill[], today: string): FuelCreep | null {
+  const ago = (f: FuelFill) => (Date.parse(today) - Date.parse(f.day)) / DAY_MS;
+  const withKm = fills.filter((f) => f.litresPer100 !== null && f.km !== null);
+  const recent = withKm.filter((f) => ago(f) >= 0 && ago(f) < CREEP_DAYS);
+  const base = withKm.filter((f) => ago(f) >= CREEP_DAYS && ago(f) < CREEP_DAYS + CREEP_BASE_DAYS);
+  if (recent.length < CREEP_MIN_RECENT || base.length < CREEP_MIN_BASE) return null;
+  const now = median(recent.map((f) => f.litresPer100 ?? 0));
+  const before = median(base.map((f) => f.litresPer100 ?? 0));
+  if (now === null || before === null || before <= 0 || now <= before * CREEP_ABOVE) return null;
+  const sum = (pick: (f: FuelFill) => number) => recent.reduce((n, f) => n + pick(f), 0);
+  const litres = (sum((f) => f.km ?? 0) * (now - before)) / 100;
+  const price = sum((f) => f.cost) / sum((f) => f.litres);
+  return { now, before, pct: Math.round((now / before - 1) * 100), litres: Math.round(litres), cost: Math.round(litres * price) };
+}
+
 export type BusFuel = { busId: string; fills: number; litres: number; cost: number; km: number; birrPerKm: number | null };
 
 /** Per bus: litres and birr in the period, and birr per km over the fills that have a distance. */

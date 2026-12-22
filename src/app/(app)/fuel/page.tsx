@@ -1,4 +1,4 @@
-import { Fuel, TriangleAlert } from "lucide-react";
+import { Fuel, TrendingUp, TriangleAlert } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
@@ -6,9 +6,9 @@ import { FuelForm } from "@/components/transport/fuel-form";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
-import { pctAbove } from "@/lib/fuel";
+import { CREEP_BASE_DAYS, CREEP_DAYS, fuelCreep, pctAbove, type FuelCreep } from "@/lib/fuel";
 import { formatBirr } from "@/lib/money";
-import { listFuelStats, listStations } from "@/server/dal/fuel";
+import { listFillsRange, listFuelStats, listStations } from "@/server/dal/fuel";
 import { getSession } from "@/server/dal/session";
 
 /** Fuel: write a fill (anyone in the company), and for owner and manager every bus with its usual, flagged ones first. */
@@ -19,8 +19,17 @@ export default async function FuelPage({ searchParams }: { searchParams: Promise
   ]);
   const today = addisToday();
   const canManage = profile.role !== "staff";
+  const creeps = new Map<string, FuelCreep>();
+  if (canManage && stats.length > 0) {
+    const fills = await listFillsRange(addDays(today, 1 - CREEP_DAYS - CREEP_BASE_DAYS), today);
+    for (const s of stats) {
+      const creep = fuelCreep(fills.filter((f) => f.busId === s.busId), today);
+      if (creep) creeps.set(s.busId, creep);
+    }
+  }
+  const attention = (s: (typeof stats)[number]) => (s.last?.flagged ? 2 : 0) + (creeps.has(s.busId) ? 1 : 0);
   const label = (s: (typeof stats)[number]) => (s.name ? `${s.name} · ${s.plate}` : s.plate);
-  const rows = [...stats].sort((a, b) => Number(b.last?.flagged ?? false) - Number(a.last?.flagged ?? false) || (b.last?.day ?? "").localeCompare(a.last?.day ?? ""));
+  const rows = [...stats].sort((a, b) => attention(b) - attention(a) || (b.last?.day ?? "").localeCompare(a.last?.day ?? ""));
   const flagged = stats.filter((s) => s.last?.flagged).length;
 
   return (
@@ -53,6 +62,7 @@ export default async function FuelPage({ searchParams }: { searchParams: Promise
           ) : null}
           <ListSheet>
             {rows.map((s) => {
+              const creep = creeps.get(s.busId);
               const pct = s.last?.flagged ? pctAbove(s.last.rate, s.last.usual) : null;
               return (
                 <ListRow
@@ -77,6 +87,12 @@ export default async function FuelPage({ searchParams }: { searchParams: Promise
                         <span className="flex items-start gap-1.5 font-semibold text-urgent">
                           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                           {t("above", { pct })}
+                        </span>
+                      ) : null}
+                      {creep ? (
+                        <span className="flex items-start gap-1.5 font-semibold text-urgent">
+                          <TrendingUp aria-hidden className="mt-0.5 size-4 shrink-0" />
+                          {t("creepTitle", { pct: creep.pct })}
                         </span>
                       ) : null}
                     </>
