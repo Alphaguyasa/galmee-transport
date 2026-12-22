@@ -1,5 +1,15 @@
 # ROADMAP: Galmee Transport
 
+## Buses and the door
+
+- [x] Fuel log: litres, birr, odometer and station per fill, also without a network; each fill compared with the bus's own usual and flagged when far above; litres per week; same-day correction by owner or manager
+- [x] Fuel in the week and month reports: per bus litres, birr, birr per km and what the tickets leave after fuel; in the CSV
+- [x] Ticket check at the bus door: code and QR on every ticket, scan or type, seats not checked yet, second use refused; works from the list on the phone without a network
+- [x] Standby places for a full departure: numbered line, slip, first in line gets a freed seat, money given back when the bus leaves without them
+- [ ] Tickets made from a standby place carry a check code too
+- [ ] Fuel flag in the owner's evening summary
+- [ ] Parcel photo at handover
+
 ## M-polish: everyday details
 
 - [x] The day of a new departure is picked in the Ethiopian calendar (day, month, year) instead of a Gregorian date box; a past day is flagged

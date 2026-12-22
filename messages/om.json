@@ -682,7 +682,7 @@
     "full": "Teessoon hundi gurgurameera.",
     "seatFree": "Teessoon duwwaan jira. Dabaree itti aanu: lakkoofsa {number}, {name}.",
     "noName": "maqaan hin jiru",
-    "giveSeat": "Teessicha lakkoofsa {number}f kenni",
+    "giveSeat": "Lakkoofsa {number}f kenni",
     "seat": "Teessoo duwwaa",
     "seatNo": "Teessoo {seat}",
     "giveBack": "Awtobisiin deemeera. Namoota kanaaf maallaqa isaanii deebisi.",

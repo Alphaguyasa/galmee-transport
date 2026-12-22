@@ -48,18 +48,22 @@ export default async function BusFuelPage({ params }: { params: Promise<{ bus: s
         <>
           <section aria-labelledby="fuel-weeks" className="grid gap-2 rounded-md border bg-card p-3">
             <h2 id="fuel-weeks" className="font-semibold">{t("weeksTitle", { weeks: WEEKS })}</h2>
-            <ol className="flex h-28 items-end gap-2">
-              {weeks.map((l, i) => (
-                <li key={i} className="grid h-full min-w-0 flex-1 grid-rows-[auto_1fr] text-center">
-                  <span className="num text-xs text-muted-foreground">
-                    <span className="sr-only">{i === WEEKS - 1 ? t("thisWeek") : t("weeksAgo", { n: WEEKS - 1 - i })}: </span>
-                    {Math.round(l)}
-                  </span>
-                  <span className="flex items-end" aria-hidden>
-                    <span className={i === WEEKS - 1 ? "w-full rounded-t-sm bg-primary" : "w-full rounded-t-sm bg-primary/40"} style={{ height: `${Math.max(2, Math.round((l / most) * 100))}%` }} />
-                  </span>
-                </li>
-              ))}
+            <ol className="grid grid-cols-8 gap-2">
+              {weeks.map((l, i) => {
+                // Drawn as SVG: the page's security policy allows no inline styles.
+                const h = Math.max(1, Math.round((l / most) * 40));
+                return (
+                  <li key={i} className="grid min-w-0 text-center">
+                    <span className="num text-xs text-muted-foreground">
+                      <span className="sr-only">{i === WEEKS - 1 ? t("thisWeek") : t("weeksAgo", { n: WEEKS - 1 - i })}: </span>
+                      {Math.round(l)}
+                    </span>
+                    <svg viewBox="0 0 20 40" preserveAspectRatio="none" className={i === WEEKS - 1 ? "h-20 w-full text-primary" : "h-20 w-full text-primary/40"} aria-hidden>
+                      <rect x="0" y={40 - h} width="20" height={h} fill="currentColor" />
+                    </svg>
+                  </li>
+                );
+              })}
             </ol>
             <p className="flex justify-between text-xs text-muted-foreground" aria-hidden>
               <span>{t("weeksAgo", { n: WEEKS - 1 })}</span>

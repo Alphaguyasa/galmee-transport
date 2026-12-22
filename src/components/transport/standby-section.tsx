@@ -39,11 +39,11 @@ export async function StandbySection({
   const first = waiting[0];
 
   return (
-    <section aria-labelledby="standby-title" className="grid gap-3 rounded-md border bg-card p-3">
+    <section aria-labelledby="standby-title" className="grid min-w-0 grid-cols-1 gap-3 rounded-md border bg-card p-3">
       <h2 id="standby-title" className="text-lg font-bold">{waiting.length > 0 ? t("titleCount", { count: waiting.length }) : t("title")}</h2>
 
       {first && taking && freeSeats.length > 0 ? (
-        <div className="grid gap-2 rounded-md border border-warning/50 bg-warning/10 p-3">
+        <div className="grid grid-cols-1 gap-2 rounded-md border border-warning/50 bg-warning/10 p-3">
           <p className="font-semibold">{t("seatFree", { number: first.number, name: first.name ?? t("noName") })}</p>
           <ActionForm action={seatStandbyAction} submitLabel={t("giveSeat", { number: first.number })} className="grid gap-3">
             <input type="hidden" name="departure" value={departure} />
@@ -87,7 +87,7 @@ export async function StandbySection({
 
       {taking && freeSeats.length === 0 ? (
         <details open={waiting.length === 0}>
-          <summary className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full cursor-pointer")}>{t("sellTitle")}</summary>
+          <summary className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 w-full cursor-pointer py-2 whitespace-normal")}>{t("sellTitle")}</summary>
           <p className="pt-3 text-sm text-muted-foreground">{t("sellHint")}</p>
           <ActionForm key={waiting.length} action={sellStandbyAction} submitLabel={t("sell")} className="grid gap-3 pt-3">
             <input type="hidden" name="departure" value={departure} />

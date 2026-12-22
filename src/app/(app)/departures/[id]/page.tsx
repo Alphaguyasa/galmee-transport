@@ -48,7 +48,7 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const canCancel = canManage && (d.status === "scheduled" || d.status === "boarding") && tickets.length === 0 && waiting.length === 0;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Link href="/" className="text-sm text-primary underline-offset-4 hover:underline">{t("backToBoard")}</Link>
       <h1 className="sr-only">{t("title")}</h1>
       <Roll origin={d.origin} destination={d.destination} />
