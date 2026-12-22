@@ -105,7 +105,7 @@ export function StaffList({
                 </>
               }
               sub={<span dir="ltr">{m.phone || s.noPhone}</span>}
-              className={m.active ? undefined : "opacity-70"}
+              className={m.active ? undefined : "bg-muted/50"}
               right={
                 <div className="flex max-w-[11rem] flex-col items-end gap-2" data-member={m.user_id}>
                   {m.active ? (

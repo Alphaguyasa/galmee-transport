@@ -120,7 +120,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
               <li key={d.id}>
                 <Link
                   href={`/departures/${d.id}`}
-                  className={`grid gap-2 p-3 focus-visible:bg-band focus-visible:outline-none active:bg-band ${closed ? "opacity-70" : ""}`}
+                  className={`grid gap-2 p-3 focus-visible:bg-band focus-visible:outline-none active:bg-band ${closed ? "bg-muted/50" : ""}`}
                 >
                   <Roll origin={d.origin} destination={d.destination} />
                   <div className="flex items-center justify-between gap-2">
