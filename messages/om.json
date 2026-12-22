@@ -12,6 +12,9 @@
     "setup": "Qindaa'ina"
   },
   "common": {
+    "notFoundTitle": "Fuulli hin argamne",
+    "notFoundBody": "Fuulli kun hin jiru ykn kan dhaabbata keetii miti.",
+    "notFoundHome": "Gara fuula duraatti deemi",
     "language": "Afaan",
     "offline": "Interneetii hin qabdu",
     "offlineBody": "Galmeen ofumaan deebi'ee wal qunnama.",

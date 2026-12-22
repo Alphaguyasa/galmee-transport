@@ -12,6 +12,9 @@
     "setup": "ማዋቀሪያ"
   },
   "common": {
+    "notFoundTitle": "ገጹ አልተገኘም",
+    "notFoundBody": "ይህ ገጽ የለም ወይም የእርስዎ ድርጅት አካል አይደለም።",
+    "notFoundHome": "ወደ መነሻ ሂድ",
     "language": "ቋንቋ",
     "offline": "ከኢንተርኔት ውጭ ነዎት",
     "offlineBody": "ገልሜ በራሱ እንደገና ይገናኛል።",
