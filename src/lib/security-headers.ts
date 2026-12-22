@@ -7,6 +7,9 @@ export function buildCsp(nonce: string, isDev = process.env.NODE_ENV === "develo
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' 'nonce-${nonce}'`,
+    // The only style attribute allowed is exactly "display:none": React wraps a part of a drawing that is
+    // sent late in a hidden <svg> with it. Every other style attribute stays blocked.
+    `style-src-attr 'unsafe-hashes' 'sha256-aqNNdDLnnrDOnTNdkJpYlAxKVJtLt9CtFLklmInuUAE='`,
     `img-src 'self' blob: data: ${supabase.origin}`,
     "font-src 'self'",
     `connect-src 'self' ${supabase.origin} wss://${supabase.host}`,
