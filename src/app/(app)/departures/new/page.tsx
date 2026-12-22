@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { addisToday } from "@/lib/day";
 import { formatBirr } from "@/lib/money";
+import { REPEAT_CHOICES } from "@/lib/repeat-departure";
 import { listSetup } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
@@ -40,6 +41,7 @@ export default async function NewDeparturePage({ searchParams }: { searchParams:
             <Label htmlFor="time">{t("time")}</Label>
             <Input id="time" name="time" type="time" required />
           </div>
+          <SelectField name="repeat" label={t("repeat")} defaultValue="0" options={REPEAT_CHOICES.map((n) => ({ value: String(n), label: t("repeatDays", { days: n }) }))} />
           <div className="grid gap-2">
             <Label htmlFor="fare">{t("fare")}</Label>
             <Input id="fare" name="fare" inputMode="decimal" autoComplete="off" />

@@ -30,13 +30,17 @@ const STATUS = {
   cancelled: { tone: "urgent", icon: XCircle },
 } as const;
 
-export default async function BoardPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const { day: dayRaw } = await searchParams;
+export default async function BoardPage({ searchParams }: { searchParams: Promise<{ day?: string; added?: string; busy?: string }> }) {
+  const { day: dayRaw, added: addedRaw, busy: busyRaw } = await searchParams;
   const day = daySchema.safeParse(dayRaw).data ?? addisToday();
   const locale = (await getLocale()) as Locale;
   const [t, tStatus, tTv, tFuel, tHoliday, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), getTranslations("holidays"), listBoard(day), getSession()]);
   const canManage = profile.role !== "staff";
   // Owner and manager, on today's board: yesterday per bus. A failing report leaves the section out, never the page.
+  // After scheduling the same departure on several days: how many days it went on.
+  const count = (raw: string | undefined) => (raw && /^\d{1,2}$/.test(raw) ? Number(raw) : 0);
+  const added = count(addedRaw);
+  const busy = count(busyRaw);
   const yesterday = addDays(addisToday(), -1);
   const brief =
     canManage && day === addisToday()
@@ -60,6 +64,12 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         ) : null}
       </div>
       <LateCheckList />
+      {canManage && added > 0 ? (
+        <p role="status" className="rounded-md bg-accent p-3 text-sm font-semibold text-accent-foreground">
+          {t("added", { count: added })}
+          {busy > 0 ? ` ${t("addedBusy", { count: busy })}` : ""}
+        </p>
+      ) : null}
       <DayNav path="/" day={day} />
       <Link href="/fuel" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 justify-self-start bg-card")}>
         <Fuel aria-hidden />

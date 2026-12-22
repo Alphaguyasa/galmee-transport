@@ -123,7 +123,9 @@
     "copyTitle": "ይህን ቀን እንደ ቀደመው ቀን ያቅዱ",
     "copyHint": "ያው መስመሮች፣ አውቶቡሶች፣ ሾፌሮች፣ ሰዓቶችና ዋጋዎች። ከዚያ በኋላ ማንኛውንም መቀየር ወይም መሰረዝ ይችላሉ።",
     "copyFrom": "እንደ {date}",
-    "checked": "{checked} ተረጋግጧል"
+    "checked": "{checked} ተረጋግጧል",
+    "added": "በ{count} ቀን ታቅዷል።",
+    "addedBusy": "በ{count} ቀን ይህ አውቶቡስ በዚያ ሰዓት አስቀድሞ መነሻ አለው።"
   },
   "departureStatus": {
     "scheduled": "ታቅዷል",
@@ -187,7 +189,9 @@
     "seats": "{seats} ወንበር",
     "day": "ቀን",
     "time": "የመነሻ ሰዓት",
-    "fare": "ዋጋ፣ ከመስመሩ የተለየ ከሆነ"
+    "fare": "ዋጋ፣ ከመስመሩ የተለየ ከሆነ",
+    "repeat": "በሚቀጥሉት ቀናትም",
+    "repeatDays": "{days, plural, =0 {በዚህ ቀን ብቻ} one {በሚቀጥለው ቀንም} other {በሚቀጥሉት # ቀናትም}}"
   },
   "setup": {
     "title": "ማዋቀሪያ",

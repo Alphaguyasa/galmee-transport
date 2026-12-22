@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_REPEAT_DAYS } from "@/lib/repeat-departure";
 
 export const MIN_PASSWORD = 10;
 
@@ -54,6 +55,8 @@ export const departureSchema = z.object({
   day: daySchema,
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   fare: z.union([z.literal(""), money]),
+  /** The same departure on this many days after the first one too. */
+  repeat: z.union([z.literal("").transform(() => 0), z.coerce.number().int().min(0).max(MAX_REPEAT_DAYS)]),
 });
 export const saleSchema = z.object({
   departure: uuid,

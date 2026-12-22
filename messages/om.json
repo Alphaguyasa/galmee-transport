@@ -123,7 +123,9 @@
     "copyTitle": "Guyyaa kana akka guyyaa duraa karoorsi",
     "copyHint": "Karaa, awtobisii, konkolaachiftoota, sa'aatii fi gatii wal fakkaatu. Booda kamiyyuu jijjiiruu ykn haquu dandeessu.",
     "copyFrom": "Akka {date}",
-    "checked": "{checked} mirkanaa'e"
+    "checked": "{checked} mirkanaa'e",
+    "added": "Guyyaa {count} irratti karoorfameera.",
+    "addedBusy": "Guyyaa {count} irratti awtobisiin kun sa'aa sana duraan ka'umsa qaba."
   },
   "departureStatus": {
     "scheduled": "Karoorfameera",
@@ -187,7 +189,9 @@
     "seats": "Teessoo {seats}",
     "day": "Guyyaa",
     "time": "Sa'aatii ka'umsaa",
-    "fare": "Gatii, daandii irraa adda yoo ta'e"
+    "fare": "Gatii, daandii irraa adda yoo ta'e",
+    "repeat": "Guyyoota itti aananis",
+    "repeatDays": "{days, plural, =0 {Guyyaa kana qofa} one {Guyyaa itti aanus} other {Guyyoota # itti aananis}}"
   },
   "setup": {
     "title": "Qindaa'ina",

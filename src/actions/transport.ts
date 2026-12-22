@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import * as dal from "@/server/dal/transport";
 import { planCopy } from "@/lib/copy-departures";
 import { addisTime, addisToday } from "@/lib/day";
+import { repeatDays, repeatResult } from "@/lib/repeat-departure";
 import { IMPORT_KINDS, MAX_IMPORT_CHARS, planSetupImport, type BusRow, type DriverRow, type ImportKind, type RouteRow } from "@/lib/setup-import";
 import { getSession, getUserId } from "@/server/dal/session";
 import {
@@ -80,15 +81,23 @@ export async function setDepartureStatusAction(_prev: ActionState, formData: For
 export async function scheduleDepartureAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const denied = await requireManager();
   if (denied) return denied;
-  const parsed = departureSchema.safeParse(formToObject(formData, ["route", "vehicle", "driver", "day", "time", "fare"]));
+  const parsed = departureSchema.safeParse(formToObject(formData, ["route", "vehicle", "driver", "day", "time", "fare", "repeat"]));
   if (!parsed.success) return { error: "form" };
-  const { route, vehicle, driver, day, time, fare } = parsed.data;
-  const result = await dal.scheduleDeparture({
-    route, vehicle, driver, departsAt: `${day}T${time}:00+03:00`, fare: fare === "" ? null : fare,
-  });
-  if (!result.ok) return { error: result.error };
-  revalidatePath("/");
-  redirect(`/departures/${result.data}`);
+  const { route, vehicle, driver, day, time, fare, repeat } = parsed.data;
+  const schedule = (on: string) => dal.scheduleDeparture({ route, vehicle, driver, departsAt: `${on}T${time}:00+03:00`, fare: fare === "" ? null : fare });
+  if (repeat === 0) {
+    const result = await schedule(day);
+    if (!result.ok) return { error: result.error };
+    revalidatePath("/");
+    redirect(`/departures/${result.data}`);
+  }
+  const results: dal.Result<string>[] = [];
+  for (const on of repeatDays(day, repeat)) results.push(await schedule(on));
+  const { added, busy, error } = repeatResult(results);
+  if (added > 0) revalidatePath("/");
+  if (error) return { error };
+  if (added === 0) return { error: "vehicle_busy" };
+  redirect(`/?day=${day}&added=${added}${busy > 0 ? `&busy=${busy}` : ""}`);
 }
 
 /**

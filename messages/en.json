@@ -123,7 +123,9 @@
     "copyTitle": "Schedule this day like an earlier one",
     "copyHint": "The same routes, buses, drivers, times and fares. You can change or cancel any of them afterwards.",
     "copyFrom": "Same as {date}",
-    "checked": "{checked} checked"
+    "checked": "{checked} checked",
+    "added": "{count, plural, one {Scheduled on # day.} other {Scheduled on # days.}}",
+    "addedBusy": "{count, plural, one {On # day this bus already leaves at that time.} other {On # days this bus already leaves at that time.}}"
   },
   "departureStatus": {
     "scheduled": "Scheduled",
@@ -187,7 +189,9 @@
     "seats": "{seats} seats",
     "day": "Date",
     "time": "Departure time",
-    "fare": "Fare, if different from the route"
+    "fare": "Fare, if different from the route",
+    "repeat": "Also on the days after",
+    "repeatDays": "{days, plural, =0 {Only this day} one {And the next day} other {And the next # days}}"
   },
   "setup": {
     "title": "Setup",
