@@ -94,7 +94,7 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
                 {p.status === "arrived" && p.receiverPhone ? (
                   <a
                     href={smsHref(p.receiverPhone, tArrive("text", { office: tenant.name, name: p.receiverName, no: p.waybillNo, from: p.origin, to: p.destination }))}
-                    className={`${buttonVariants({ variant: "outline" })} justify-self-start`}
+                    className={cn(buttonVariants({ variant: "outline" }), "justify-self-start")}
                   >
                     <MessageSquareText aria-hidden />
                     {tArrive("button")}

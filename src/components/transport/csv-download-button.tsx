@@ -2,6 +2,7 @@
 
 import { Download } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /** Saves a ready-made CSV text as a file (made in the browser, so it also works offline). */
 export function CsvDownloadButton({ csv, fileName, label }: { csv: string; fileName: string; label: string }) {
@@ -20,7 +21,7 @@ export function CsvDownloadButton({ csv, fileName, label }: { csv: string; fileN
     <button
       type="button"
       onClick={save}
-      className={`${buttonVariants({ variant: "outline", size: "lg" })} h-auto min-h-12 justify-start bg-card py-3 text-left whitespace-normal`}
+      className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 justify-start bg-card py-3 text-left whitespace-normal")}
     >
       <Download aria-hidden />
       {label}
