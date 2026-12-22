@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { addDays } from "@/lib/day";
+import { readByIds, readPages } from "@/lib/read-pages";
 import { shortHistory, type DayLine, type ShortHistoryRow } from "@/lib/short-history";
 
 export type PayMethod = Database["public"]["Enums"]["pay_method"];
@@ -55,15 +56,21 @@ function toDeparture(r: DepartureRow, sold: number): DepartureDTO {
   };
 }
 
+/** The most tickets one report reads: far more than a big company sells in a report period. */
+const REPORT_CAP = 200_000;
+
 /** Departures leaving on a day (Addis time), earliest first, with seats sold. */
 export async function listBoard(day: string): Promise<DepartureDTO[]> {
   const supabase = await db();
   const { data } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("departs_day", day).order("departs_at");
   const rows = (data ?? []) as unknown as DepartureRow[];
   if (rows.length === 0) return [];
-  const { data: tickets } = await supabase.from("tr_tickets").select("departure_id").in("departure_id", rows.map((r) => r.id)).is("voided_at", null);
+  const tickets = await readByIds(
+    rows.map((r) => r.id),
+    (some, from, to) => supabase.from("tr_tickets").select("departure_id").in("departure_id", some).is("voided_at", null).order("id").range(from, to),
+  );
   const sold = new Map<string, number>();
-  for (const t of (tickets ?? []) as { departure_id: string }[]) sold.set(t.departure_id, (sold.get(t.departure_id) ?? 0) + 1);
+  for (const t of tickets) sold.set(t.departure_id, (sold.get(t.departure_id) ?? 0) + 1);
   return rows.map((r) => toDeparture(r, sold.get(r.id) ?? 0));
 }
 
@@ -71,20 +78,26 @@ export async function listBoard(day: string): Promise<DepartureDTO[]> {
 export async function listDeparturesRange(from: string, to: string): Promise<{ routeId: string; origin: string; destination: string; departsAt: string; seats: number; sold: number; status: DepartureStatus }[]> {
   const supabase = await db();
   const [deps, tickets] = await Promise.all([
-    supabase.from("tr_departures").select(DEPARTURE_COLUMNS).gte("departs_day", from).lte("departs_day", to).order("departs_at").limit(5000),
-    supabase
-      .from("tr_tickets")
-      .select("departure_id, tr_departures!inner(departs_day)")
-      .gte("tr_departures.departs_day", from)
-      .lte("tr_departures.departs_day", to)
-      .is("voided_at", null)
-      .limit(100000),
+    readPages(
+      (a, b) => supabase.from("tr_departures").select(DEPARTURE_COLUMNS).gte("departs_day", from).lte("departs_day", to).order("departs_at").order("id").range(a, b),
+      20_000,
+    ),
+    readPages(
+      (a, b) =>
+        supabase
+          .from("tr_tickets")
+          .select("departure_id, tr_departures!inner(departs_day)")
+          .gte("tr_departures.departs_day", from)
+          .lte("tr_departures.departs_day", to)
+          .is("voided_at", null)
+          .order("id")
+          .range(a, b),
+      REPORT_CAP,
+    ),
   ]);
-  if (deps.error) throw new Error(deps.error.message);
-  if (tickets.error) throw new Error(tickets.error.message);
   const sold = new Map<string, number>();
-  for (const t of (tickets.data ?? []) as { departure_id: string }[]) sold.set(t.departure_id, (sold.get(t.departure_id) ?? 0) + 1);
-  return ((deps.data ?? []) as unknown as DepartureRow[]).map((r) => ({
+  for (const t of tickets.rows) sold.set(t.departure_id, (sold.get(t.departure_id) ?? 0) + 1);
+  return (deps.rows as unknown as DepartureRow[]).map((r) => ({
     routeId: r.route_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination, departsAt: r.departs_at,
     seats: r.seats, sold: sold.get(r.id) ?? 0, status: r.status,
   }));
@@ -93,16 +106,20 @@ export async function listDeparturesRange(from: string, to: string): Promise<{ r
 /** Tickets with a passenger phone sold since `fromDay` (voided ones left out), for the regular passengers list. */
 export async function listPassengerTickets(fromDay: string): Promise<{ phone: string | null; name: string | null; route: string; departsAt: string; fare: number }[]> {
   const supabase = await db();
-  const { data, error } = await supabase
-    .from("tr_tickets")
-    .select("passenger_phone, passenger_name, fare, tr_departures!inner(departs_at, tr_routes(origin, destination))")
-    .not("passenger_phone", "is", null)
-    .gte("sold_day", fromDay)
-    .is("voided_at", null)
-    .limit(50000);
-  if (error) throw new Error(error.message);
+  const { rows: data } = await readPages(
+    (a, b) =>
+      supabase
+        .from("tr_tickets")
+        .select("passenger_phone, passenger_name, fare, tr_departures!inner(departs_at, tr_routes(origin, destination))")
+        .not("passenger_phone", "is", null)
+        .gte("sold_day", fromDay)
+        .is("voided_at", null)
+        .order("id")
+        .range(a, b),
+    REPORT_CAP,
+  );
   type Row = { passenger_phone: string | null; passenger_name: string | null; fare: number; tr_departures: { departs_at: string; tr_routes: { origin: string; destination: string } | null } };
-  return ((data ?? []) as unknown as Row[]).map((r) => ({
+  return (data as unknown as Row[]).map((r) => ({
     phone: r.passenger_phone,
     name: r.passenger_name,
     route: r.tr_departures.tr_routes ? `${r.tr_departures.tr_routes.origin} → ${r.tr_departures.tr_routes.destination}` : "",
@@ -119,18 +136,22 @@ export type VoidedTicketDTO = { id: string; seat: number; fare: number; reason: 
  */
 export async function listVoidReview(from: string, to: string): Promise<{ tickets: { soldBy: string | null; fare: number; voided: boolean }[]; voided: VoidedTicketDTO[]; names: Map<string, string> }> {
   const supabase = await db();
-  const { data, error } = await supabase
-    .from("tr_tickets")
-    .select("id, seat, fare, sold_by, voided_at, voided_by, void_reason, tr_departures(departs_at, tr_routes(origin, destination))")
-    .gte("sold_day", from)
-    .lte("sold_day", to)
-    .limit(100000);
-  if (error) throw new Error(error.message);
+  const { rows: data } = await readPages(
+    (a, b) =>
+      supabase
+        .from("tr_tickets")
+        .select("id, seat, fare, sold_by, voided_at, voided_by, void_reason, tr_departures(departs_at, tr_routes(origin, destination))")
+        .gte("sold_day", from)
+        .lte("sold_day", to)
+        .order("id")
+        .range(a, b),
+    REPORT_CAP,
+  );
   type Row = {
     id: string; seat: number; fare: number; sold_by: string | null; voided_at: string | null; voided_by: string | null; void_reason: string | null;
     tr_departures: { departs_at: string; tr_routes: { origin: string; destination: string } | null } | null;
   };
-  const rows = (data ?? []) as unknown as Row[];
+  const rows = data as unknown as Row[];
   const ids = [...new Set(rows.flatMap((r) => [r.sold_by, r.voided_by].filter((x): x is string => !!x)))];
   const { data: people } = ids.length ? await supabase.from("profiles").select("user_id, full_name").in("user_id", ids) : { data: [] };
   const names = new Map(((people ?? []) as { user_id: string; full_name: string }[]).map((p) => [p.user_id, p.full_name]));
@@ -149,16 +170,21 @@ export async function listVoidReview(from: string, to: string): Promise<{ ticket
 /** Departures between two days (inclusive) with their driver and recorded times, for the driver days report. */
 export async function listDriverTrips(from: string, to: string): Promise<{ driverId: string | null; driver: string | null; day: string; departsAt: string; departedAt: string | null; arrivedAt: string | null; status: string }[]> {
   const supabase = await db();
-  const { data, error } = await supabase
-    .from("tr_departures")
-    .select("driver_id, departs_day, departs_at, departed_at, arrived_at, status, tr_drivers(name)")
-    .gte("departs_day", from)
-    .lte("departs_day", to)
-    .not("driver_id", "is", null)
-    .limit(10000);
-  if (error) throw new Error(error.message);
+  const { rows: data } = await readPages(
+    (a, b) =>
+      supabase
+        .from("tr_departures")
+        .select("driver_id, departs_day, departs_at, departed_at, arrived_at, status, tr_drivers(name)")
+        .gte("departs_day", from)
+        .lte("departs_day", to)
+        .not("driver_id", "is", null)
+        .order("departs_at")
+        .order("id")
+        .range(a, b),
+    20_000,
+  );
   type Row = { driver_id: string | null; departs_day: string; departs_at: string; departed_at: string | null; arrived_at: string | null; status: string; tr_drivers: { name: string } | null };
-  return ((data ?? []) as unknown as Row[]).map((r) => ({
+  return (data as unknown as Row[]).map((r) => ({
     driverId: r.driver_id, driver: r.tr_drivers?.name ?? null, day: r.departs_day, departsAt: r.departs_at,
     departedAt: r.departed_at, arrivedAt: r.arrived_at, status: r.status,
   }));
@@ -366,7 +392,7 @@ export async function listHandovers(day: string): Promise<HandoverDTO[]> {
     .eq("day", day)
     .order("created_at", { ascending: false });
   type Row = { id: string; kind: "seller" | "vehicle"; amount: number; expected: number; note: string | null; created_at: string; reversed_at: string | null; seller_id: string | null; tr_vehicles: { plate: string; name: string | null } | null };
-  const rows = (data ?? []) as unknown as Row[];
+  const rows = data as unknown as Row[];
   const ids = [...new Set(rows.flatMap((r) => (r.seller_id ? [r.seller_id] : [])))];
   const { data: people } = ids.length ? await supabase.from("profiles").select("user_id, full_name").in("user_id", ids) : { data: [] };
   const names = new Map(((people ?? []) as { user_id: string; full_name: string }[]).map((p) => [p.user_id, p.full_name]));

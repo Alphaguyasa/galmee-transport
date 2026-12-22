@@ -1026,6 +1026,7 @@ export type Database = {
           full_name: string
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
+          sessions_revoked_at: string | null
           tenant_id: string
           user_id: string
         }
@@ -1036,6 +1037,7 @@ export type Database = {
           full_name: string
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          sessions_revoked_at?: string | null
           tenant_id: string
           user_id: string
         }
@@ -1045,6 +1047,7 @@ export type Database = {
           full_name?: string
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          sessions_revoked_at?: string | null
           tenant_id?: string
           user_id?: string
         }
@@ -1796,26 +1799,44 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          canceled_at: string | null
+          exempt: boolean
+          grace_days: number
           monthly_fee: number | null
           paid_until: string | null
           plan: string
           setup_fee: number | null
           tenant_id: string
+          trial_days: number
+          trial_started_on: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          canceled_at?: string | null
+          exempt?: boolean
+          grace_days?: number
           monthly_fee?: number | null
           paid_until?: string | null
           plan?: string
           setup_fee?: number | null
           tenant_id: string
+          trial_days?: number
+          trial_started_on?: string
+          updated_at?: string
         }
         Update: {
+          canceled_at?: string | null
+          exempt?: boolean
+          grace_days?: number
           monthly_fee?: number | null
           paid_until?: string | null
           plan?: string
           setup_fee?: number | null
           tenant_id?: string
+          trial_days?: number
+          trial_started_on?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -2087,6 +2108,13 @@ export type Database = {
             foreignKeyName: "tr_cash_handovers_tenant_id_vehicle_id_fkey"
             columns: ["tenant_id", "vehicle_id"]
             isOneToOne: false
+            referencedRelation: "tr_fuel_stats"
+            referencedColumns: ["tenant_id", "bus_id"]
+          },
+          {
+            foreignKeyName: "tr_cash_handovers_tenant_id_vehicle_id_fkey"
+            columns: ["tenant_id", "vehicle_id"]
+            isOneToOne: false
             referencedRelation: "tr_vehicles"
             referencedColumns: ["tenant_id", "id"]
           },
@@ -2238,6 +2266,13 @@ export type Database = {
             foreignKeyName: "tr_departures_tenant_id_vehicle_id_fkey"
             columns: ["tenant_id", "vehicle_id"]
             isOneToOne: false
+            referencedRelation: "tr_fuel_stats"
+            referencedColumns: ["tenant_id", "bus_id"]
+          },
+          {
+            foreignKeyName: "tr_departures_tenant_id_vehicle_id_fkey"
+            columns: ["tenant_id", "vehicle_id"]
+            isOneToOne: false
             referencedRelation: "tr_vehicles"
             referencedColumns: ["tenant_id", "id"]
           },
@@ -2342,6 +2377,150 @@ export type Database = {
           },
           {
             foreignKeyName: "tr_drivers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
+      tr_fuel_logs: {
+        Row: {
+          bus_id: string
+          client_ref: string | null
+          cost: number
+          created_at: string
+          created_by: string
+          filled_on: string
+          id: string
+          litres: number
+          note: string | null
+          odo_km: number | null
+          station: string | null
+          tenant_id: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bus_id: string
+          client_ref?: string | null
+          cost: number
+          created_at?: string
+          created_by?: string
+          filled_on?: string
+          id?: string
+          litres: number
+          note?: string | null
+          odo_km?: number | null
+          station?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          bus_id?: string
+          client_ref?: string | null
+          cost?: number
+          created_at?: string
+          created_by?: string
+          filled_on?: string
+          id?: string
+          litres?: number
+          note?: string | null
+          odo_km?: number | null
+          station?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_bus_id_fkey"
+            columns: ["tenant_id", "bus_id"]
+            isOneToOne: false
+            referencedRelation: "tr_fuel_stats"
+            referencedColumns: ["tenant_id", "bus_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_bus_id_fkey"
+            columns: ["tenant_id", "bus_id"]
+            isOneToOne: false
+            referencedRelation: "tr_vehicles"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cl_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "dr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "gr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ht_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ph_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "rn_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "sc_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "wh_owner_summary"
@@ -2633,9 +2812,193 @@ export type Database = {
           },
         ]
       }
+      tr_standby: {
+        Row: {
+          client_ref: string | null
+          departure_id: string
+          fare: number
+          id: string
+          method: Database["public"]["Enums"]["pay_method"]
+          number: number
+          passenger_name: string | null
+          passenger_phone: string | null
+          refund_reason: string | null
+          refunded_at: string | null
+          refunded_by: string | null
+          seated_at: string | null
+          seated_by: string | null
+          sold_at: string
+          sold_by: string
+          sold_day: string | null
+          status: string
+          tenant_id: string
+          ticket_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_ref?: string | null
+          departure_id: string
+          fare: number
+          id?: string
+          method?: Database["public"]["Enums"]["pay_method"]
+          number: number
+          passenger_name?: string | null
+          passenger_phone?: string | null
+          refund_reason?: string | null
+          refunded_at?: string | null
+          refunded_by?: string | null
+          seated_at?: string | null
+          seated_by?: string | null
+          sold_at?: string
+          sold_by?: string
+          sold_day?: never
+          status?: string
+          tenant_id?: string
+          ticket_id?: string | null
+        }
+        Update: {
+          client_ref?: string | null
+          departure_id?: string
+          fare?: number
+          id?: string
+          method?: Database["public"]["Enums"]["pay_method"]
+          number?: number
+          passenger_name?: string | null
+          passenger_phone?: string | null
+          refund_reason?: string | null
+          refunded_at?: string | null
+          refunded_by?: string | null
+          seated_at?: string | null
+          seated_by?: string | null
+          sold_at?: string
+          sold_by?: string
+          sold_day?: never
+          status?: string
+          tenant_id?: string
+          ticket_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tr_standby_refunded_by_fkey"
+            columns: ["refunded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_seated_by_fkey"
+            columns: ["seated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_sold_by_fkey"
+            columns: ["sold_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_departure_id_fkey"
+            columns: ["tenant_id", "departure_id"]
+            isOneToOne: false
+            referencedRelation: "tr_departures"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cl_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "dr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "gr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ht_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ph_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "rn_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "sc_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_standby_tenant_id_ticket_id_fkey"
+            columns: ["tenant_id", "ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tr_tickets"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       tr_tickets: {
         Row: {
           channel: string
+          check_client_ref: string | null
+          check_code: string | null
+          checked_by: string | null
+          checked_in_at: string | null
           client_ref: string | null
           departure_id: string
           fare: number
@@ -2655,6 +3018,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           channel?: string
+          check_client_ref?: string | null
+          check_code?: string | null
+          checked_by?: string | null
+          checked_in_at?: string | null
           client_ref?: string | null
           departure_id: string
           fare: number
@@ -2673,6 +3040,10 @@ export type Database = {
         }
         Update: {
           channel?: string
+          check_client_ref?: string | null
+          check_code?: string | null
+          checked_by?: string | null
+          checked_in_at?: string | null
           client_ref?: string | null
           departure_id?: string
           fare?: number
@@ -3084,6 +3455,222 @@ export type Database = {
           },
         ]
       }
+      tr_fuel_intervals: {
+        Row: {
+          birr_per_km: number | null
+          bus_id: string | null
+          cost: number | null
+          created_at: string | null
+          days: number | null
+          filled_on: string | null
+          id: string | null
+          km: number | null
+          litres: number | null
+          litres_per_100km: number | null
+          litres_per_day: number | null
+          odo_km: number | null
+          prev_odo_km: number | null
+          prev_on: string | null
+          rate: number | null
+          rate_kind: string | null
+          station: string | null
+          tenant_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_bus_id_fkey"
+            columns: ["tenant_id", "bus_id"]
+            isOneToOne: false
+            referencedRelation: "tr_fuel_stats"
+            referencedColumns: ["tenant_id", "bus_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_bus_id_fkey"
+            columns: ["tenant_id", "bus_id"]
+            isOneToOne: false
+            referencedRelation: "tr_vehicles"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cl_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "dr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "gr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ht_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ph_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "rn_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "sc_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_fuel_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
+      tr_fuel_stats: {
+        Row: {
+          bus_id: string | null
+          fills_30d: number | null
+          last_cost: number | null
+          last_fill_id: string | null
+          last_filled_on: string | null
+          last_flagged: boolean | null
+          last_litres: number | null
+          last_median: number | null
+          last_odo_km: number | null
+          last_rate: number | null
+          last_rate_kind: string | null
+          median_l100_30d: number | null
+          median_lpd_30d: number | null
+          name: string | null
+          plate: string | null
+          tenant_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cf_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cl_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "dr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "gr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ht_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ph_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "rn_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "sc_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
       tr_owner_summary: {
         Row: {
           attention_count: number | null
@@ -3190,6 +3777,47 @@ export type Database = {
           vehicle_id: string
         }[]
       }
+      tr_check_summary: { Args: { p_departure: string }; Returns: Json }
+      tr_check_ticket: {
+        Args: { p_client_ref?: string; p_code: string; p_departure: string }
+        Returns: Json
+      }
+      tr_departure_manifest: {
+        Args: { p_departure: string }
+        Returns: {
+          check_code: string
+          checked_in_at: string
+          fare: number
+          name: string
+          phone_tail: string
+          seat: number
+          ticket_id: string
+        }[]
+      }
+      tr_fix_fuel: {
+        Args: {
+          p_cost: number
+          p_id: string
+          p_litres: number
+          p_note?: string
+          p_odo?: number
+          p_station?: string
+        }
+        Returns: undefined
+      }
+      tr_log_fuel: {
+        Args: {
+          p_bus: string
+          p_client_ref?: string
+          p_cost: number
+          p_filled_on?: string
+          p_litres: number
+          p_note?: string
+          p_odo?: number
+          p_station?: string
+        }
+        Returns: Json
+      }
       tr_reconcile: {
         Args: { p_day: string }
         Returns: {
@@ -3216,6 +3844,10 @@ export type Database = {
           p_vehicle?: string
         }
         Returns: string
+      }
+      tr_refund_standby: {
+        Args: { p_reason: string; p_standby: string }
+        Returns: undefined
       }
       tr_register_parcel: {
         Args: {
@@ -3270,6 +3902,20 @@ export type Database = {
           p_vehicle: string
         }
         Returns: string
+      }
+      tr_seat_next_standby: {
+        Args: { p_departure: string; p_seat: number }
+        Returns: Json
+      }
+      tr_sell_standby: {
+        Args: {
+          p_client_ref?: string
+          p_departure: string
+          p_method?: Database["public"]["Enums"]["pay_method"]
+          p_name?: string
+          p_phone?: string
+        }
+        Returns: Json
       }
       tr_sell_ticket: {
         Args: {
