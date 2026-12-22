@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Ban, ChevronLeft, ChevronRight, Clock, Download, Timer, Users } from "lucide-react";
+import { Ban, CalendarDays, ChevronLeft, ChevronRight, Clock, Download, Timer, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DayNav } from "@/components/transport/day-nav";
 import type { Locale } from "@/i18n/config";
@@ -39,8 +39,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const params = await searchParams;
-  const [t, tTimes, tPass, tVoids, tDrivers] = await Promise.all([
+  const [t, tHolidays, tTimes, tPass, tVoids, tDrivers] = await Promise.all([
     getTranslations("report"),
+    getTranslations("holidays"),
     getTranslations("times"),
     getTranslations("passengers"),
     getTranslations("voids"),
@@ -56,6 +57,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <ViewLink href="/reports?view=week" active={view === "week"}>{t("viewWeek")}</ViewLink>
         <ViewLink href="/reports?view=month" active={view === "month"}>{t("viewMonth")}</ViewLink>
       </nav>
+      <Link href="/reports/holidays" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
+        <CalendarDays aria-hidden className="size-4 shrink-0" />
+        {tHolidays("link")}
+      </Link>
       <Link href="/reports/times" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
         <Clock aria-hidden className="size-4 shrink-0" />
         {tTimes("link")}

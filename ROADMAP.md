@@ -12,6 +12,10 @@
 - [ ] Fuel flag in the owner's evening summary
 - [ ] Parcel photo at handover
 
+## Planning ahead
+
+- [x] Holidays ahead (owner and manager): for the three days before and after each holiday, last year's trips and passengers per route around the same feast (Ethiopian, Orthodox and Muslim dates), the trips on the board now and how many are still missing, with a link that opens the schedule form on that day and route; reminder on the home screen three weeks before
+
 ## M-polish: everyday details
 
 - [x] The day of a new departure is picked in the Ethiopian calendar (day, month, year) instead of a Gregorian date box; a past day is flagged

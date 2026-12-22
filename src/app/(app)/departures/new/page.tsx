@@ -10,14 +10,20 @@ import { addisToday } from "@/lib/day";
 import { formatBirr } from "@/lib/money";
 import { listSetup } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
+import { daySchema } from "@/server/validation";
 
-export default async function NewDeparturePage() {
+export default async function NewDeparturePage({ searchParams }: { searchParams: Promise<{ day?: string; route?: string }> }) {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const [t, { routes, vehicles, drivers }, locale] = await Promise.all([getTranslations("schedule"), listSetup(), getLocale() as Promise<Locale>]);
   const activeRoutes = routes.filter((r) => r.active);
   const activeVehicles = vehicles.filter((v) => v.active);
   const today = addisToday();
+  // The holiday plan links here with the day and route it is short of.
+  const { day: dayRaw, route: routeRaw } = await searchParams;
+  const asked = daySchema.safeParse(dayRaw).data;
+  const day = asked && asked >= today ? asked : today;
+  const route = activeRoutes.find((r) => r.id === routeRaw)?.id;
 
   return (
     <div className="grid gap-4">
@@ -26,10 +32,10 @@ export default async function NewDeparturePage() {
         <p className="text-muted-foreground">{t("needSetup")}</p>
       ) : (
         <ActionForm action={scheduleDepartureAction} submitLabel={t("submit")}>
-          <SelectField name="route" label={t("route")} options={activeRoutes.map((r) => ({ value: r.id, label: `${r.origin} → ${r.destination} (${formatBirr(r.fare, locale)})` }))} />
+          <SelectField name="route" label={t("route")} defaultValue={route} options={activeRoutes.map((r) => ({ value: r.id, label: `${r.origin} → ${r.destination} (${formatBirr(r.fare, locale)})` }))} />
           <SelectField name="vehicle" label={t("vehicle")} options={activeVehicles.map((v) => ({ value: v.id, label: `${v.name ?? v.plate} (${t("seats", { seats: v.seats })})` }))} />
           <SelectField name="driver" label={t("driver")} defaultValue="" options={[{ value: "", label: t("noDriver") }, ...drivers.filter((d) => d.active).map((d) => ({ value: d.id, label: d.name }))]} />
-          <DateField name="day" label={t("day")} defaultValue={today} min={today} />
+          <DateField name="day" label={t("day")} defaultValue={day} min={today} />
           <div className="grid gap-2">
             <Label htmlFor="time">{t("time")}</Label>
             <Input id="time" name="time" type="time" required />

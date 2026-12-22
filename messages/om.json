@@ -745,5 +745,35 @@
     "lateLetOn": "Bilbila kana irraa sa'aa {time} yaabbate",
     "lateSeen": "Argeera",
     "lateOpen": "Imala bani"
+  },
+  "holidays": {
+    "link": "Ayyaanota dhufan: daandiin tokkoon tokkoon imala meeqa barbaada",
+    "remind": "Awtobisoota ayyaanichaaf karoorsi",
+    "title": "Ayyaanota dhufan",
+    "back": "Gara gabaasaatti deebi'i",
+    "hint": "Guyyaa sadii dura hanga guyyaa sadii booda, ayyaana walfakkaataa bara darbee cinatti.",
+    "choose": "Ayyaana",
+    "none": "Ji'oota sadan itti aanan keessatti ayyaanni hin jiru.",
+    "noHistory": "Imalli ayyaana kanaa kan bara darbee Galmee keessa hin jiru, kanaaf meeqa akka barbaachisu himuu hin danda'u. Imalli amma karoorfame armaan gadi jira, bara dhufu guyyoonni kun madaallii ta'u.",
+    "missingTotal": "Imaltoota bara darbee fe'uuf imala {count} hafa.",
+    "enough": "Imalli karoorfame imaltoota bara darbeetiif ni ga'a.",
+    "noRoutes": "Imalli karoorfame ykn torbanoota darban godhame hin jiru.",
+    "usual": "Amma guyyaa baramaatti: imala {count}",
+    "theDay": "guyyaa ayyaanaa",
+    "lastYear": "Bara darbe: imala {trips}, imaltoota {sold}",
+    "wasFull": "%{pct} guuteera, namoonni bakka dhaban jiraachuu danda'u",
+    "fill": "%{pct} guuteera",
+    "noTripsLast": "Bara darbe guyyaa kana imalli hin turre",
+    "planned": "{count, plural, =0 {homtuu hin karoorfamne} other {# karoorfameera}}",
+    "missing": "imala {count} dabali",
+    "weekdays": {
+      "0": "Dilbata",
+      "1": "Wiixata",
+      "2": "Kibxata",
+      "3": "Roobii",
+      "4": "Kamisa",
+      "5": "Jimaata",
+      "6": "Sanbata"
+    }
   }
 }

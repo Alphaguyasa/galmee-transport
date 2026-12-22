@@ -7,6 +7,7 @@ import { ListSheet } from "@/components/galmee/list-row";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { ActionForm } from "@/components/transport/action-form";
 import { DayNav } from "@/components/transport/day-nav";
+import { HolidayReminder } from "@/components/transport/holiday-reminder";
 import { LateCheckList } from "@/components/transport/late-check-list";
 import { Roll } from "@/components/transport/roll";
 import { buttonVariants } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const { day: dayRaw } = await searchParams;
   const day = daySchema.safeParse(dayRaw).data ?? addisToday();
   const locale = (await getLocale()) as Locale;
-  const [t, tStatus, tTv, tFuel, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), listBoard(day), getSession()]);
+  const [t, tStatus, tTv, tFuel, tHoliday, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), getTranslations("holidays"), listBoard(day), getSession()]);
   const canManage = profile.role !== "staff";
   // Owner and manager, on today's board: yesterday per bus. A failing report leaves the section out, never the page.
   const yesterday = addDays(addisToday(), -1);
@@ -64,6 +65,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         <Fuel aria-hidden />
         {tFuel("link")}
       </Link>
+      {canManage && day === addisToday() ? <HolidayReminder today={day} locale={locale} label={tHoliday("remind")} /> : null}
       {brief && brief.data.buses.length > 0 ? (
         <details className="rounded-md border bg-card p-3" open={brief.data.shortBuses > 0}>
           <summary className="flex min-h-10 cursor-pointer flex-wrap items-center gap-x-2 font-semibold">

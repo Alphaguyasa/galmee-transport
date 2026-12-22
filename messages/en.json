@@ -745,5 +745,35 @@
     "lateLetOn": "Let on from this phone at {time}",
     "lateSeen": "Seen",
     "lateOpen": "Open the departure"
+  },
+  "holidays": {
+    "link": "Holidays ahead: how many trips each route needs",
+    "remind": "Plan the buses for it",
+    "title": "Holidays ahead",
+    "back": "Back to reports",
+    "hint": "Three days before to three days after each holiday, next to the same feast last year.",
+    "choose": "Holiday",
+    "none": "No holiday in the next three months.",
+    "noHistory": "There are no trips from this holiday last year in Galmee, so it cannot say how many are needed. The trips on the board are below, and next year these days are the comparison.",
+    "missingTotal": "{count, plural, one {# trip is} other {# trips are}} still missing to carry last year's passengers.",
+    "enough": "The board has enough trips for last year's passengers.",
+    "noRoutes": "No trips on the board or in the last weeks.",
+    "usual": "On a usual day now: {count, plural, one {# trip} other {# trips}}",
+    "theDay": "the holiday",
+    "lastYear": "Last year: {trips, plural, one {# trip} other {# trips}}, {sold} passengers",
+    "wasFull": "{pct}% full, people may have been turned away",
+    "fill": "{pct}% full",
+    "noTripsLast": "No trips on this day last year",
+    "planned": "{count, plural, =0 {none on the board} other {# on the board}}",
+    "missing": "{count, plural, one {add # trip} other {add # trips}}",
+    "weekdays": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    }
   }
 }
