@@ -7,6 +7,7 @@ import { ListSheet } from "@/components/galmee/list-row";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { ActionForm } from "@/components/transport/action-form";
 import { DayNav } from "@/components/transport/day-nav";
+import { LateCheckList } from "@/components/transport/late-check-list";
 import { Roll } from "@/components/transport/roll";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           </div>
         ) : null}
       </div>
+      <LateCheckList />
       <DayNav path="/" day={day} />
       <Link href="/fuel" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 justify-self-start bg-card")}>
         <Fuel aria-hidden />

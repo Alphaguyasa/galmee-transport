@@ -2,6 +2,7 @@
 
 import type { OfflineQueue } from "@/lib/galmee/offline-queue";
 import { createSyncEngine, type RpcCall, type SyncEngine } from "@/lib/galmee/offline-sync";
+import { lateCheck, lateChecks } from "@/lib/late-checks";
 import { createClient } from "@/lib/supabase/client";
 import { createTransportQueue } from "@/lib/transport-offline";
 
@@ -11,13 +12,19 @@ let instance: { queue: OfflineQueue; engine: SyncEngine } | null = null;
 export function getOffline(): { queue: OfflineQueue; engine: SyncEngine } {
   if (instance) return instance;
   const supabase = createClient();
+  const queue = createTransportQueue();
   const call: RpcCall = async (rpc, args) => {
     // The queue only accepts the money RPCs on its list, so no other name reaches this call.
-    // The tr_* functions are not in the generated types yet, hence the cast.
+    // The name is only known at run time, hence the cast.
     const { data, error, status } = await supabase.rpc(rpc as never, args as never);
+    if (!error && rpc === "tr_check_ticket") {
+      // Still in the queue means it waited for the network: the passenger is already on the bus, so a "no" must not get lost.
+      const waited = (await queue.list("pending")).find((e) => e.client_ref === args.p_client_ref);
+      const refused = waited ? lateCheck(waited, data) : null;
+      if (refused) lateChecks.add(refused);
+    }
     return { data, error, status };
   };
-  const queue = createTransportQueue();
   instance = { queue, engine: createSyncEngine({ queue, call }) };
   return instance;
 }

@@ -733,6 +733,13 @@
     "board": "Let on",
     "boardSeat": "Let seat {seat} on",
     "allChecked": "Every sold seat is checked.",
-    "checkedAt": "Checked at {time}"
+    "checkedAt": "Checked at {time}",
+    "lateTitle": "{count, plural, one {A ticket let on without a network was refused} other {# tickets let on without a network were refused}}",
+    "lateHint": "This phone let them on from its own list. When the network came back, the office list said no. Check who is in the seat.",
+    "lateUsed": "Seat {seat}, ticket {code}: used twice",
+    "lateGone": "Ticket {code}: no longer valid",
+    "lateLetOn": "Let on from this phone at {time}",
+    "lateSeen": "Seen",
+    "lateOpen": "Open the departure"
   }
 }

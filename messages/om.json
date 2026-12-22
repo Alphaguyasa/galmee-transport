@@ -733,6 +733,13 @@
     "board": "Yaabbachiisi",
     "boardSeat": "Teessoo {seat} yaabbachiisi",
     "allChecked": "Teessoon gurgurame hundi mirkanaa'eera.",
-    "checkedAt": "Sa'aa {time} mirkanaa'e"
+    "checkedAt": "Sa'aa {time} mirkanaa'e",
+    "lateTitle": "{count, plural, one {Tikeetiin neetworkii malee yaabbachiifame tokko fudhatama hin arganne} other {Tikeetiiwwan neetworkii malee yaabbachiifaman # fudhatama hin arganne}}",
+    "lateHint": "Bilbilli kun tarree ofii isaatiin isaan yaabbachiise. Yeroo neetworkiin deebi'u tarreen waajjiraa hin fudhanne. Teessoo irra eenyu akka jiru mirkaneessi.",
+    "lateUsed": "Teessoo {seat}, tikeetii {code}: yeroo lama itti fayyadame",
+    "lateGone": "Tikeetii {code}: kana booda hin hojjetu",
+    "lateLetOn": "Bilbila kana irraa sa'aa {time} yaabbate",
+    "lateSeen": "Argeera",
+    "lateOpen": "Imala bani"
   }
 }

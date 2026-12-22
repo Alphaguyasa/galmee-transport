@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 import { checkTicketAction, type CheckAnswer } from "@/actions/boarding";
 import { QrScanner } from "@/components/galmee/qr-scanner";
+import { LateCheckList } from "@/components/transport/late-check-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,6 +80,7 @@ export function CheckDesk({ departure, list }: { departure: string; list: Manife
 
   return (
     <div className="grid grid-cols-1 gap-4">
+      <LateCheckList departure={departure} />
       <p className="num flex items-baseline justify-between gap-2 rounded-md border bg-card p-3">
         <span className="text-2xl font-bold">{t("count", { checked: progress.checked, sold: progress.sold })}</span>
         <span className="text-sm text-muted-foreground">{t("left", { count: progress.open.length })}</span>
