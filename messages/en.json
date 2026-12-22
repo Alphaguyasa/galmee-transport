@@ -786,5 +786,13 @@
       "5": "Friday",
       "6": "Saturday"
     }
+  },
+  "clash": {
+    "title": "Sent out again too soon",
+    "bus": "{name} leaves for {to} at {first} and again at {next}, but that trip usually takes {time}.",
+    "driver": "{name} drives to {to} at {first} and again at {next}, but that trip usually takes {time}.",
+    "hoursMinutes": "{h} h {m} min",
+    "hours": "{h} h",
+    "minutes": "{m} min"
   }
 }

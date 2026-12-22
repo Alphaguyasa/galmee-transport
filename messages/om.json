@@ -786,5 +786,13 @@
       "5": "Jimaata",
       "6": "Sanbata"
     }
+  },
+  "clash": {
+    "title": "Osoo hin ga'in deebi'ee karoorfame",
+    "bus": "{name} sa'aa {first} gara {to} ka'a, sa'aa {next} ammas karoorfameera. Imalli sun garuu yeroo baay'ee {time} fudhata.",
+    "driver": "{name} sa'aa {first} gara {to} oofa, sa'aa {next} ammas karoorfameera. Imalli sun garuu yeroo baay'ee {time} fudhata.",
+    "hoursMinutes": "sa'aatii {h} fi daqiiqaa {m}",
+    "hours": "sa'aatii {h}",
+    "minutes": "daqiiqaa {m}"
   }
 }

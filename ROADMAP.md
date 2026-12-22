@@ -18,6 +18,7 @@
 
 - [x] Holidays ahead (owner and manager): for the three days before and after each holiday, last year's trips and passengers per route around the same feast (Ethiopian, Orthodox and Muslim dates), the trips on the board now and how many are still missing, with a link that opens the schedule form on that day and route; reminder on the home screen three weeks before
 - [x] One departure scheduled on several days at once (up to two weeks, same bus, driver, time and fare); days the bus already leaves at that time are counted, not refused
+- [x] A bus or driver planned on a second trip before the first can be over is shown above the day's departures (owner and manager); how long a trip takes comes from the departed and arrived times of the last 30 days
 
 ## M-polish: everyday details
 

@@ -16,8 +16,9 @@ import type { Locale } from "@/i18n/config";
 import { addDays, addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { tripClashes, usualMinutes } from "@/lib/trip-clashes";
 import { yesterdayBrief } from "@/lib/yesterday-buses";
-import { busReportRange, listBoard, reconcile } from "@/server/dal/transport";
+import { busReportRange, listBoard, listTimedTrips, reconcile } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 import { ThemeSetting } from "@/components/galmee/theme-setting";
@@ -46,6 +47,13 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     canManage && day === addisToday()
       ? await Promise.all([busReportRange(yesterday, yesterday), reconcile(yesterday), getTranslations("yesterday")])
           .then(([buses, counts, tY]) => ({ data: yesterdayBrief(buses, counts.filter((c) => c.kind === "vehicle")), tY }))
+          .catch(() => null)
+      : null;
+  // A plan for today or later is checked for a bus or driver sent out again before the trip before can be over.
+  const clashes =
+    canManage && day >= addisToday() && departures.length > 1
+      ? await Promise.all([listTimedTrips(addDays(addisToday(), -30), yesterday), getTranslations("clash")])
+          .then(([trips, tC]) => ({ list: tripClashes(departures, usualMinutes(trips)), tC }))
           .catch(() => null)
       : null;
 
@@ -106,6 +114,26 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
         </details>
+      ) : null}
+      {clashes && clashes.list.length > 0 ? (
+        <section aria-labelledby="clash-title" className="grid gap-1 rounded-md border border-urgent/40 bg-urgent/10 p-3 text-sm">
+          <h2 id="clash-title" className="flex items-start gap-2 font-semibold">
+            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-urgent" />
+            {clashes.tC("title")}
+          </h2>
+          <ul className="grid">
+            {clashes.list.map((c) => (
+              <li key={`${c.first.id}-${c.next.id}`} className="num">
+                <Link href={`/departures/${c.next.id}`} className="inline-flex min-h-10 items-center underline underline-offset-4">
+                  {clashes.tC(c.what, {
+                    name: c.name, first: addisTime(c.first.departsAt), to: c.first.destination, next: addisTime(c.next.departsAt),
+                    time: clashes.tC(c.minutes < 60 ? "minutes" : c.minutes % 60 === 0 ? "hours" : "hoursMinutes", { h: Math.floor(c.minutes / 60), m: c.minutes % 60 }),
+                  })}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       {departures.length === 0 ? (
         <>

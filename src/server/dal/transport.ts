@@ -197,6 +197,17 @@ export async function listDriverTrips(from: string, to: string): Promise<{ drive
   }));
 }
 
+/** Recorded departure and arrival times between two days, for how long each route usually takes. */
+export async function listTimedTrips(from: string, to: string): Promise<{ routeId: string; departedAt: string | null; arrivedAt: string | null }[]> {
+  const supabase = await db();
+  const { rows } = await readPages(
+    (a, b) =>
+      supabase.from("tr_departures").select("route_id, departed_at, arrived_at").gte("departs_day", from).lte("departs_day", to).eq("status", "arrived").order("departs_at").order("id").range(a, b),
+    5_000,
+  );
+  return rows.map((r) => ({ routeId: r.route_id, departedAt: r.departed_at, arrivedAt: r.arrived_at }));
+}
+
 export type TicketDTO = { id: string; seat: number; phone: string | null; name: string | null; method: string; channel: "office" | "onboard"; fare: number; code: string | null; checkedAt: string | null };
 
 export async function getDeparture(id: string): Promise<{ departure: DepartureDTO; tickets: TicketDTO[] } | null> {
