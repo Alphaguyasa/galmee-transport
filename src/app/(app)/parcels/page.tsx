@@ -6,6 +6,7 @@ import { z } from "zod";
 import { registerParcelAction, setParcelStatusAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
 import { SelectField, selectClass } from "@/components/transport/fields";
+import { ParcelScan } from "@/components/transport/parcel-scan";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,10 +41,11 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
       <form action="/parcels" className="flex items-end gap-2">
         <div className="grid min-w-0 flex-1 gap-2">
           <Label htmlFor="q">{t("search")}</Label>
-          <Input id="q" name="q" defaultValue={query} inputMode="tel" autoComplete="off" />
+          <Input id="q" name="q" defaultValue={query} autoComplete="off" />
         </div>
         <Button type="submit" size="lg">{t("searchAction")}</Button>
       </form>
+      <ParcelScan />
 
       {!query ? (
         <nav className="flex flex-wrap gap-2" aria-label={tWait("filter")}>
@@ -77,9 +79,14 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
                     {tWait("since", { days: daysWaiting(p.arrivedAt) ?? 0 })}
                   </p>
                 ) : null}
-                <Link href={`/parcels/${p.id}/waybill`} className="justify-self-start text-sm text-primary underline underline-offset-4">
-                  {tWaybill("printLink")}
-                </Link>
+                <span className="flex flex-wrap gap-x-5">
+                  <Link href={`/parcels/${p.id}/waybill`} className="inline-flex min-h-10 items-center text-sm text-primary underline underline-offset-4">
+                    {tWaybill("printLink")}
+                  </Link>
+                  <Link href={`/parcels/${p.id}/label`} className="inline-flex min-h-10 items-center text-sm text-primary underline underline-offset-4">
+                    {tWaybill("labelLink")}
+                  </Link>
+                </span>
                 {p.status === "received" ? (
                   options.length > 0 ? (
                     <ActionForm action={setParcelStatusAction} submitLabel={t("load")} variant="outline" className="grid grid-cols-[1fr_auto] items-end gap-2">

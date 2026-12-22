@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Tag } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { ReceiptPreview, type ReceiptLine } from "@/components/galmee/receipt-preview";
+import { ReceiptQr } from "@/components/galmee/receipt-qr";
 import { PrintButton } from "@/components/transport/print-button";
+import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { waybillCode } from "@/lib/parcel-search";
+import { cn } from "@/lib/utils";
 import { getSession } from "@/server/dal/session";
 import { getParcel } from "@/server/dal/transport";
 
@@ -42,9 +47,19 @@ export default async function WaybillPage({ params }: { params: Promise<{ id: st
         dateLabel={formatEthiopianDate(p.soldAt, locale)}
         lines={lines}
         totals={[{ label: t("paid", { method: tMethods(p.method) }), amount: formatBirr(p.fee, locale) }]}
+        extra={
+          <div className="grid justify-items-center gap-1 text-center">
+            <ReceiptQr value={waybillCode(p.waybillNo)} size={96} label={t("qr", { no: p.waybillNo })} />
+            <p className="num text-lg leading-tight font-bold">{p.waybillNo}</p>
+          </div>
+        }
         footer={t("footer", { no: p.waybillNo })}
       />
       <PrintButton label={t("print")} />
+      <Link href={`/parcels/${p.id}/label`} className={cn(buttonVariants({ variant: "outline" }), "bg-card print:hidden")}>
+        <Tag aria-hidden />
+        {t("labelLink")}
+      </Link>
       <Link href="/parcels" className="flex h-12 items-center justify-center text-sm text-primary print:hidden">
         {t("back")}
       </Link>

@@ -10,6 +10,8 @@
 - [x] A ticket let on without a network that the office list refuses later (used at another door, or voided) is shown on the phone that let it on, on the home screen and at the door, until someone has seen it
 - [x] A bus that slowly drinks more: litres per 100 km of the last 30 days against the 90 days before; over 10% is shown on the fuel list and on the bus, with the litres and birr it came to
 - [ ] Fuel flag in the owner's evening summary
+- [x] Label for the parcel itself (58 mm): destination, waybill number large enough to read on a shelf, QR; the receiver's phone only by its last digits
+- [x] Waybill QR: scan the paper or the label at the counter to open that parcel; search also finds sender and receiver by name in any script, and a phone however it is written
 - [ ] Parcel photo at handover
 
 ## Planning ahead

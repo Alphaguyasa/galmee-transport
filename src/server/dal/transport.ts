@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { addDays } from "@/lib/day";
+import { parseParcelSearch } from "@/lib/parcel-search";
 import { readByIds, readPages } from "@/lib/read-pages";
 import { shortHistory, type DayLine, type ShortHistoryRow } from "@/lib/short-history";
 
@@ -317,11 +318,14 @@ export async function listParcels(query: string, waitingOnly = false): Promise<P
     ? builder.eq("status", "arrived").order("arrived_at", { ascending: true }).limit(200)
     : builder.order("waybill_no", { ascending: false }).limit(60);
   if (query) {
-    const waybill = /^\d{1,8}$/.test(query) ? Number(query) : null;
-    const digits = query.replace(/[^0-9+]/g, "");
-    builder = waybill !== null && query.length < 7
-      ? builder.eq("waybill_no", waybill)
-      : builder.ilike("receiver_phone", `%${digits}%`);
+    const search = parseParcelSearch(query);
+    if (!search) return [];
+    if (search.by === "waybill") builder = builder.eq("waybill_no", search.no);
+    else {
+      // The parser leaves no quotes, commas or wildcards in `like`, so it cannot add a filter of its own.
+      const [columns, like] = search.by === "phone" ? [["receiver_phone", "sender_phone"], search.digits] : [["receiver_name", "sender_name"], search.name];
+      builder = builder.or(columns.map((c) => `${c}.ilike."%${like}%"`).join(","));
+    }
   }
   const { data } = await builder;
   type Row = { id: string; waybill_no: number; route_id: string; sender_name: string; receiver_name: string; receiver_phone: string; description: string; fee: number; status: ParcelStatus; sold_at: string; arrived_at: string | null; tr_routes: { origin: string; destination: string } };

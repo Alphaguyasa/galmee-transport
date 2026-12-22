@@ -218,7 +218,7 @@
   },
   "parcels": {
     "title": "Parcels",
-    "search": "Receiver phone or waybill number",
+    "search": "Phone, name or waybill number",
     "searchAction": "Search",
     "empty": "No parcels yet. Register the first one below.",
     "noMatch": "No parcel matches that search.",
@@ -241,7 +241,9 @@
     "description": "What is in it",
     "weight": "Weight in kg (optional)",
     "fee": "Fee",
-    "method": "Payment"
+    "method": "Payment",
+    "scan": "Scan waybill",
+    "scanWrong": "That is not a parcel waybill of Galmee Transport."
   },
   "parcelStatus": {
     "received": "At the office",
@@ -512,7 +514,12 @@
     "footer": "To collect, show waybill number {no} or the receiver's phone.",
     "print": "Print waybill",
     "back": "Back to parcels",
-    "printLink": "Print waybill"
+    "printLink": "Print waybill",
+    "labelTitle": "Parcel label",
+    "labelLink": "Label for the parcel",
+    "labelPrint": "Print label",
+    "labelFrom": "from {from}",
+    "qr": "QR code of waybill {no}"
   },
   "settlement": {
     "open": "Driver settlement slip",

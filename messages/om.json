@@ -218,7 +218,7 @@
   },
   "parcels": {
     "title": "Fe'umsa",
-    "search": "Bilbila fudhataa ykn lakkoofsa fe'umsaa",
+    "search": "Bilbila, maqaa ykn lakkoofsa fe'umsaa",
     "searchAction": "Barbaadi",
     "empty": "Fe'umsi hin jiru. Armaan gadiitti isa jalqabaa galmeessi.",
     "noMatch": "Fe'umsi barbaacha kanaan wal fakkaatu hin jiru.",
@@ -241,7 +241,9 @@
     "description": "Keessa maal jira",
     "weight": "Ulfaatina kg (dirqama miti)",
     "fee": "Gatii",
-    "method": "Kaffaltii"
+    "method": "Kaffaltii",
+    "scan": "Waraqaa dubbisi",
+    "scanWrong": "Kun waraqaa fe'umsaa Galmee Transport miti."
   },
   "parcelStatus": {
     "received": "Waajjira jira",
@@ -512,7 +514,12 @@
     "footer": "Fudhachuuf lakkoofsa waraqaa {no} ykn bilbila fudhataa agarsiisaa.",
     "print": "Waraqaa maxxansi",
     "back": "Gara meeshaaleetti deebi'i",
-    "printLink": "Waraqaa maxxansi"
+    "printLink": "Waraqaa maxxansi",
+    "labelTitle": "Maxxansa fe'umsaa",
+    "labelLink": "Maxxansa fe'umsa irratti maxxanfamu",
+    "labelPrint": "Maxxansi",
+    "labelFrom": "{from} irraa",
+    "qr": "Koodii QR fe'umsa lakk. {no}"
   },
   "settlement": {
     "open": "Waraqaa herrega konkolaachisaa",
