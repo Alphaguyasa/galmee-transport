@@ -56,6 +56,7 @@ export function OfflineSync({
     if (e.rpc === "tr_sell_ticket") return t("queuedTicket", { seat: String(e.args.p_seat ?? "") });
     if (e.rpc === "tr_register_parcel") return t("queuedParcel", { name: String(e.args.p_receiver_name ?? "") });
     if (e.rpc === "tr_record_handover") return t("queuedHandover", { amount: formatBirr(Number(e.args.p_amount ?? 0), locale as Locale) });
+    if (e.rpc === "tr_log_fuel") return t("queuedFuel", { litres: String(e.args.p_litres ?? "") });
     return t("queuedOther");
   };
 

@@ -101,7 +101,18 @@
     "route_exists": "ይህ መስመር አስቀድሞ አለ።",
     "plate_taken": "ይህ ሰሌዳ ያለው አውቶቡስ አስቀድሞ አለ።",
     "driver_exists": "ይህ ስም ያለው ሹፌር አስቀድሞ አለ።",
-    "nothing_to_copy": "የሚቀዳ የለም፦ ያ ቀን ጉዞ አልነበረውም፣ ወይም ይህ ቀን አስቀድሞ አለው።"
+    "nothing_to_copy": "የሚቀዳ የለም፦ ያ ቀን ጉዞ አልነበረውም፣ ወይም ይህ ቀን አስቀድሞ አለው።",
+    "bus_not_found": "አውቶቡሱ አልተገኘም።",
+    "odo_backwards": "ይህ የኪሎሜትር ንባብ ከዚህ አውቶቡስ ቀዳሚ ንባብ ያንሳል። ቁጥሩንና አውቶቡሱን ያረጋግጡ።",
+    "fuel_not_found": "ይህ ሙሌት አልተገኘም።",
+    "too_late": "ሙሌት ማስተካከል የሚቻለው በተመዘገበበት ቀን ብቻ ነው።",
+    "seats_free": "ወንበር እንደገና ክፍት ሆኗል። እንደ መደበኛ ትኬት ይሽጡት።",
+    "standby_full": "የዚህ መነሻ የተጠባባቂ ዝርዝር ሞልቷል።",
+    "no_standby": "ከእንግዲህ የሚጠብቅ የለም።",
+    "standby_not_found": "ይህ የተጠባባቂ ቦታ አልተገኘም።",
+    "standby_not_waiting": "ይህ ተጠባባቂ ወንበር አግኝቷል ወይም ገንዘቡ ተመልሷል።",
+    "out_of_window": "ትኬት ማረጋገጥ የሚቻለው ከመነሻው አንድ ቀን በፊት እስከ አንድ ቀን በኋላ ነው።",
+    "rate_limited": "በአንድ ደቂቃ ብዙ ማረጋገጫ ሆኗል። ትንሽ ይጠብቁ።"
   },
   "board": {
     "title": "መነሻዎች",
@@ -160,7 +171,8 @@
     "savedOffline": "ወንበር {seat} በዚህ ስልክ ተቀምጧል። ኔትወርክ ሲመለስ ይላካል።",
     "seatWaiting": "ወንበር {seat}፣ በዚህ ስልክ ተቀምጧል፣ ለመላክ እየጠበቀ",
     "queuedParcel": "ዕቃ ለ{name}",
-    "queuedHandover": "የገንዘብ ርክክብ፣ {amount}"
+    "queuedHandover": "የገንዘብ ርክክብ፣ {amount}",
+    "queuedFuel": "ነዳጅ፣ {litres} ሊትር"
   },
   "schedule": {
     "title": "አዲስ መነሻ",
@@ -288,7 +300,15 @@
     "viewWeek": "7 ቀን",
     "emptyWeek": "በእነዚህ 7 ቀናት መነሻ ወይም ጭነት የለም።",
     "previousWeek": "ያለፉት 7 ቀናት",
-    "nextWeek": "የሚቀጥሉት 7 ቀናት"
+    "nextWeek": "የሚቀጥሉት 7 ቀናት",
+    "fuel": "ነዳጅ",
+    "afterFuel": "ከነዳጅ በኋላ የቀረ",
+    "ticketsAfterFuel": "ትኬት ከነዳጅ ተቀንሶ",
+    "fuelLine": "{amount} · {litres} ሊትር",
+    "perKm": "በኪ.ሜ {amount}",
+    "csvFuelLitres": "ነዳጅ (ሊትር)",
+    "csvFuel": "ነዳጅ (ብር)",
+    "csvPerKm": "ነዳጅ በኪ.ሜ (ብር)"
   },
   "tvBoard": {
     "title": "መነሻዎች",
@@ -593,5 +613,46 @@
     "waybill": "ጭነት ቁጥር {no}",
     "kg": "{kg} ኪ.ግ",
     "load": "በዚህ አውቶቡስ ጫን"
+  },
+  "fuel": {
+    "link": "ነዳጅ",
+    "title": "ነዳጅ",
+    "noBuses": "ገና አውቶቡስ የለም። ባለቤቱ ወይም ሥራ አስኪያጁ በማዋቀሪያ ያክላሉ።",
+    "newTitle": "የተሞላ ነዳጅ ይመዝግቡ",
+    "bus": "አውቶቡስ",
+    "litres": "ሊትር",
+    "cost": "የተከፈለ ብር",
+    "costHint": "በዚህ አውቶቡስ የመጨረሻ ዋጋ። ከተለየ ይቀይሩት።",
+    "odo": "የኪሎሜትር ንባብ (አማራጭ)",
+    "odoLast": "የመጨረሻ ንባብ፦ {km} ኪ.ሜ",
+    "odoWhy": "ይህ ካለ ገልሜ በ100 ኪ.ሜ ስንት ሊትር እንደሆነ ያሰላል።",
+    "station": "ማደያ (አማራጭ)",
+    "day": "የተሞላበት ቀን",
+    "note": "ማስታወሻ (አማራጭ)",
+    "save": "አስቀምጥ",
+    "saved": "ተመዝግቧል።",
+    "savedHigh": "ተመዝግቧል። ከዚህ አውቶቡስ ከወትሮው በ{pct}% ይበልጣል።",
+    "busesTitle": "እያንዳንዱ አውቶቡስ",
+    "busesHint": "አውቶቡሱ 5 ጊዜ ከሞላ በኋላ፣ ካለፉት 30 ቀናት ከራሱ ወትሮ ከ25% በላይ ሲበልጥ ይጠቆማል።",
+    "flaggedCount": "የ{count} አውቶቡስ የመጨረሻ ሙሌት ከወትሮው በጣም ይበልጣል።",
+    "lastFill": "የመጨረሻ፦ {date}፣ {litres} ሊትር፣ {cost}",
+    "noFills": "ገና የተመዘገበ ነዳጅ የለም።",
+    "usualL100": "ወትሮ፦ በ100 ኪ.ሜ {rate} ሊትር",
+    "usualPerDay": "ወትሮ፦ በቀን {rate} ሊትር",
+    "above": "ከወትሮው በ{pct}% ይበልጣል",
+    "back": "ወደ ነዳጅ ተመለስ",
+    "weeksTitle": "ሊትር በሳምንት፣ ያለፉት {weeks} ሳምንታት",
+    "thisWeek": "ይህ ሳምንት",
+    "weeksAgo": "ከ{n} ሳምንት በፊት",
+    "fillsTitle": "ሙሌቶች፣ አዲሱ መጀመሪያ",
+    "fill": "{litres} ሊትር · {cost}",
+    "rateL100": "በ100 ኪ.ሜ {rate} ሊትር",
+    "ratePerDay": "በቀን {rate} ሊትር",
+    "km": "ካለፈው ሙሌት ወዲህ {km} ኪ.ሜ",
+    "birrPerKm": "በኪ.ሜ {amount}",
+    "odoAt": "በ{km} ኪ.ሜ",
+    "fix": "ይህን አስተካክል",
+    "fixSave": "ማስተካከያውን አስቀምጥ",
+    "fixed": "ተስተካክሏል።"
   }
 }

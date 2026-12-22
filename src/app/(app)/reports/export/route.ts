@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { addDays, addisToday } from "@/lib/day";
 import { ethMonthOf, ethMonthRange, formatMonthParam, parseMonthParam, parseWeekEnd, toCsv } from "@/lib/report-month";
+import { fuelByBus } from "@/lib/fuel";
+import { listFillsRange } from "@/server/dal/fuel";
 import { busReportRange, routeReportRange } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
@@ -28,10 +30,11 @@ export async function GET(request: Request) {
 
   let rows: (string | number | null)[][];
   if (kind === "buses") {
-    const buses = await busReportRange(from, to);
+    const [buses, fills] = await Promise.all([busReportRange(from, to), listFillsRange(from, to)]);
+    const fuel = fuelByBus(fills);
     rows = [
-      [t("csvPlate"), t("csvBus"), t("departures"), t("csvSeats"), t("csvTickets"), t("csvTicketTotal"), t("csvOnboard")],
-      ...buses.map((b) => [b.plate, b.name, b.departures, b.seats, b.tickets, b.ticketTotal, b.onboardCash]),
+      [t("csvPlate"), t("csvBus"), t("departures"), t("csvSeats"), t("csvTickets"), t("csvTicketTotal"), t("csvOnboard"), t("csvFuelLitres"), t("csvFuel"), t("csvPerKm")],
+      ...buses.map((b) => [b.plate, b.name, b.departures, b.seats, b.tickets, b.ticketTotal, b.onboardCash, fuel.get(b.vehicleId)?.litres ?? 0, fuel.get(b.vehicleId)?.cost ?? 0, fuel.get(b.vehicleId)?.birrPerKm ?? null]),
     ];
   } else {
     const routes = await routeReportRange(from, to);

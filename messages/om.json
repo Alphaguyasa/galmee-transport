@@ -101,7 +101,18 @@
     "route_exists": "Daandiin kun duraan jira.",
     "plate_taken": "Awtobusiin gabatee kana qabu duraan jira.",
     "driver_exists": "Konkolaachisaan maqaa kana qabu duraan jira.",
-    "nothing_to_copy": "Kan garagalfamu hin jiru: guyyaan sun imala hin qabu ture, ykn guyyaan kun duraan qaba."
+    "nothing_to_copy": "Kan garagalfamu hin jiru: guyyaan sun imala hin qabu ture, ykn guyyaan kun duraan qaba.",
+    "bus_not_found": "Awtobisiin sun hin argamne.",
+    "odo_backwards": "Dubbisni km kun kan awtobisii kanaa duraanii gadi. Lakkoofsichaa fi awtobisicha mirkaneessi.",
+    "fuel_not_found": "Guutiin sun hin argamne.",
+    "too_late": "Guutiin sirreeffamuu kan danda'u guyyaa galmaa'e qofa.",
+    "seats_free": "Teessoon deebi'ee duwwaa ta'eera. Akka tikeetii idileetti gurguri.",
+    "standby_full": "Tarreen eegattootaa ka'umsa kanaa guuteera.",
+    "no_standby": "Kana booda kan eegu hin jiru.",
+    "standby_not_found": "Bakki eegattootaa sun hin argamne.",
+    "standby_not_waiting": "Eegataan sun teessoo argateera ykn maallaqni deebi'eera.",
+    "out_of_window": "Tikeetiin mirkanaa'uu kan danda'u ka'umsaa guyyaa tokko duraa hanga guyyaa tokko boodaatti.",
+    "rate_limited": "Daqiiqaa tokkotti mirkaneessi baay'ateera. Xiqqoo eegi."
   },
   "board": {
     "title": "Ka'umsa",
@@ -160,7 +171,8 @@
     "savedOffline": "Teessoon {seat} bilbila kana irratti olkaa'ameera. Yeroo neetworkiin deebi'u ni ergama.",
     "seatWaiting": "Teessoo {seat}, bilbila kana irratti olkaa'ame, erguuf eegaa jira",
     "queuedParcel": "Meeshaa {name}f",
-    "queuedHandover": "Kenniinsa maallaqaa, {amount}"
+    "queuedHandover": "Kenniinsa maallaqaa, {amount}",
+    "queuedFuel": "Boba'aa, liitira {litres}"
   },
   "schedule": {
     "title": "Ka'umsa haaraa",
@@ -288,7 +300,15 @@
     "viewWeek": "Guyyaa 7",
     "emptyWeek": "Guyyoota 7 kana keessa ka'umsi ykn fe'umsi hin jiru.",
     "previousWeek": "Guyyoota 7 darban",
-    "nextWeek": "Guyyoota 7 itti aanan"
+    "nextWeek": "Guyyoota 7 itti aanan",
+    "fuel": "Boba'aa",
+    "afterFuel": "Boba'aa booda kan hafe",
+    "ticketsAfterFuel": "Tikeetii irraa boba'aan hir'atee",
+    "fuelLine": "{amount} · liitira {litres}",
+    "perKm": "Km tokkotti {amount}",
+    "csvFuelLitres": "Boba'aa (liitira)",
+    "csvFuel": "Boba'aa (birrii)",
+    "csvPerKm": "Boba'aa km tokkotti (birrii)"
   },
   "tvBoard": {
     "title": "Ka'umsa",
@@ -593,5 +613,46 @@
     "waybill": "Meeshaa lak. {no}",
     "kg": "{kg} kg",
     "load": "Awtobisii kana irratti fe'i"
+  },
+  "fuel": {
+    "link": "Boba'aa",
+    "title": "Boba'aa",
+    "noBuses": "Ammaaf awtobisiin hin jiru. Abbaan qabeenyaa ykn hoggansi Qindaa'ina keessatti dabala.",
+    "newTitle": "Boba'aa guutame galmeessi",
+    "bus": "Awtobisii",
+    "litres": "Liitira",
+    "cost": "Birrii kaffalame",
+    "costHint": "Gatii dhumaa awtobisii kanaatiin. Yoo adda ta'e jijjiiri.",
+    "odo": "Dubbisa kiiloomeetiraa (dirqama miti)",
+    "odoLast": "Dubbisa dhumaa: km {km}",
+    "odoWhy": "Yoo kun jiraate, Galmeen km 100 keessatti liitira meeqa akka ta'e shallaga.",
+    "station": "Buufata boba'aa (dirqama miti)",
+    "day": "Guyyaa guutame",
+    "note": "Yaadannoo (dirqama miti)",
+    "save": "Olkaa'i",
+    "saved": "Galmaa'eera.",
+    "savedHigh": "Galmaa'eera. Kan baramaa awtobisii kanaa irra %{pct} caala.",
+    "busesTitle": "Tokkoon tokkoon awtobisii",
+    "busesHint": "Awtobisiin sun al 5 erga guutee booda, kan baramaa ofii isaa guyyoota 30 darbanii irra %25 ol yoo caale ni agarsiifama.",
+    "flaggedCount": "Guutiin dhumaa awtobisii {count} kan baramaa irra baay'ee caala.",
+    "lastFill": "Dhuma: {date}, liitira {litres}, {cost}",
+    "noFills": "Boba'aan galmaa'e ammaaf hin jiru.",
+    "usualL100": "Baramaa: km 100 keessatti liitira {rate}",
+    "usualPerDay": "Baramaa: guyyaatti liitira {rate}",
+    "above": "Baramaa irra %{pct} caala",
+    "back": "Gara boba'aatti deebi'i",
+    "weeksTitle": "Liitira torbanitti, torban {weeks} darban",
+    "thisWeek": "Torban kana",
+    "weeksAgo": "Torban {n} dura",
+    "fillsTitle": "Guutii, haaraan dura",
+    "fill": "Liitira {litres} · {cost}",
+    "rateL100": "Km 100 keessatti liitira {rate}",
+    "ratePerDay": "Guyyaatti liitira {rate}",
+    "km": "Guutii duraa booda km {km}",
+    "birrPerKm": "Km tokkotti {amount}",
+    "odoAt": "km {km} irratti",
+    "fix": "Kana sirreessi",
+    "fixSave": "Sirreeffama olkaa'i",
+    "fixed": "Sirreeffameera."
   }
 }

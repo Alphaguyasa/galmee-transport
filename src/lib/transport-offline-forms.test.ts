@@ -41,4 +41,12 @@ describe("offline calls for parcel and handover forms", () => {
     });
     expect(offlineCall("handover", form({ day: "2026-12-01", kind: "vehicle", subject: SELLER, amount: "0" }))).toEqual({ error: "form" });
   });
+
+  it("builds the tr_log_fuel call, with empty fields as null", () => {
+    expect(offlineCall("fuel", form({ bus: ROUTE, day: "2026-12-22", litres: "60.5", cost: "7200", odo: "", station: "", note: " night ", clientRef: REF }))).toEqual({
+      rpc: "tr_log_fuel",
+      args: { p_bus: ROUTE, p_litres: 60.5, p_cost: 7200, p_odo: null, p_filled_on: "2026-12-22", p_station: null, p_note: "night", p_client_ref: REF },
+    });
+    expect(offlineCall("fuel", form({ bus: ROUTE, day: "2026-12-22", litres: "0", cost: "7200", odo: "", station: "", note: "", clientRef: REF }))).toEqual({ error: "form" });
+  });
 });

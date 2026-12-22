@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Bus, CheckCircle2, Clock, DoorOpen, Navigation, TriangleAlert, Tv, XCircle } from "lucide-react";
+import { Bus, CheckCircle2, Clock, DoorOpen, Fuel, Navigation, TriangleAlert, Tv, XCircle } from "lucide-react";
 import { copyDeparturesAction } from "@/actions/transport";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListSheet } from "@/components/galmee/list-row";
@@ -32,7 +32,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const { day: dayRaw } = await searchParams;
   const day = daySchema.safeParse(dayRaw).data ?? addisToday();
   const locale = (await getLocale()) as Locale;
-  const [t, tStatus, tTv, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), listBoard(day), getSession()]);
+  const [t, tStatus, tTv, tFuel, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), listBoard(day), getSession()]);
   const canManage = profile.role !== "staff";
   // Owner and manager, on today's board: yesterday per bus. A failing report leaves the section out, never the page.
   const yesterday = addDays(addisToday(), -1);
@@ -58,6 +58,10 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         ) : null}
       </div>
       <DayNav path="/" day={day} />
+      <Link href="/fuel" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 justify-self-start bg-card")}>
+        <Fuel aria-hidden />
+        {tFuel("link")}
+      </Link>
       {brief && brief.data.buses.length > 0 ? (
         <details className="rounded-md border bg-card p-3" open={brief.data.shortBuses > 0}>
           <summary className="flex min-h-10 cursor-pointer flex-wrap items-center gap-x-2 font-semibold">

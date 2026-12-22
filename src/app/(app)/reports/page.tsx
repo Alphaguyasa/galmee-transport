@@ -6,9 +6,11 @@ import { DayNav } from "@/components/transport/day-nav";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisToday } from "@/lib/day";
 import { ETHIOPIAN_MONTHS, formatEthiopianDate } from "@/lib/ethiopian-date";
+import { fuelByBus, type BusFuel as BusFuelTotals } from "@/lib/fuel";
 import { formatBirr } from "@/lib/money";
 import { compareEthMonth, ethMonthOf, ethMonthRange, formatMonthParam, parseMonthParam, parseWeekEnd, shiftEthMonth, type EthMonth } from "@/lib/report-month";
 import { busReportRange, routeReport, routeReportRange, type RouteReportRow } from "@/server/dal/transport";
+import { listFillsRange } from "@/server/dal/fuel";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 
@@ -152,13 +154,16 @@ async function WeekReport({ raw }: { raw?: string }) {
 }
 
 async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: string; to: string; exportQuery: string; emptyText: string; nav: React.ReactNode }) {
-  const [t, routes, buses, locale] = await Promise.all([
+  const [t, routes, buses, fills, locale] = await Promise.all([
     getTranslations("report"),
     routeReportRange(from, to),
     busReportRange(from, to),
+    listFillsRange(from, to),
     getLocale() as Promise<Locale>,
   ]);
   const takings = routes.reduce((sum, r) => sum + r.ticketTotal + r.parcelTotal, 0);
+  const fuel = fuelByBus(fills);
+  const fuelCost = [...fuel.values()].reduce((sum, f) => sum + f.cost, 0);
   const tickets = routes.reduce((sum, r) => sum + r.tickets, 0);
 
   return (
@@ -171,6 +176,12 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
           <dl className="num grid grid-cols-2 gap-3 rounded-md border bg-card p-3">
             <div><dt className="text-sm text-muted-foreground">{t("takings")}</dt><dd className="text-xl font-bold">{formatBirr(takings, locale)}</dd></div>
             <div><dt className="text-sm text-muted-foreground">{t("csvTickets")}</dt><dd className="text-xl font-bold">{tickets}</dd></div>
+            {fuelCost > 0 ? (
+              <>
+                <div><dt className="text-sm text-muted-foreground">{t("fuel")}</dt><dd className="text-xl font-bold">{formatBirr(fuelCost, locale)}</dd></div>
+                <div><dt className="text-sm text-muted-foreground">{t("afterFuel")}</dt><dd className="text-xl font-bold">{formatBirr(takings - fuelCost, locale)}</dd></div>
+              </>
+            ) : null}
           </dl>
 
           <section aria-labelledby="by-route" className="grid gap-3">
@@ -195,6 +206,7 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
                     <div><dt className="text-muted-foreground">{t("seats")}</dt><dd className="font-semibold">{t("seatsSold", { tickets: b.tickets, seats: b.seats })}</dd></div>
                     <div><dt className="text-muted-foreground">{t("ticketTotal")}</dt><dd className="font-semibold">{formatBirr(b.ticketTotal, locale)}</dd></div>
                     <div><dt className="text-muted-foreground">{t("onboardCash")}</dt><dd className="font-semibold">{formatBirr(b.onboardCash, locale)}</dd></div>
+                    <BusFuel fuel={fuel.get(b.vehicleId)} ticketTotal={b.ticketTotal} locale={locale} />
                   </dl>
                 </li>
               ))}
@@ -202,6 +214,25 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
           </section>
         </>
       )}
+    </>
+  );
+}
+
+/** Fuel of one bus in the period: birr and litres, birr per km where the odometer was written, and what the tickets leave after it. */
+async function BusFuel({ fuel, ticketTotal, locale }: { fuel?: BusFuelTotals; ticketTotal: number; locale: Locale }) {
+  if (!fuel) return null;
+  const t = await getTranslations("report");
+  return (
+    <>
+      <div>
+        <dt className="text-muted-foreground">{t("fuel")}</dt>
+        <dd className="font-semibold">{t("fuelLine", { amount: formatBirr(fuel.cost, locale), litres: fuel.litres })}</dd>
+        {fuel.birrPerKm !== null ? <dd className="text-muted-foreground">{t("perKm", { amount: formatBirr(fuel.birrPerKm, locale) })}</dd> : null}
+      </div>
+      <div>
+        <dt className="text-muted-foreground">{t("ticketsAfterFuel")}</dt>
+        <dd className="font-semibold">{formatBirr(ticketTotal - fuel.cost, locale)}</dd>
+      </div>
     </>
   );
 }

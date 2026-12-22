@@ -101,7 +101,18 @@
     "route_exists": "That route already exists.",
     "plate_taken": "A bus with that plate already exists.",
     "driver_exists": "A driver with that name already exists.",
-    "nothing_to_copy": "Nothing to copy: that day had no departures, or this day already has them."
+    "nothing_to_copy": "Nothing to copy: that day had no departures, or this day already has them.",
+    "bus_not_found": "That bus was not found.",
+    "odo_backwards": "This odometer reading is lower than an earlier one for this bus. Check the number and the bus.",
+    "fuel_not_found": "That fill was not found.",
+    "too_late": "A fill can only be corrected on the day it was written.",
+    "seats_free": "A seat is free again. Sell it as a normal ticket.",
+    "standby_full": "The standby list of this departure is full.",
+    "no_standby": "Nobody is waiting any more.",
+    "standby_not_found": "That standby place was not found.",
+    "standby_not_waiting": "That standby place already has a seat or was paid back.",
+    "out_of_window": "Tickets can be checked from a day before to a day after the departure.",
+    "rate_limited": "Too many checks in one minute. Wait a moment."
   },
   "board": {
     "title": "Departures",
@@ -160,7 +171,8 @@
     "savedOffline": "Seat {seat} is saved on this phone. It will be sent when the network is back.",
     "seatWaiting": "Seat {seat}, saved on this phone, waiting to send",
     "queuedParcel": "Parcel for {name}",
-    "queuedHandover": "Cash handover, {amount}"
+    "queuedHandover": "Cash handover, {amount}",
+    "queuedFuel": "Fuel, {litres} litres"
   },
   "schedule": {
     "title": "New departure",
@@ -288,7 +300,15 @@
     "viewWeek": "7 days",
     "emptyWeek": "No departures or parcels in these 7 days.",
     "previousWeek": "Previous 7 days",
-    "nextWeek": "Next 7 days"
+    "nextWeek": "Next 7 days",
+    "fuel": "Fuel",
+    "afterFuel": "Left after fuel",
+    "ticketsAfterFuel": "Tickets less fuel",
+    "fuelLine": "{amount} · {litres} L",
+    "perKm": "{amount} per km",
+    "csvFuelLitres": "Fuel (litres)",
+    "csvFuel": "Fuel (birr)",
+    "csvPerKm": "Fuel per km (birr)"
   },
   "tvBoard": {
     "title": "Departures",
@@ -593,5 +613,46 @@
     "waybill": "Parcel no. {no}",
     "kg": "{kg} kg",
     "load": "Load on this bus"
+  },
+  "fuel": {
+    "link": "Fuel",
+    "title": "Fuel",
+    "noBuses": "No buses yet. The owner or a manager adds them in Setup.",
+    "newTitle": "Write a fill",
+    "bus": "Bus",
+    "litres": "Litres",
+    "cost": "Birr paid",
+    "costHint": "At the last price for this bus. Change it if it was different.",
+    "odo": "Odometer, km (optional)",
+    "odoLast": "Last reading: {km} km",
+    "odoWhy": "With it, Galmee can count litres per 100 km.",
+    "station": "Station (optional)",
+    "day": "Day of the fill",
+    "note": "Note (optional)",
+    "save": "Save fill",
+    "saved": "Fill saved.",
+    "savedHigh": "Fill saved. It is {pct}% above this bus's usual.",
+    "busesTitle": "Each bus",
+    "busesHint": "A fill is flagged when it is more than 25% above the bus's own usual of the last 30 days, once the bus has 5 fills.",
+    "flaggedCount": "{count, plural, one {The last fill of # bus is far above its usual.} other {The last fills of # buses are far above their usual.}}",
+    "lastFill": "Last: {date}, {litres} L, {cost}",
+    "noFills": "No fills written yet.",
+    "usualL100": "Usual: {rate} L per 100 km",
+    "usualPerDay": "Usual: {rate} L a day",
+    "above": "{pct}% above its usual",
+    "back": "Back to fuel",
+    "weeksTitle": "Litres per week, last {weeks} weeks",
+    "thisWeek": "This week",
+    "weeksAgo": "{n, plural, one {# week ago} other {# weeks ago}}",
+    "fillsTitle": "Fills, newest first",
+    "fill": "{litres} L · {cost}",
+    "rateL100": "{rate} L per 100 km",
+    "ratePerDay": "{rate} L a day",
+    "km": "{km} km since the fill before",
+    "birrPerKm": "{amount} per km",
+    "odoAt": "at {km} km",
+    "fix": "Correct this fill",
+    "fixSave": "Save correction",
+    "fixed": "Corrected."
   }
 }

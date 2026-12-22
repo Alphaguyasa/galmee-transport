@@ -91,4 +91,15 @@ export const handoverSchema = z.object({
   note: optional(300),
   clientRef,
 });
+const odo = z.union([z.literal(""), z.coerce.number().int().min(0).max(5_000_000)]);
+const fuelAmounts = {
+  litres: z.coerce.number().positive().max(600),
+  cost: money,
+  odo,
+  station: optional(60),
+  note: optional(120),
+};
+export const fuelSchema = z.object({ bus: uuid, day: daySchema, ...fuelAmounts, clientRef });
+export const fixFuelSchema = z.object({ fill: uuid, ...fuelAmounts });
+
 export const reverseHandoverSchema = z.object({ handover: uuid, day: daySchema });
