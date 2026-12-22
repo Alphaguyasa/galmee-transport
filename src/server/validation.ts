@@ -66,6 +66,10 @@ export const saleSchema = z.object({
 });
 export const voidSchema = z.object({ ticket: uuid, departure: uuid, reason: z.string().trim().min(2).max(300) });
 export const departureStatusSchema = z.object({ departure: uuid, status: z.enum(["boarding", "departed", "arrived", "cancelled"]) });
+export const standbySchema = z.object({ departure: uuid, phone: optionalPhone, name: optional(120), method: z.enum(METHODS), clientRef });
+export const seatStandbySchema = z.object({ departure: uuid, seat: z.coerce.number().int().min(1).max(80) });
+export const refundStandbySchema = z.object({ departure: uuid, standby: uuid, reason: z.string().trim().min(2).max(300) });
+export const checkSchema = z.object({ departure: uuid, code: z.string().regex(/^[2-9A-Y]{6}$/), clientRef: uuid });
 export const parcelSchema = z.object({
   route: uuid,
   senderName: z.string().trim().min(2).max(120),

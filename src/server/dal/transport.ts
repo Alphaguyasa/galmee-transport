@@ -35,6 +35,8 @@ export type DepartureDTO = {
   fare: number;
   seats: number;
   sold: number;
+  /** Tickets checked at the door so far. */
+  checked: number;
   status: DepartureStatus;
 };
 
@@ -48,11 +50,11 @@ type DepartureRow = {
   tr_drivers: { name: string } | null;
 };
 
-function toDeparture(r: DepartureRow, sold: number): DepartureDTO {
+function toDeparture(r: DepartureRow, sold: number, checked: number): DepartureDTO {
   return {
     id: r.id, routeId: r.route_id, vehicleId: r.vehicle_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination,
     vehicle: r.tr_vehicles.name ?? r.tr_vehicles.plate, driver: r.tr_drivers?.name ?? null, driverId: r.driver_id,
-    departsAt: r.departs_at, fare: r.fare, seats: r.seats, sold, status: r.status,
+    departsAt: r.departs_at, fare: r.fare, seats: r.seats, sold, checked, status: r.status,
   };
 }
 
@@ -67,11 +69,15 @@ export async function listBoard(day: string): Promise<DepartureDTO[]> {
   if (rows.length === 0) return [];
   const tickets = await readByIds(
     rows.map((r) => r.id),
-    (some, from, to) => supabase.from("tr_tickets").select("departure_id").in("departure_id", some).is("voided_at", null).order("id").range(from, to),
+    (some, from, to) => supabase.from("tr_tickets").select("departure_id, checked_in_at").in("departure_id", some).is("voided_at", null).order("id").range(from, to),
   );
   const sold = new Map<string, number>();
-  for (const t of tickets) sold.set(t.departure_id, (sold.get(t.departure_id) ?? 0) + 1);
-  return rows.map((r) => toDeparture(r, sold.get(r.id) ?? 0));
+  const checked = new Map<string, number>();
+  for (const t of tickets) {
+    sold.set(t.departure_id, (sold.get(t.departure_id) ?? 0) + 1);
+    if (t.checked_in_at) checked.set(t.departure_id, (checked.get(t.departure_id) ?? 0) + 1);
+  }
+  return rows.map((r) => toDeparture(r, sold.get(r.id) ?? 0, checked.get(r.id) ?? 0));
 }
 
 /** Departures leaving between two days (Addis days, inclusive) with seats sold, for the departure-times report. */
@@ -190,19 +196,19 @@ export async function listDriverTrips(from: string, to: string): Promise<{ drive
   }));
 }
 
-export type TicketDTO = { id: string; seat: number; phone: string | null; name: string | null; method: string; channel: "office" | "onboard"; fare: number };
+export type TicketDTO = { id: string; seat: number; phone: string | null; name: string | null; method: string; channel: "office" | "onboard"; fare: number; code: string | null; checkedAt: string | null };
 
 export async function getDeparture(id: string): Promise<{ departure: DepartureDTO; tickets: TicketDTO[] } | null> {
   const supabase = await db();
   const { data } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("id", id).maybeSingle();
   if (!data) return null;
   const { data: rows } = await supabase
-    .from("tr_tickets").select("id, seat, passenger_phone, passenger_name, method, channel, fare")
+    .from("tr_tickets").select("id, seat, passenger_phone, passenger_name, method, channel, fare, check_code, checked_in_at")
     .eq("departure_id", id).is("voided_at", null).order("seat");
-  const tickets = ((rows ?? []) as { id: string; seat: number; passenger_phone: string | null; passenger_name: string | null; method: string; channel: "office" | "onboard"; fare: number }[]).map((t) => ({
-    id: t.id, seat: t.seat, phone: t.passenger_phone, name: t.passenger_name, method: t.method, channel: t.channel, fare: t.fare,
+  const tickets = ((rows ?? []) as { id: string; seat: number; passenger_phone: string | null; passenger_name: string | null; method: string; channel: "office" | "onboard"; fare: number; check_code: string | null; checked_in_at: string | null }[]).map((t) => ({
+    id: t.id, seat: t.seat, phone: t.passenger_phone, name: t.passenger_name, method: t.method, channel: t.channel, fare: t.fare, code: t.check_code, checkedAt: t.checked_in_at,
   }));
-  return { departure: toDeparture(data as unknown as DepartureRow, tickets.length), tickets };
+  return { departure: toDeparture(data as unknown as DepartureRow, tickets.length, tickets.filter((t) => t.checkedAt).length), tickets };
 }
 
 /** Parcels loaded on a departure (cancelled ones left out): fee and how it was paid. */

@@ -20,6 +20,8 @@ const data: TenantExportInput = {
   tickets: table([{ id: "t1", departure_id: "d1", seat: 7, fare: 120, passenger_name: "=HYPERLINK(1)", passenger_phone: null, method: "cash", channel: "office", sold_by: "u1", sold_at: "2026-12-01T04:00:00Z" }], true),
   parcels: table([]),
   handovers: table([{ id: "h1", day: "2026-12-01", kind: "vehicle", seller_id: null, vehicle_id: "v1", amount: "450.5", expected: 500, received_by: "u1" }]),
+  standby: table([{ id: "s1", departure_id: "d1", number: 2, fare: 80, method: "cash", sold_by: "u1", sold_at: "2026-12-01T05:00:00Z", status: "refunded", refund_reason: "No seat" }]),
+  fuel: table([{ id: "f1", filled_on: "2026-12-01", bus_id: "v1", litres: "60.5", cost: "7200", odo_km: 182450, created_by: "u1" }]),
 };
 
 describe("transport tenant export", () => {
@@ -27,7 +29,7 @@ describe("transport tenant export", () => {
   const byName = new Map(sheets.map((s) => [s.name, s.rows]));
 
   it("has an About sheet first and one sheet per record kind, every heading translated", () => {
-    expect(sheets.map((s) => s.name)).toEqual(["About", "Routes", "Buses", "Drivers", "Departures", "Tickets", "Parcels", "Cash handovers"]);
+    expect(sheets.map((s) => s.name)).toEqual(["About", "Routes", "Buses", "Drivers", "Departures", "Tickets", "Parcels", "Cash handovers", "Standby places", "Fuel"]);
     expect(byName.get("About")).toContainEqual(["Tickets", 1, "Only the first 50000 rows; ask for a full copy"]);
     expect(byName.get("About")).toContainEqual(["Parcels", 0, null]);
   });
@@ -40,6 +42,8 @@ describe("transport tenant export", () => {
     expect(ticket.slice(3, 9)).toEqual(["2026-12-01T04:30:00Z", "Shashamane → Hawassa", 7, 120, "=HYPERLINK(1)", null]);
     expect(ticket[11]).toBe("Tigist");
     expect(byName.get("Cash handovers")?.[1].slice(3, 7)).toEqual([null, "3-A12345 · Bus 4", 450.5, 500]);
+    expect(byName.get("Standby places")?.[1].slice(5, 7)).toEqual([2, 80]);
+    expect(byName.get("Fuel")?.[1].slice(2, 6)).toEqual(["3-A12345 · Bus 4", 60.5, 7200, 182450]);
     expect(byName.get("Drivers")?.[1][3]).toBe("No");
   });
 

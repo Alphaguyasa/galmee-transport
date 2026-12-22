@@ -122,7 +122,8 @@
     "seatsSold": "Teessoo {seats} keessaa {sold} gurgurameera",
     "copyTitle": "Guyyaa kana akka guyyaa duraa karoorsi",
     "copyHint": "Karaa, awtobisii, konkolaachiftoota, sa'aatii fi gatii wal fakkaatu. Booda kamiyyuu jijjiiruu ykn haquu dandeessu.",
-    "copyFrom": "Akka {date}"
+    "copyFrom": "Akka {date}",
+    "checked": "{checked} mirkanaa'e"
   },
   "departureStatus": {
     "scheduled": "Karoorfameera",
@@ -172,7 +173,8 @@
     "seatWaiting": "Teessoo {seat}, bilbila kana irratti olkaa'ame, erguuf eegaa jira",
     "queuedParcel": "Meeshaa {name}f",
     "queuedHandover": "Kenniinsa maallaqaa, {amount}",
-    "queuedFuel": "Boba'aa, liitira {litres}"
+    "queuedFuel": "Boba'aa, liitira {litres}",
+    "queuedCheck": "Mirkaneessa tikeetii, {code}"
   },
   "schedule": {
     "title": "Ka'umsa haaraa",
@@ -340,7 +342,7 @@
   },
   "export": {
     "title": "Waan hundaa garagalcha qabadhaa",
-    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, meeshaa fi kenniinsa maallaqaa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
+    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, eegattoota, meeshaa, boba'aa fi kenniinsa maallaqaa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
     "button": "Odeeffannoo hunda buusi (Excel)",
     "error": "Faayilii hojjechuun hin danda'amne. Walqunnamtii keessan mirkaneessaatii irra deebi'aa yaalaa.",
     "yes": "Eeyyee",
@@ -353,7 +355,9 @@
       "departures": "Imaloota",
       "tickets": "Tikeetota",
       "parcels": "Meeshaalee",
-      "handovers": "Kenniinsa maallaqaa"
+      "handovers": "Kenniinsa maallaqaa",
+      "standby": "Eegattoota",
+      "fuel": "Boba'aa"
     },
     "col": {
       "id": "Eenyummaa",
@@ -404,7 +408,21 @@
       "expected": "Kan eegamu (birrii)",
       "note": "Yaadannoo",
       "receivedBy": "Kan fudhate",
-      "reversedAt": "Yeroo deebi'e"
+      "reversedAt": "Yeroo deebi'e",
+      "checkCode": "Koodii mirkaneessaa",
+      "checkedAt": "Yeroo mirkanaa'e",
+      "checkedBy": "Kan mirkaneesse",
+      "place": "Dabaree",
+      "ticketId": "ID tikeetii",
+      "seatedAt": "Yeroo teessoo argate",
+      "refundedAt": "Yeroo maallaqni deebi'e",
+      "refundedBy": "Kan deebise",
+      "refundReason": "Sababa deebii",
+      "litres": "Liitira",
+      "odometer": "Dubbisa km",
+      "station": "Buufata boba'aa",
+      "writtenBy": "Kan galmeesse",
+      "correctedAt": "Yeroo sirreeffame"
     },
     "about": {
       "field": "Mata duree",
@@ -438,7 +456,9 @@
     "footer": "Hanga geessanitti tikeettii kana qabadhaa.",
     "print": "Tikeettii maxxansi",
     "back": "Gara imalaatti deebi'i",
-    "printLink": "Maxxansi"
+    "printLink": "Maxxansi",
+    "codeLabel": "Koodii mirkaneessaa {code}",
+    "codeHint": "Koodii kana balbala awtobisii irratti agarsiisi."
   },
   "setupImport": {
     "title": "Excel irraa galchi",
@@ -523,7 +543,8 @@
     "share": "Qoodi",
     "copy": "Garagalchi",
     "copied": "Garagalfameera",
-    "ticketText": "{office}: tikeetii {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}, teessoo {seat}. Kaffalame {fare}."
+    "ticketText": "{office}: tikeetii {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}, teessoo {seat}. Kaffalame {fare}.",
+    "ticketTextCode": "{office}: tikeetii {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}, teessoo {seat}. Kaffalame {fare}. Koodii {code}: balbala awtobisii irratti agarsiisaa."
   },
   "parcelArrived": {
     "button": "Fudhataatti SMS'n himi",
@@ -654,5 +675,64 @@
     "fix": "Kana sirreessi",
     "fixSave": "Sirreeffama olkaa'i",
     "fixed": "Sirreeffameera."
+  },
+  "standby": {
+    "title": "Awtobisiin guuteera",
+    "titleCount": "Namoota {count} teessoo eegaa jiru",
+    "full": "Teessoon hundi gurgurameera.",
+    "seatFree": "Teessoon duwwaan jira. Dabaree itti aanu: lakkoofsa {number}, {name}.",
+    "noName": "maqaan hin jiru",
+    "giveSeat": "Teessicha lakkoofsa {number}f kenni",
+    "seat": "Teessoo duwwaa",
+    "seatNo": "Teessoo {seat}",
+    "giveBack": "Awtobisiin deemeera. Namoota kanaaf maallaqa isaanii deebisi.",
+    "place": "Dabaree {number}",
+    "refund": "Maallaqa deebisi",
+    "refundConfirm": "{amount} deebi'eera",
+    "reason": "Sababa",
+    "reasonLeft": "Teessoon duwwaan hin argamne",
+    "sellTitle": "Bakka eegattootaa gurguri",
+    "sellHint": "Imaltichi amma kaffalee lakkoofsa fudhata. Teessoon yoo duwwaa ta'e lakkoofsi xiqqaan argata. Yoo hin argamne maallaqni ni deebi'a.",
+    "sell": "Bakka eegattootaa gurguri",
+    "phone": "Bilbila imalaa (dirqama miti)",
+    "name": "Maqaa imalaa (dirqama miti)",
+    "method": "Kaffaltii",
+    "soldNote": "Bakki eegattootaa {number} gurgurameera.",
+    "print": "Waraqaa maxxansi",
+    "slipTitle": "EEGATAA lakkoofsa {number}",
+    "slipFooter": "Kun ammaaf teessoo miti. Teessoon yoo hin argamne waraqaa kanaan maallaqa keessan deebifattu.",
+    "dueTitle": "Maallaqa eegattoota {count} deebisi: {amount}",
+    "dueHint": "Namoonni kun bakka eegattootaaf kaffalanii awtobisiin isaan malee deemeera. Deebii galmeessuuf ka'umsicha bani."
+  },
+  "check": {
+    "link": "Balbala irratti tikeetii mirkaneessi",
+    "linkCount": "Tikeetii mirkaneessi ({sold} keessaa {checked} mirkanaa'eera)",
+    "title": "Mirkaneessa tikeetii",
+    "back": "Gara imalaatti deebi'i",
+    "noTickets": "Ka'umsa kanaaf ammaaf tikeetiin hin gurguramne.",
+    "count": "{sold} keessaa {checked}",
+    "left": "{count, plural, =0 {hundi mirkanaa'eera} other {teessoo # hafe}}",
+    "scan": "Tikeetii dubbisi",
+    "scanNext": "Tikeetii itti aanu dubbisi",
+    "code": "Ykn koodii qubee 6 barreessi",
+    "check": "Mirkaneessi",
+    "ok": "Teessoo {seat}",
+    "already": "Teessoo {seat}: duraan mirkanaa'eera",
+    "alreadyAt": "Sa'aa {time} mirkanaa'e",
+    "alreadyBy": "Sa'aa {time} {name}n mirkanaa'e",
+    "wrong_departure": "Tikeetii imala biraa",
+    "belongsTo": "Tikeetiin kun kan {departure}",
+    "not_found": "Tikeetiin akkasii hin jiru",
+    "not_in_list": "Tarree bilbila kanaa keessa hin jiru",
+    "notInListWhy": "Neetworkiin hin jiru, koodiin kunis yeroo fuulli banametti tarree keessa hin turre. Sana booda gurguramee ta'uu danda'a. Waajjira gaafadhu.",
+    "onPhone": "Bilbila kana irratti mirkanaa'eera. Yeroo neetworkiin deebi'u ni ergama.",
+    "openTitle": "Teessoo {count} ammaaf hin mirkanoofne",
+    "openHint": "Imaltuun tikeetiin jalaa bade maqaa ykn bilbila isaa erga mirkaneessitee booda asitti yaabbachuu danda'a.",
+    "seat": "Teessoo {seat}",
+    "noCode": "koodii malee gurgurame",
+    "board": "Yaabbachiisi",
+    "boardSeat": "Teessoo {seat} yaabbachiisi",
+    "allChecked": "Teessoon gurgurame hundi mirkanaa'eera.",
+    "checkedAt": "Sa'aa {time} mirkanaa'e"
   }
 }

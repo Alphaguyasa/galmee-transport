@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { ReceiptQr } from "@/components/galmee/receipt-qr";
 import { ReceiptPreview, type ReceiptLine } from "@/components/galmee/receipt-preview";
 import { MessageShare } from "@/components/transport/message-share";
 import { PrintButton } from "@/components/transport/print-button";
@@ -9,6 +10,7 @@ import type { Locale } from "@/i18n/config";
 import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { spacedCode } from "@/lib/ticket-check";
 import { getSession } from "@/server/dal/session";
 import { getDeparture } from "@/server/dal/transport";
 
@@ -53,6 +55,15 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
         dateLabel={formatEthiopianDate(d.departsAt, locale)}
         lines={lines}
         totals={[{ label: t("paid", { method: tMethods(ticket.method) }), amount: formatBirr(ticket.fare, locale) }]}
+        extra={
+          ticket.code ? (
+            <div className="mt-3 grid justify-items-center gap-1 text-center">
+              <ReceiptQr value={ticket.code} size={112} label={t("codeLabel", { code: spacedCode(ticket.code) })} />
+              <p className="num text-base font-bold tracking-widest">{spacedCode(ticket.code)}</p>
+              <p>{t("codeHint")}</p>
+            </div>
+          ) : undefined
+        }
         footer={t("footer")}
       />
       <PrintButton label={t("print")} />
@@ -63,7 +74,8 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
         <p className="text-sm text-muted-foreground">{tShare("hint")}</p>
         <MessageShare
           phone={ticket.phone}
-          text={tShare("ticketText", {
+          text={tShare(ticket.code ? "ticketTextCode" : "ticketText", {
+            code: ticket.code ? spacedCode(ticket.code) : "",
             office: tenant.name,
             from: d.origin,
             to: d.destination,

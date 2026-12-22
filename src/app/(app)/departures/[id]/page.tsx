@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ClipboardList, Printer, ReceiptText } from "lucide-react";
+import { CircleCheck, ClipboardList, Printer, ReceiptText, ScanLine } from "lucide-react";
 import { z } from "zod";
 import { setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
 import { Roll } from "@/components/transport/roll";
+import { StandbySection } from "@/components/transport/standby-section";
 import { SaleForm } from "@/components/transport/sale-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,8 @@ import type { Locale } from "@/i18n/config";
 import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { checkWindowOpen } from "@/lib/ticket-check";
+import { listWaiting } from "@/server/dal/standby";
 import { getDeparture, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
@@ -24,12 +27,13 @@ const NEXT: Record<DepartureStatus, ("boarding" | "departed" | "arrived")[]> = {
   cancelled: [],
 };
 
-export default async function DeparturePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sold?: string }> }) {
-  const [{ id }, { sold }] = await Promise.all([params, searchParams]);
+export default async function DeparturePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sold?: string; place?: string }> }) {
+  const [{ id }, { sold, place }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
   const soldSeat = z.coerce.number().int().min(1).max(80).safeParse(sold).data;
-  const [found, t, tStatus, tMethods, tManifest, tTicket, { profile }, locale, tSettle] = await Promise.all([
-    getDeparture(id), getTranslations("sale"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"),
+  const placeNo = z.coerce.number().int().min(1).max(99).safeParse(place).data;
+  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle] = await Promise.all([
+    getDeparture(id), listWaiting(id), getTranslations("sale"), getTranslations("standby"), getTranslations("check"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -38,7 +42,10 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const canLoad = d.status === "scheduled" || d.status === "boarding";
   // Parcels for this route still at the office; a failed read only hides the section.
   const [toLoad, tLoad] = await Promise.all([canLoad ? listParcelsToLoad(d.routeId).catch(() => []) : Promise.resolve([]), getTranslations("loadParcels")]);
-  const canCancel = canManage && (d.status === "scheduled" || d.status === "boarding") && tickets.length === 0;
+  const takenSeats = new Set(tickets.map((x) => x.seat));
+  const freeSeats = Array.from({ length: d.seats }, (_, i) => i + 1).filter((s) => !takenSeats.has(s));
+  const canCheck = tickets.length > 0 && d.status !== "cancelled" && checkWindowOpen(d.departsAt);
+  const canCancel = canManage && (d.status === "scheduled" || d.status === "boarding") && tickets.length === 0 && waiting.length === 0;
 
   return (
     <div className="grid gap-4">
@@ -61,6 +68,23 @@ export default async function DeparturePage({ params, searchParams }: { params: 
             {tTicket("print")}
           </Link>
         </p>
+      ) : null}
+
+      {placeNo && waiting.some((w) => w.number === placeNo) ? (
+        <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-accent px-3 py-2 font-semibold text-accent-foreground">
+          {tStandby("soldNote", { number: placeNo })}
+          <Link href={`/departures/${d.id}/standby?place=${placeNo}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Printer aria-hidden />
+            {tStandby("print")}
+          </Link>
+        </p>
+      ) : null}
+
+      {canCheck ? (
+        <Link href={`/departures/${d.id}/check`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+          <ScanLine aria-hidden />
+          {d.checked > 0 ? tCheck("linkCount", { checked: d.checked, sold: d.sold }) : tCheck("link")}
+        </Link>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
@@ -103,7 +127,11 @@ export default async function DeparturePage({ params, searchParams }: { params: 
         </details>
       ) : null}
 
-      {canSell ? (
+      <StandbySection departure={d.id} waiting={waiting} freeSeats={freeSeats} taking={canLoad} canManage={canManage} userId={userId} />
+
+      {canSell && freeSeats.length === 0 ? (
+        <p className="font-semibold">{tStandby("full")}</p>
+      ) : canSell ? (
         <SaleForm key={soldSeat ?? 0} departure={d.id} seats={d.seats} taken={tickets.map((x) => x.seat)} canOnboard={d.status === "departed"} />
       ) : (
         <p className="text-muted-foreground">{t("closed")}</p>
@@ -138,7 +166,10 @@ export default async function DeparturePage({ params, searchParams }: { params: 
                       {tTicket("printLink")}
                     </Link>
                   </span>
-                  <span>{tMethods(x.method)} · {t(x.channel)}</span>
+                  <span className="flex items-center gap-2">
+                    {tMethods(x.method)} · {t(x.channel)}
+                    {x.checkedAt ? <CircleCheck role="img" aria-label={tCheck("checkedAt", { time: addisTime(x.checkedAt) })} className="size-4 shrink-0 text-money-in" /> : null}
+                  </span>
                 </div>
                 {x.phone || x.name ? <p className="num text-sm text-muted-foreground">{[x.name, x.phone].filter(Boolean).join(" · ")}</p> : null}
                 {canManage ? (

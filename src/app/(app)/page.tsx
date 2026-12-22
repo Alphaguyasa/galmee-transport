@@ -133,7 +133,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
                   </div>
                   <div className="num flex items-baseline justify-between gap-2 text-sm text-muted-foreground">
                     <span className="min-w-0 truncate">{d.vehicle}{d.driver ? ` · ${d.driver}` : ""}</span>
-                    <span className="shrink-0">{t("seatsSold", { sold: d.sold, seats: d.seats })}</span>
+                    <span className="shrink-0">{t("seatsSold", { sold: d.sold, seats: d.seats })}{d.checked > 0 ? ` · ${t("checked", { checked: d.checked })}` : ""}</span>
                   </div>
                   <span className="num text-sm font-semibold">{formatBirr(d.fare, locale)}</span>
                 </Link>

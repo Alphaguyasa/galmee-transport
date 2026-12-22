@@ -14,10 +14,11 @@ import { MessageShare } from "@/components/transport/message-share";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
 import { cashDaySummary } from "@/lib/cash-day-summary";
-import { addisToday } from "@/lib/day";
+import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
 import { listHandovers, reconcile } from "@/server/dal/transport";
+import { listStandbyDue } from "@/server/dal/standby";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 
@@ -27,12 +28,14 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const { day: dayRaw } = await searchParams;
   const today = addisToday();
   const day = daySchema.safeParse(dayRaw).data && dayRaw! <= today ? dayRaw! : today;
-  const [t, rows, handovers, locale, tSum] = await Promise.all([
+  const [t, rows, handovers, locale, tSum, tStandby, due] = await Promise.all([
     getTranslations("cash"),
     reconcile(day),
     listHandovers(day),
     getLocale() as Promise<Locale>,
     getTranslations("cashSummary"),
+    getTranslations("standby"),
+    listStandbyDue(),
   ]);
   const summary = cashDaySummary(rows);
   const summaryText = [
@@ -53,6 +56,26 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         </Link>
       </div>
       <DayNav path="/cash" day={day} maxToday />
+      {due.length > 0 ? (
+        <section aria-labelledby="standby-due" className="grid gap-2 rounded-md border border-urgent/40 bg-urgent/10 p-3">
+          <h2 id="standby-due" className="font-semibold">
+            {tStandby("dueTitle", { count: due.length, amount: formatBirr(due.reduce((sum, w) => sum + w.fare, 0), locale) })}
+          </h2>
+          <p className="text-sm">{tStandby("dueHint")}</p>
+          <ul className="grid">
+            {due.map((w) => (
+              <li key={w.id} className="border-t border-urgent/40 py-1 text-sm">
+                <Link href={`/departures/${w.departureId}`} className="num flex min-h-10 flex-wrap items-center justify-between gap-x-3 underline underline-offset-4">
+                  <span className="min-w-0 break-words">
+                    {[w.name ?? tStandby("place", { number: w.number }), w.phone, `${w.origin} → ${w.destination}`, `${formatEthiopianDate(w.departsAt, locale, { withEra: false })} ${addisTime(w.departsAt)}`].filter(Boolean).join(" · ")}
+                  </span>
+                  <span className="font-semibold">{formatBirr(w.fare, locale)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {rows.length === 0 ? (
         <EmptyState icon={Wallet} message={t("empty")} />
       ) : (

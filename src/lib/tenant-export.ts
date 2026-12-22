@@ -13,6 +13,8 @@ export type TenantExportInput = {
   tickets: Table;
   parcels: Table;
   handovers: Table;
+  standby: Table;
+  fuel: Table;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, yes, no). */
@@ -97,12 +99,12 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       key: "tickets",
       table: data.tickets,
       rows: [
-        head("id", "soldAt", "departureId", "departsAt", "route", "seat", "fare", "passenger", "phone", "method", "channel", "seller", "voidedAt", "voidReason", "clientRef"),
+        head("id", "soldAt", "departureId", "departsAt", "route", "seat", "fare", "passenger", "phone", "method", "channel", "seller", "voidedAt", "voidReason", "checkCode", "checkedAt", "checkedBy", "clientRef"),
         ...data.tickets.rows.map((r) => {
           const d = departures.get(String(r.departure_id));
           return [
             text(r.id), text(r.sold_at), text(r.departure_id), text(d?.departs_at), route(d?.route_id), num(r.seat), money(r.fare),
-            text(r.passenger_name), text(r.passenger_phone), text(r.method), text(r.channel), person(r.sold_by), text(r.voided_at), text(r.void_reason), text(r.client_ref),
+            text(r.passenger_name), text(r.passenger_phone), text(r.method), text(r.channel), person(r.sold_by), text(r.voided_at), text(r.void_reason), text(r.check_code), text(r.checked_in_at), person(r.checked_by), text(r.client_ref),
           ];
         }),
       ],
@@ -127,6 +129,30 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
         ...data.handovers.rows.map((r) => [
           text(r.id), text(r.day), text(r.kind), person(r.seller_id), bus(r.vehicle_id), money(r.amount), money(r.expected), text(r.note),
           person(r.received_by), text(r.created_at), text(r.reversed_at), text(r.client_ref),
+        ]),
+      ],
+    },
+    {
+      key: "standby",
+      table: data.standby,
+      rows: [
+        head("id", "soldAt", "departureId", "departsAt", "route", "place", "fare", "passenger", "phone", "method", "seller", "status", "ticketId", "seatedAt", "refundedAt", "refundedBy", "refundReason", "clientRef"),
+        ...data.standby.rows.map((r) => {
+          const d = departures.get(String(r.departure_id));
+          return [
+            text(r.id), text(r.sold_at), text(r.departure_id), text(d?.departs_at), route(d?.route_id), num(r.number), money(r.fare), text(r.passenger_name), text(r.passenger_phone),
+            text(r.method), person(r.sold_by), text(r.status), text(r.ticket_id), text(r.seated_at), text(r.refunded_at), person(r.refunded_by), text(r.refund_reason), text(r.client_ref),
+          ];
+        }),
+      ],
+    },
+    {
+      key: "fuel",
+      table: data.fuel,
+      rows: [
+        head("id", "day", "bus", "litres", "amount", "odometer", "station", "note", "writtenBy", "created", "correctedAt", "clientRef"),
+        ...data.fuel.rows.map((r) => [
+          text(r.id), text(r.filled_on), bus(r.bus_id), num(r.litres), money(r.cost), num(r.odo_km), text(r.station), text(r.note), person(r.created_by), text(r.created_at), text(r.updated_at), text(r.client_ref),
         ]),
       ],
     },

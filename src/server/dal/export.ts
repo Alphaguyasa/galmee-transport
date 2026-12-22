@@ -6,7 +6,7 @@ import { getSession } from "./session";
 const PAGE = 1000;
 export const EXPORT_ROW_CAP = 50_000;
 
-type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers";
+type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers" | "tr_standby" | "tr_fuel_logs";
 
 type Query = {
   order(column: string): Query;
@@ -25,6 +25,8 @@ export type TenantExportDTO = {
   tickets: ExportTable;
   parcels: ExportTable;
   handovers: ExportTable;
+  standby: ExportTable;
+  fuel: ExportTable;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -59,21 +61,23 @@ export async function exportTenantData(): Promise<ExportResult> {
   }
 
   try {
-    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers] = await Promise.all([
+    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel] = await Promise.all([
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("tr_routes", "id, origin, destination, fare, active, created_at", "created_at"),
       readAll("tr_vehicles", "id, plate, name, seats, active, created_at", "created_at"),
       readAll("tr_drivers", "id, name, phone, active, created_at", "created_at"),
       readAll("tr_departures", "id, route_id, vehicle_id, driver_id, departs_at, fare, seats, status, departed_at, arrived_at, created_at", "departs_at"),
-      readAll("tr_tickets", "id, departure_id, seat, fare, passenger_name, passenger_phone, method, channel, sold_by, sold_at, client_ref, voided_at, void_reason", "sold_at"),
+      readAll("tr_tickets", "id, departure_id, seat, fare, passenger_name, passenger_phone, method, channel, sold_by, sold_at, client_ref, voided_at, void_reason, check_code, checked_in_at, checked_by", "sold_at"),
       readAll(
         "tr_parcels",
         "id, waybill_no, route_id, departure_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, received_by, sold_at, client_ref, loaded_at, arrived_at, collected_at, cancelled_at",
         "sold_at",
       ),
       readAll("tr_cash_handovers", "id, day, kind, seller_id, vehicle_id, amount, expected, note, received_by, client_ref, created_at, reversed_at", "created_at"),
+      readAll("tr_standby", "id, departure_id, number, fare, passenger_name, passenger_phone, method, sold_by, sold_at, status, ticket_id, seated_at, refunded_at, refunded_by, refund_reason, client_ref", "sold_at"),
+      readAll("tr_fuel_logs", "id, filled_on, bus_id, litres, cost, odo_km, station, note, created_by, created_at, updated_at, client_ref", "created_at"),
     ]);
-    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers } };
+    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel } };
   } catch {
     return { ok: false, code: "generic" };
   }

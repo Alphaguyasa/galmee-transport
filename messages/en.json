@@ -122,7 +122,8 @@
     "seatsSold": "{sold} of {seats} seats sold",
     "copyTitle": "Schedule this day like an earlier one",
     "copyHint": "The same routes, buses, drivers, times and fares. You can change or cancel any of them afterwards.",
-    "copyFrom": "Same as {date}"
+    "copyFrom": "Same as {date}",
+    "checked": "{checked} checked"
   },
   "departureStatus": {
     "scheduled": "Scheduled",
@@ -172,7 +173,8 @@
     "seatWaiting": "Seat {seat}, saved on this phone, waiting to send",
     "queuedParcel": "Parcel for {name}",
     "queuedHandover": "Cash handover, {amount}",
-    "queuedFuel": "Fuel, {litres} litres"
+    "queuedFuel": "Fuel, {litres} litres",
+    "queuedCheck": "Ticket check, {code}"
   },
   "schedule": {
     "title": "New departure",
@@ -340,7 +342,7 @@
   },
   "export": {
     "title": "Keep a copy of everything",
-    "hint": "One Excel file with every route, bus, driver, departure, ticket, parcel and cash handover. Only the owner can download it.",
+    "hint": "One Excel file with every route, bus, driver, departure, ticket, standby place, parcel, fuel fill and cash handover. Only the owner can download it.",
     "button": "Download all data (Excel)",
     "error": "Could not make the file. Check your connection and try again.",
     "yes": "Yes",
@@ -353,7 +355,9 @@
       "departures": "Departures",
       "tickets": "Tickets",
       "parcels": "Parcels",
-      "handovers": "Cash handovers"
+      "handovers": "Cash handovers",
+      "standby": "Standby places",
+      "fuel": "Fuel"
     },
     "col": {
       "id": "ID",
@@ -404,7 +408,21 @@
       "expected": "Expected (birr)",
       "note": "Note",
       "receivedBy": "Received by",
-      "reversedAt": "Reversed at"
+      "reversedAt": "Reversed at",
+      "checkCode": "Check code",
+      "checkedAt": "Checked at",
+      "checkedBy": "Checked by",
+      "place": "Place",
+      "ticketId": "Ticket ID",
+      "seatedAt": "Seated at",
+      "refundedAt": "Paid back at",
+      "refundedBy": "Paid back by",
+      "refundReason": "Reason paid back",
+      "litres": "Litres",
+      "odometer": "Odometer (km)",
+      "station": "Station",
+      "writtenBy": "Written by",
+      "correctedAt": "Corrected at"
     },
     "about": {
       "field": "Item",
@@ -438,7 +456,9 @@
     "footer": "Keep this ticket until you arrive.",
     "print": "Print ticket",
     "back": "Back to the departure",
-    "printLink": "Print"
+    "printLink": "Print",
+    "codeLabel": "Check code {code}",
+    "codeHint": "Show this code at the bus door."
   },
   "setupImport": {
     "title": "Import from Excel",
@@ -523,7 +543,8 @@
     "share": "Share",
     "copy": "Copy",
     "copied": "Copied",
-    "ticketText": "{office}: ticket {from} → {to}, {date} at {time}. Bus {bus}, seat {seat}. Paid {fare}."
+    "ticketText": "{office}: ticket {from} → {to}, {date} at {time}. Bus {bus}, seat {seat}. Paid {fare}.",
+    "ticketTextCode": "{office}: ticket {from} → {to}, {date} at {time}. Bus {bus}, seat {seat}. Paid {fare}. Code {code}: show it at the bus door."
   },
   "parcelArrived": {
     "button": "Tell the receiver by SMS",
@@ -654,5 +675,64 @@
     "fix": "Correct this fill",
     "fixSave": "Save correction",
     "fixed": "Corrected."
+  },
+  "standby": {
+    "title": "Bus full",
+    "titleCount": "{count, plural, one {# person waiting for a seat} other {# people waiting for a seat}}",
+    "full": "Every seat is sold.",
+    "seatFree": "A seat is free. Next in line: number {number}, {name}.",
+    "noName": "no name",
+    "giveSeat": "Give the seat to number {number}",
+    "seat": "Free seat",
+    "seatNo": "Seat {seat}",
+    "giveBack": "The bus has left. Give these people their money back.",
+    "place": "Place {number}",
+    "refund": "Give money back",
+    "refundConfirm": "{amount} given back",
+    "reason": "Reason",
+    "reasonLeft": "No seat came free",
+    "sellTitle": "Sell a standby place",
+    "sellHint": "The passenger pays now and gets a number. When a seat comes free, the lowest number gets it. If none does, the money is given back.",
+    "sell": "Sell standby place",
+    "phone": "Passenger phone (optional)",
+    "name": "Passenger name (optional)",
+    "method": "Payment",
+    "soldNote": "Standby place {number} sold.",
+    "print": "Print slip",
+    "slipTitle": "STANDBY place {number}",
+    "slipFooter": "Not a seat yet. If no seat comes free, you get your money back with this slip.",
+    "dueTitle": "{count, plural, one {Give back # standby payment: {amount}} other {Give back # standby payments: {amount}}}",
+    "dueHint": "These people paid for a standby place and the bus left without them. Open the departure to record the refund."
+  },
+  "check": {
+    "link": "Check tickets at the door",
+    "linkCount": "Check tickets ({checked} of {sold} checked)",
+    "title": "Check tickets",
+    "back": "Back to the departure",
+    "noTickets": "No tickets sold for this departure yet.",
+    "count": "{checked} of {sold}",
+    "left": "{count, plural, =0 {all checked} one {# seat to go} other {# seats to go}}",
+    "scan": "Scan ticket",
+    "scanNext": "Scan next ticket",
+    "code": "Or type the 6-character code",
+    "check": "Check",
+    "ok": "Seat {seat}",
+    "already": "Seat {seat}: already checked",
+    "alreadyAt": "Checked at {time}",
+    "alreadyBy": "Checked at {time} by {name}",
+    "wrong_departure": "Another departure",
+    "belongsTo": "This ticket is for {departure}",
+    "not_found": "No such ticket",
+    "not_in_list": "Not in this phone's list",
+    "notInListWhy": "There is no network, and this code was not in the list when the page was opened. It may have been sold since. Ask the office.",
+    "onPhone": "Checked on this phone. It will be sent when the network is back.",
+    "openTitle": "{count, plural, one {# seat not checked yet} other {# seats not checked yet}}",
+    "openHint": "A passenger who lost the ticket can be let on here, after you check the name or phone.",
+    "seat": "Seat {seat}",
+    "noCode": "sold without a code",
+    "board": "Let on",
+    "boardSeat": "Let seat {seat} on",
+    "allChecked": "Every sold seat is checked.",
+    "checkedAt": "Checked at {time}"
   }
 }

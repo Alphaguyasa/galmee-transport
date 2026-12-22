@@ -122,7 +122,8 @@
     "seatsSold": "ከ{seats} ወንበር {sold} ተሽጧል",
     "copyTitle": "ይህን ቀን እንደ ቀደመው ቀን ያቅዱ",
     "copyHint": "ያው መስመሮች፣ አውቶቡሶች፣ ሾፌሮች፣ ሰዓቶችና ዋጋዎች። ከዚያ በኋላ ማንኛውንም መቀየር ወይም መሰረዝ ይችላሉ።",
-    "copyFrom": "እንደ {date}"
+    "copyFrom": "እንደ {date}",
+    "checked": "{checked} ተረጋግጧል"
   },
   "departureStatus": {
     "scheduled": "ታቅዷል",
@@ -172,7 +173,8 @@
     "seatWaiting": "ወንበር {seat}፣ በዚህ ስልክ ተቀምጧል፣ ለመላክ እየጠበቀ",
     "queuedParcel": "ዕቃ ለ{name}",
     "queuedHandover": "የገንዘብ ርክክብ፣ {amount}",
-    "queuedFuel": "ነዳጅ፣ {litres} ሊትር"
+    "queuedFuel": "ነዳጅ፣ {litres} ሊትር",
+    "queuedCheck": "የትኬት ማረጋገጫ፣ {code}"
   },
   "schedule": {
     "title": "አዲስ መነሻ",
@@ -340,7 +342,7 @@
   },
   "export": {
     "title": "የሁሉንም ነገር ቅጂ ያስቀምጡ",
-    "hint": "እያንዳንዱን መስመር፣ አውቶቡስ፣ ሹፌር፣ ጉዞ፣ ትኬት፣ ዕቃ እና የገንዘብ ርክክብ የያዘ አንድ የኤክሴል ፋይል። ማውረድ የሚችለው ባለቤቱ ብቻ ነው።",
+    "hint": "እያንዳንዱን መስመር፣ አውቶቡስ፣ ሹፌር፣ ጉዞ፣ ትኬት፣ ተጠባባቂ፣ ዕቃ፣ ነዳጅ እና የገንዘብ ርክክብ የያዘ አንድ የኤክሴል ፋይል። ማውረድ የሚችለው ባለቤቱ ብቻ ነው።",
     "button": "ሁሉንም መረጃ አውርድ (ኤክሴል)",
     "error": "ፋይሉን መሥራት አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
     "yes": "አዎ",
@@ -353,7 +355,9 @@
       "departures": "ጉዞዎች",
       "tickets": "ትኬቶች",
       "parcels": "ዕቃዎች",
-      "handovers": "የገንዘብ ርክክቦች"
+      "handovers": "የገንዘብ ርክክቦች",
+      "standby": "ተጠባባቂዎች",
+      "fuel": "ነዳጅ"
     },
     "col": {
       "id": "መለያ",
@@ -404,7 +408,21 @@
       "expected": "የሚጠበቅ (ብር)",
       "note": "ማስታወሻ",
       "receivedBy": "የተቀበለው",
-      "reversedAt": "የተመለሰበት"
+      "reversedAt": "የተመለሰበት",
+      "checkCode": "የማረጋገጫ ኮድ",
+      "checkedAt": "የተረጋገጠበት",
+      "checkedBy": "ያረጋገጠው",
+      "place": "ተራ ቁጥር",
+      "ticketId": "የትኬት መለያ",
+      "seatedAt": "ወንበር ያገኘበት",
+      "refundedAt": "ገንዘብ የተመለሰበት",
+      "refundedBy": "የመለሰው",
+      "refundReason": "የመመለስ ምክንያት",
+      "litres": "ሊትር",
+      "odometer": "የኪሎሜትር ንባብ",
+      "station": "ማደያ",
+      "writtenBy": "የመዘገበው",
+      "correctedAt": "የተስተካከለበት"
     },
     "about": {
       "field": "ርዕስ",
@@ -438,7 +456,9 @@
     "footer": "እስኪደርሱ ድረስ ይህን ትኬት ይያዙ።",
     "print": "ትኬት አትም",
     "back": "ወደ ጉዞው ተመለስ",
-    "printLink": "አትም"
+    "printLink": "አትም",
+    "codeLabel": "የማረጋገጫ ኮድ {code}",
+    "codeHint": "ይህን ኮድ በአውቶቡሱ በር ላይ ያሳዩ።"
   },
   "setupImport": {
     "title": "ከኤክሴል አስገባ",
@@ -523,7 +543,8 @@
     "share": "አጋራ",
     "copy": "ቅዳ",
     "copied": "ተቀድቷል",
-    "ticketText": "{office}፦ ትኬት {from} → {to}፣ {date} {time}። አውቶቡስ {bus}፣ ወንበር {seat}። የተከፈለ {fare}።"
+    "ticketText": "{office}፦ ትኬት {from} → {to}፣ {date} {time}። አውቶቡስ {bus}፣ ወንበር {seat}። የተከፈለ {fare}።",
+    "ticketTextCode": "{office}፦ ትኬት {from} → {to}፣ {date} {time}። አውቶቡስ {bus}፣ ወንበር {seat}። የተከፈለ {fare}። ኮድ {code}፤ በአውቶቡሱ በር ላይ ያሳዩት።"
   },
   "parcelArrived": {
     "button": "ለተቀባዩ በኤስኤምኤስ ይንገሩ",
@@ -654,5 +675,64 @@
     "fix": "ይህን አስተካክል",
     "fixSave": "ማስተካከያውን አስቀምጥ",
     "fixed": "ተስተካክሏል።"
+  },
+  "standby": {
+    "title": "አውቶቡሱ ሞልቷል",
+    "titleCount": "{count} ሰው ወንበር እየጠበቀ",
+    "full": "ሁሉም ወንበር ተሽጧል።",
+    "seatFree": "ክፍት ወንበር አለ። ቀጣይ ተራ፦ ቁጥር {number}፣ {name}።",
+    "noName": "ስም የለም",
+    "giveSeat": "ወንበሩን ለቁጥር {number} ስጥ",
+    "seat": "ክፍት ወንበር",
+    "seatNo": "ወንበር {seat}",
+    "giveBack": "አውቶቡሱ ሄዷል። ለእነዚህ ሰዎች ገንዘባቸውን ይመልሱ።",
+    "place": "ተራ ቁጥር {number}",
+    "refund": "ገንዘብ መልስ",
+    "refundConfirm": "{amount} ተመልሷል",
+    "reason": "ምክንያት",
+    "reasonLeft": "ክፍት ወንበር አልተገኘም",
+    "sellTitle": "የተጠባባቂ ቦታ ሽጥ",
+    "sellHint": "ተሳፋሪው አሁን ከፍሎ ቁጥር ይቀበላል። ወንበር ሲከፈት ትንሹ ቁጥር ያገኘዋል። ካልተከፈተ ገንዘቡ ይመለሳል።",
+    "sell": "የተጠባባቂ ቦታ ሽጥ",
+    "phone": "የተሳፋሪ ስልክ (አማራጭ)",
+    "name": "የተሳፋሪ ስም (አማራጭ)",
+    "method": "ክፍያ",
+    "soldNote": "የተጠባባቂ ቁጥር {number} ተሽጧል።",
+    "print": "ወረቀቱን አትም",
+    "slipTitle": "ተጠባባቂ ቁጥር {number}",
+    "slipFooter": "ይህ ገና ወንበር አይደለም። ወንበር ካልተከፈተ በዚህ ወረቀት ገንዘብዎ ይመለሳል።",
+    "dueTitle": "የ{count} ተጠባባቂ ገንዘብ ይመልሱ፦ {amount}",
+    "dueHint": "እነዚህ ሰዎች ለተጠባባቂ ቦታ ከፍለው አውቶቡሱ ያለ እነሱ ሄዷል። መመለሱን ለመመዝገብ መነሻውን ይክፈቱ።"
+  },
+  "check": {
+    "link": "በበር ላይ ትኬት አረጋግጥ",
+    "linkCount": "ትኬት አረጋግጥ (ከ{sold} {checked} ተረጋግጧል)",
+    "title": "ትኬት ማረጋገጫ",
+    "back": "ወደ ጉዞው ተመለስ",
+    "noTickets": "ለዚህ መነሻ ገና ትኬት አልተሸጠም።",
+    "count": "ከ{sold} {checked}",
+    "left": "{count, plural, =0 {ሁሉም ተረጋግጧል} other {# ወንበር ቀርቷል}}",
+    "scan": "ትኬት አንብብ",
+    "scanNext": "ቀጣዩን ትኬት አንብብ",
+    "code": "ወይም ባለ 6 ፊደል ኮዱን ይጻፉ",
+    "check": "አረጋግጥ",
+    "ok": "ወንበር {seat}",
+    "already": "ወንበር {seat}፦ አስቀድሞ ተረጋግጧል",
+    "alreadyAt": "በ{time} ተረጋግጧል",
+    "alreadyBy": "በ{time} በ{name} ተረጋግጧል",
+    "wrong_departure": "የሌላ ጉዞ ትኬት",
+    "belongsTo": "ይህ ትኬት የ{departure} ነው",
+    "not_found": "እንዲህ ያለ ትኬት የለም",
+    "not_in_list": "በዚህ ስልክ ዝርዝር ውስጥ የለም",
+    "notInListWhy": "ኔትወርክ የለም፣ ገጹ ሲከፈትም ይህ ኮድ በዝርዝሩ ውስጥ አልነበረም። ከዚያ በኋላ ተሽጦ ሊሆን ይችላል። ቢሮውን ይጠይቁ።",
+    "onPhone": "በዚህ ስልክ ተረጋግጧል። ኔትወርክ ሲመለስ ይላካል።",
+    "openTitle": "{count} ወንበር ገና አልተረጋገጠም",
+    "openHint": "ትኬቱ የጠፋበት ተሳፋሪ ስሙን ወይም ስልኩን ካረጋገጡ በኋላ እዚህ ማሳፈር ይቻላል።",
+    "seat": "ወንበር {seat}",
+    "noCode": "ያለ ኮድ የተሸጠ",
+    "board": "አሳፍር",
+    "boardSeat": "ወንበር {seat} አሳፍር",
+    "allChecked": "የተሸጠው ወንበር ሁሉ ተረጋግጧል።",
+    "checkedAt": "በ{time} ተረጋግጧል"
   }
 }
