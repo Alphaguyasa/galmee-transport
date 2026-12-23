@@ -11,6 +11,16 @@ describe("which screens are kept", () => {
     }
   });
 
+  it("keeps a query only on the screens where it picks a record", () => {
+    const own = ["/attendance"];
+    expect(isKeepable("/attendance?class=1f0c-7&day=2026-12-23", own)).toBe(true);
+    for (const p of ["/marks?class=1", "/attendance?next=//evil.test", "/attendance?q=<b>", "/login?a=1"]) expect(isKeepable(p, own), p).toBe(false);
+    const post = vi.fn();
+    const keeper = createPageKeeper({ always: [], withQuery: own, target: () => ({ postMessage: post }), now: () => 0, isOnline: () => true, savesData: () => false });
+    expect(keeper.keep("/attendance?class=a")).toEqual(["/attendance?class=a"]);
+    expect(keeper.keep("/attendance?class=b")).toEqual(["/attendance?class=b"]);
+  });
+
   function setup() {
     const post = vi.fn();
     const state = { now: 0, online: true, saves: false, worker: true };
@@ -108,7 +118,7 @@ describe("log out", () => {
 });
 
 /** Runs the app's real public/sw.js with stand-ins for the browser's caches and network. */
-function loadWorker(answer: (path: string) => Promise<Response> | Response, follow = "{}") {
+function loadWorker(answer: (path: string) => Promise<Response> | Response, follow = "{}", exact = "[]") {
   const origin = "https://app.test";
   const boxes = new Map<string, Map<string, Response>>();
   const keyOf = (r: string | { url: string }) => new URL(typeof r === "string" ? r : r.url, origin).href;
@@ -133,7 +143,8 @@ function loadWorker(answer: (path: string) => Promise<Response> | Response, foll
   const net = { down: false };
   const go = async (r: string | { url: string }) => {
     if (net.down) throw new TypeError("Failed to fetch");
-    return answer(new URL(keyOf(r)).pathname);
+    const url = new URL(keyOf(r));
+    return answer(url.pathname + url.search);
   };
   const context = createContext({
     self: { addEventListener: (t: string, f: (e: unknown) => void) => (listeners[t] = f), location: { origin }, skipWaiting: () => undefined, clients: { claim: () => undefined } },
@@ -153,7 +164,7 @@ function loadWorker(answer: (path: string) => Promise<Response> | Response, foll
     Set,
     Date,
   });
-  runInContext(readFileSync("public/sw.js", "utf8").replace(/^const FOLLOW = [^;]*;$/m, `const FOLLOW = ${follow};`), context);
+  runInContext(readFileSync("public/sw.js", "utf8").replace(/^const FOLLOW = [^;]*;$/m, `const FOLLOW = ${follow};`).replace(/^const EXACT = [^;]*;$/m, `const EXACT = ${exact};`), context);
   const fire = async (type: string, extra: Record<string, unknown>) => {
     const waits: Promise<unknown>[] = [];
     let reply: Promise<Response> | undefined;
@@ -186,6 +197,18 @@ describe("public/sw.js", () => {
     expect(await sw.open("/customers")).toContain("page /customers");
     expect(await sw.open("/customers?q=abebe")).toContain("page /customers");
     expect(await sw.open("/reports")).toContain("page /offline");
+  });
+
+  it("keeps each record behind a ?query, and never shows one in place of another", async () => {
+    const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+    const links = [1, 2].map((n) => `<a href="/attendance?class=${id(n)}&amp;day=1">${n}</a>`).join("");
+    const sw = loadWorker((p) => html(`page ${p} ${p === "/attendance" ? links : ""}`), '{ "/attendance": { under: "/attendance?class=", limit: 12 } }', '["/attendance"]');
+    await sw.install();
+    await sw.message({ type: "keep-pages", paths: ["/attendance"] });
+    expect(sw.pages()).toEqual(["/attendance", `/attendance?class=${id(1)}`, `/attendance?class=${id(2)}`]);
+    sw.net.down = true;
+    expect(await sw.open(`/attendance?class=${id(2)}`)).toContain(`page /attendance?class=${id(2)}`);
+    expect(await sw.open(`/attendance?class=${id(3)}`)).toContain("page /offline");
   });
 
   it("keeps nothing for a logged-out visitor, an error, a file or a message from elsewhere", async () => {

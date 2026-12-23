@@ -25,7 +25,10 @@ function worker(): Messenger | null {
 }
 
 /** Screens only: files, server routes and the pages of a logged-out visitor are never kept. */
-export function isKeepable(path: string): boolean {
+export function isKeepable(address: string, withQuery: readonly string[] = []): boolean {
+  const [path, query] = address.split("?", 2);
+  // "/attendance?class=7" is a screen of its own only where the app says so; elsewhere a query is a filter or a one-time note.
+  if (query !== undefined && (!withQuery.includes(path) || !/^[\w=&.-]+$/.test(query))) return false;
   if (!/^\/(?!\/)[^?#\\]*$/.test(path)) return false;
   if (/^\/(api|_next|login|signup|onboarding|join|offline)(\/|$)/.test(path)) return false;
   return !/\.[a-z0-9]{2,5}$/i.test(path);
@@ -43,6 +46,8 @@ export type KeeperOptions = {
   // Screens never fetched a second time because opening them is recorded (a patient's card), with everything under
   // them. A star stands for one part of the path: "/patients/*", "/visits/*/certificate".
   skip?: readonly string[];
+  /** Screens where the ?query picks another record ("/attendance?class=7"): each is kept under its whole address. */
+  withQuery?: readonly string[];
   /** For an app whose offline screen must be fresher than the usual ten minutes. */
   againMs?: number;
   target?: () => Messenger | null;
@@ -56,6 +61,7 @@ export type KeeperOptions = {
 export function createPageKeeper({
   always,
   skip = [],
+  withQuery = [],
   againMs = KEEP_AGAIN_MS,
   target = worker,
   now = Date.now,
@@ -71,7 +77,7 @@ export function createPageKeeper({
       const wanted = savesData() ? always : [current, ...always];
       const paths = [...new Set(wanted)].filter((p) => {
         const last = keptAt.get(p);
-        return isKeepable(p) && !skip.some((s) => isUnder(p, s)) && (last === undefined || now() - last >= againMs);
+        return isKeepable(p, withQuery) && !skip.some((s) => isUnder(p, s)) && (last === undefined || now() - last >= againMs);
       });
       if (paths.length === 0) return [];
       to.postMessage({ type: "keep-pages", paths });

@@ -5,12 +5,14 @@
  *   kept with its scripts, because moving around by tapping links never loads a whole page.
  * - "forget-pages" message (log out, another person's login): every kept page is removed.
  * - Supabase/API calls are never cached here; offline writes go through the offline queue.
- * Only the header, PRECACHE_PAGES and FOLLOW differ between the Galmee apps.
+ * Only the header, PRECACHE_PAGES, FOLLOW and EXACT differ between the Galmee apps.
  */
 /** Pages that must open without a network from the first visit on; the first one is the "no internet" page. */
 const PRECACHE_PAGES = ["/offline"];
 /** Kept screens whose listed records are kept too: { "/": { under: "/jobs/", limit: 12 } }; `also` adds pages under each. */
 const FOLLOW = { "/": { under: "/departures/", limit: 12 } };
+/** Screens where the ?query picks another record, so a copy without it must not be shown in its place. */
+const EXACT = [];
 
 const VERSION = "v2";
 const SHELL_CACHE = `galmee-shell-${VERSION}`;
@@ -67,7 +69,7 @@ async function followLinks(path, html) {
   // A phone that saves data gets only the screens themselves.
   if (!rule || (self.navigator && self.navigator.connection && self.navigator.connection.saveData)) return;
   const id = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-  const found = [...new Set(html.match(new RegExp(`${rule.under}${id}(?![0-9a-f/-])`, "g")) || [])].slice(0, rule.limit);
+  const found = [...new Set(html.match(new RegExp(`${rule.under.replace(/[?.]/g, "\\$&")}${id}(?![0-9a-f/-])`, "g")) || [])].slice(0, rule.limit);
   for (const link of found.flatMap((record) => [record, ...(rule.also || []).map((part) => record + part)])) {
     const had = await (await caches.open(PAGE_CACHE)).match(link, { ignoreVary: true });
     const at = had ? Date.parse(had.headers.get("date") || "") : NaN;
@@ -113,11 +115,14 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/** The kept copy of this address, else of the same screen without its ?query, else the "no internet" page. */
+/**
+ * The kept copy of this address, else of the same screen without its ?query, else the "no internet" page. Where the
+ * query picks another record (another class), the screen without it would show the wrong one: EXACT.
+ */
 async function offlinePage(request, url) {
   return (
     (await caches.match(request, { ignoreVary: true })) ||
-    (url.search ? await caches.match(url.pathname, { cacheName: PAGE_CACHE, ignoreVary: true }) : undefined) ||
+    (url.search && !EXACT.includes(url.pathname) ? await caches.match(url.pathname, { cacheName: PAGE_CACHE, ignoreVary: true }) : undefined) ||
     (await caches.match(PRECACHE_PAGES[0])) ||
     Response.error()
   );
