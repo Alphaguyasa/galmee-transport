@@ -148,6 +148,13 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* A one-column grid is as wide as the screen, not as its longest name. Column utilities still win (later layer). */
+@layer components {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

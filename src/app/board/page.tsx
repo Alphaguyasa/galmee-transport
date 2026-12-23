@@ -63,7 +63,7 @@ export default async function TvBoardPage() {
               return (
                 <tr key={r.id} className={cancelled ? "text-white/60" : undefined}>
                   <td className="num py-3 pr-3 text-2xl font-bold text-board-foreground md:text-6xl">{addisTime(r.departsAt)}</td>
-                  <td className="py-3 pr-3 text-xl font-bold md:text-5xl">
+                  <td className="py-3 pr-3 text-xl font-bold [overflow-wrap:anywhere] md:text-5xl">
                     <span className={cancelled ? "line-through" : undefined}>{r.destination}</span>
                     <span className="block text-sm font-semibold text-white/80 md:hidden">{tStatus(r.status)}</span>
                   </td>

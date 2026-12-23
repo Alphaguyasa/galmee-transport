@@ -23,6 +23,7 @@
 ## M-polish: everyday details
 
 - [x] The day of a new departure is picked in the Ethiopian calendar (day, month, year) instead of a Gregorian date box; a past day is flagged
+- [x] Long route, bus and people names wrap; the departures board and the reports no longer scroll sideways on a phone
 
 ## M-next: Tier 1 close-out
 
