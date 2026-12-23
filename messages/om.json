@@ -127,7 +127,9 @@
     "charter_has_money": "Maallaqni kaffalameera. Dura kaffaltii haqi.",
     "charter_not_found": "Kiraan hin argamne.",
     "payment_not_found": "Kaffaltiin hin argamne.",
-    "bad_note": "Yaadannoon baay'ee dheeraadha."
+    "bad_note": "Yaadannoon baay'ee dheeraadha.",
+    "note_required": "Maaliif akka ta'e barreessi.",
+    "cost_not_found": "Baasiin sun hin argamne."
   },
   "board": {
     "title": "Ka'umsa",
@@ -344,7 +346,9 @@
     "perKm": "Km tokkotti {amount}",
     "csvFuelLitres": "Boba'aa (liitira)",
     "csvFuel": "Boba'aa (birrii)",
-    "csvPerKm": "Boba'aa km tokkotti (birrii)"
+    "csvPerKm": "Boba'aa km tokkotti (birrii)",
+    "afterCosts": "Boba'aa fi baasii booda kan hafe",
+    "ticketsAfterCosts": "Tikeetii irraa boba'aa fi baasiin hir'atee"
   },
   "tvBoard": {
     "title": "Ka'umsa",
@@ -391,7 +395,8 @@
       "parcels": "Meeshaalee",
       "handovers": "Kenniinsa maallaqaa",
       "standby": "Eegattoota",
-      "fuel": "Boba'aa"
+      "fuel": "Boba'aa",
+      "costs": "Baasii imalaa"
     },
     "col": {
       "id": "Eenyummaa",
@@ -458,7 +463,8 @@
       "odometer": "Dubbisa km",
       "station": "Buufata boba'aa",
       "writtenBy": "Kan galmeesse",
-      "correctedAt": "Yeroo sirreeffame"
+      "correctedAt": "Yeroo sirreeffame",
+      "paidFrom": "Kan kaffalame"
     },
     "about": {
       "field": "Mata duree",
@@ -567,7 +573,10 @@
     "driverSigns": "Konkolaachisaa (mallattoo):",
     "cashierSigns": "Kan fudhate (mallattoo):",
     "print": "Waraqaa maxxansi",
-    "back": "Gara imalaatti deebi'i"
+    "back": "Gara imalaatti deebi'i",
+    "paidOnBoard": "Karaa irratti kan kaffalame",
+    "owedToCrew": "Hojjettootaaf kan kaffalamu",
+    "footerCosts": "Kan dabarfamu = tikeetii konkolaataa irratti callaan gurguraman, kan karaa irratti kaffalame hir'isee."
   },
   "yesterday": {
     "title": "Kaleessa awtobisiidhaan",
@@ -985,5 +994,44 @@
     "waybill": "Meeshaa lak. {no}",
     "days": "guyyaa {count}",
     "againText": "{office}: Akkam {name}, meeshaan keessan (Meeshaa lak. {no}) guyyaa {days} as isin eeggateera. Maaloo waraqaa eenyummaa qabadhaatii dhuftanii fudhadhaa."
+  },
+  "costs": {
+    "title": "Baasii imalaa",
+    "hint": "Durgoo, kaffaltii daandii, fe'iisa ykn suphaa imala kanaaf callaan kaffalame. Maallaqni kennamu hanga kanaan hir'ata.",
+    "none": "Ammaaf homtuu hin barreeffamne.",
+    "add": "Baasii barreessi",
+    "kind": "Maaliif",
+    "amount": "Hanga (birrii)",
+    "paidFrom": "Kan kaffalame",
+    "from": {
+      "onboard": "Kan awtobisii irratti walitti qabame irraa",
+      "office": "Saanduqa koo kan waajjiraa irraa"
+    },
+    "fromHint": "Hojjettoonni kan walitti qaban caalaa yoo kaffalan, kan ati kenniteef saanduqa kee irraa akka kaffalametti barreessi.",
+    "when": "Guyyaa",
+    "today": "Har'a",
+    "yesterday": "Kaleessa",
+    "note": "Yaadannoo, fakkeenyaaf bakka ykn lakkoofsa nagahee",
+    "save": "Baasii olkaa'i",
+    "saved": "Baasiin galmeeffameera.",
+    "kinds": {
+      "allowance": "Durgoo konkolaachisaa",
+      "toll": "Kaffaltii daandii",
+      "loading": "Fe'iisaa fi buusiisa",
+      "repair": "Suphaa",
+      "fuel": "Boba'aa",
+      "other": "Kan biraa"
+    },
+    "fuelHint": "Boba'aa yoo ta'e, liitira isaa galmee boba'aa keessattis barreessi.",
+    "totalOnboard": "Awtobisii irraa",
+    "totalOffice": "Waajjira irraa",
+    "strike": "Haqi",
+    "reason": "Sababa",
+    "reasonPlaceholder": "Fakkeenyaaf: yeroo lama barreeffame",
+    "strikeConfirm": "Baasii kana haqi",
+    "struck": "Haqameera: {reason}",
+    "bus": "Awtobisii",
+    "summary": "Baasii imalaa: {amount}",
+    "owed": "Kan isaaniif kaffalamu"
   }
 }

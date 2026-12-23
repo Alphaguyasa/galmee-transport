@@ -127,7 +127,9 @@
     "charter_has_money": "ገንዘብ ተከፍሏል። መጀመሪያ ክፍያውን ይሰርዙ።",
     "charter_not_found": "ኪራዩ አልተገኘም።",
     "payment_not_found": "ክፍያው አልተገኘም።",
-    "bad_note": "ማስታወሻው በጣም ረጅም ነው።"
+    "bad_note": "ማስታወሻው በጣም ረጅም ነው።",
+    "note_required": "ለምን እንደነበረ ይጻፉ።",
+    "cost_not_found": "ወጪው አልተገኘም።"
   },
   "board": {
     "title": "መነሻዎች",
@@ -344,7 +346,9 @@
     "perKm": "በኪ.ሜ {amount}",
     "csvFuelLitres": "ነዳጅ (ሊትር)",
     "csvFuel": "ነዳጅ (ብር)",
-    "csvPerKm": "ነዳጅ በኪ.ሜ (ብር)"
+    "csvPerKm": "ነዳጅ በኪ.ሜ (ብር)",
+    "afterCosts": "ከነዳጅና ከወጪ በኋላ የቀረ",
+    "ticketsAfterCosts": "ትኬት ከነዳጅና ከወጪ ተቀንሶ"
   },
   "tvBoard": {
     "title": "መነሻዎች",
@@ -391,7 +395,8 @@
       "parcels": "ዕቃዎች",
       "handovers": "የገንዘብ ርክክቦች",
       "standby": "ተጠባባቂዎች",
-      "fuel": "ነዳጅ"
+      "fuel": "ነዳጅ",
+      "costs": "የጉዞ ወጪዎች"
     },
     "col": {
       "id": "መለያ",
@@ -458,7 +463,8 @@
       "odometer": "የኪሎሜትር ንባብ",
       "station": "ማደያ",
       "writtenBy": "የመዘገበው",
-      "correctedAt": "የተስተካከለበት"
+      "correctedAt": "የተስተካከለበት",
+      "paidFrom": "የተከፈለው ከ"
     },
     "about": {
       "field": "ርዕስ",
@@ -567,7 +573,10 @@
     "driverSigns": "ሾፌር (ፊርማ)፦",
     "cashierSigns": "የተቀበለው (ፊርማ)፦",
     "print": "ወረቀቱን አትም",
-    "back": "ወደ ጉዞው ተመለስ"
+    "back": "ወደ ጉዞው ተመለስ",
+    "paidOnBoard": "በመንገድ ላይ የተከፈለ",
+    "owedToCrew": "ለሠራተኞቹ የሚከፈል",
+    "footerCosts": "የሚያስረክበው = በመኪና ላይ በጥሬ ገንዘብ የተሸጡ ትኬቶች፣ በመንገድ ላይ የተከፈለው ተቀንሶ።"
   },
   "yesterday": {
     "title": "ትናንት በአውቶቡስ",
@@ -985,5 +994,44 @@
     "waybill": "ጭነት ቁጥር {no}",
     "days": "{count} ቀን",
     "againText": "{office}፦ ሰላም {name}፣ ዕቃዎ (ጭነት ቁጥር {no}) እዚህ {days} ቀን ሲጠብቅዎ ቆይቷል። እባክዎ መታወቂያዎን ይዘው መጥተው ይውሰዱ።"
+  },
+  "costs": {
+    "title": "የጉዞ ወጪዎች",
+    "hint": "ለዚህ ጉዞ በጥሬ ገንዘብ የተከፈለ አበል፣ የመንገድ ክፍያ፣ የጫኝ ወይም የጥገና ወጪ። የሚረከበው ገንዘብ በዚህ መጠን ይቀንሳል።",
+    "none": "እስካሁን የተጻፈ የለም።",
+    "add": "ወጪ ይመዝግቡ",
+    "kind": "ለምን",
+    "amount": "መጠን (ብር)",
+    "paidFrom": "የተከፈለው ከ",
+    "from": {
+      "onboard": "አውቶቡስ ላይ ከተሰበሰበው",
+      "office": "በቢሮ ካለው የእኔ ሣጥን"
+    },
+    "fromHint": "ሠራተኞቹ ከሰበሰቡት በላይ ከከፈሉ፣ እርስዎ የሰጧቸውን ክፍል ከእርስዎ ሣጥን እንደተከፈለ ይጻፉ።",
+    "when": "ቀን",
+    "today": "ዛሬ",
+    "yesterday": "ትናንት",
+    "note": "ማስታወሻ፣ ለምሳሌ ቦታው ወይም የደረሰኝ ቁጥር",
+    "save": "ወጪውን አስቀምጥ",
+    "saved": "ወጪው ተመዝግቧል።",
+    "kinds": {
+      "allowance": "የሾፌር አበል",
+      "toll": "የመንገድ ክፍያ",
+      "loading": "ጫኝና አውራጅ",
+      "repair": "ጥገና",
+      "fuel": "ነዳጅ",
+      "other": "ሌላ"
+    },
+    "fuelHint": "ነዳጅ ከሆነ ሊትሩን በነዳጅ መዝገብም ይጻፉ።",
+    "totalOnboard": "ከአውቶቡሱ",
+    "totalOffice": "ከቢሮው",
+    "strike": "ሰርዝ",
+    "reason": "ምክንያት",
+    "reasonPlaceholder": "ለምሳሌ፦ ሁለት ጊዜ ተጽፏል",
+    "strikeConfirm": "ይህን ወጪ ሰርዝ",
+    "struck": "ተሰርዟል፦ {reason}",
+    "bus": "አውቶቡስ",
+    "summary": "የጉዞ ወጪ፦ {amount}",
+    "owed": "ሊከፈላቸው የሚገባ"
   }
 }

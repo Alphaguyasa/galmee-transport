@@ -6,11 +6,11 @@ import { getSession } from "./session";
 const PAGE = 1000;
 export const EXPORT_ROW_CAP = 50_000;
 
-type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers" | "tr_standby" | "tr_fuel_logs";
+type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers" | "tr_standby" | "tr_fuel_logs" | "tr_trip_costs";
 
 type Query = {
   order(column: string): Query;
-  range(from: number, to: number): PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>;
+  range(from: number, to: number): PromiseLike<{ data: unknown[] | null; error: { message: string; code?: string } | null }>;
 };
 
 export type ExportTable = { rows: Record<string, unknown>[]; truncated: boolean };
@@ -27,6 +27,7 @@ export type TenantExportDTO = {
   handovers: ExportTable;
   standby: ExportTable;
   fuel: ExportTable;
+  costs?: ExportTable;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -50,7 +51,7 @@ export async function exportTenantData(): Promise<ExportResult> {
     for (let from = 0; from < EXPORT_ROW_CAP; from += PAGE) {
       const to = Math.min(from + PAGE, EXPORT_ROW_CAP) - 1;
       const { data, error } = await sorted(db.from(table).select(columns)).range(from, to);
-      if (error) throw new Error(`export_${table}`);
+      if (error) throw new Error(`export_${table}`, { cause: error.code });
       const page = (data ?? []) as unknown as Record<string, unknown>[];
       rows.push(...page);
       if (page.length < to - from + 1) return { rows, truncated: false };
@@ -61,7 +62,7 @@ export async function exportTenantData(): Promise<ExportResult> {
   }
 
   try {
-    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel] = await Promise.all([
+    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs] = await Promise.all([
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("tr_routes", "id, origin, destination, fare, active, created_at", "created_at"),
       readAll("tr_vehicles", "id, plate, name, seats, active, created_at", "created_at"),
@@ -76,8 +77,13 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("tr_cash_handovers", "id, day, kind, seller_id, vehicle_id, amount, expected, note, received_by, client_ref, created_at, reversed_at", "created_at"),
       readAll("tr_standby", "id, departure_id, number, fare, passenger_name, passenger_phone, method, sold_by, sold_at, status, ticket_id, seated_at, refunded_at, refunded_by, refund_reason, client_ref", "sold_at"),
       readAll("tr_fuel_logs", "id, filled_on, bus_id, litres, cost, odo_km, station, note, created_by, created_at, updated_at, client_ref", "created_at"),
+      // Newer than some databases: the sheet is left out where the table is not known.
+      readAll("tr_trip_costs", "id, day, kind, amount, paid_from, vehicle_id, departure_id, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at").catch((e: unknown) => {
+        if (e instanceof Error && (e.cause === "PGRST205" || e.cause === "42P01")) return undefined;
+        throw e;
+      }),
     ]);
-    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel } };
+    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs } };
   } catch {
     return { ok: false, code: "generic" };
   }

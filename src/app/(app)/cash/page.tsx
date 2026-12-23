@@ -8,6 +8,7 @@ import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { ActionForm } from "@/components/transport/action-form";
+import { CostSection } from "@/components/transport/cost-section";
 import { DayNav } from "@/components/transport/day-nav";
 import { MessageShare } from "@/components/transport/message-share";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,9 @@ import { cashDaySummary } from "@/lib/cash-day-summary";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
-import { listHandovers, reconcile } from "@/server/dal/transport";
+import { costTotals } from "@/lib/trip-costs";
+import { listDayCosts } from "@/server/dal/costs";
+import { listHandovers, listSetup, reconcile } from "@/server/dal/transport";
 import { listStandbyDue } from "@/server/dal/standby";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
@@ -27,7 +30,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const { day: dayRaw } = await searchParams;
   const today = addisToday();
   const day = daySchema.safeParse(dayRaw).data && dayRaw! <= today ? dayRaw! : today;
-  const [t, rows, handovers, locale, tSum, tStandby, due] = await Promise.all([
+  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts] = await Promise.all([
     getTranslations("cash"),
     reconcile(day),
     listHandovers(day),
@@ -35,11 +38,17 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
     getTranslations("cashSummary"),
     getTranslations("standby"),
     listStandbyDue(),
+    listDayCosts(day),
+    getTranslations("costs"),
   ]);
+  // Only asked for once the costs are known to exist: the buses for the form.
+  const buses = costs === null ? [] : (await listSetup()).vehicles.filter((v) => v.active).map((v) => ({ value: v.id, label: v.name ? `${v.name} (${v.plate})` : v.plate }));
+  const costTotal = costTotals(costs ?? []).total;
   const summary = cashDaySummary(rows);
   const summaryText = [
     `${tenant.name} · ${formatEthiopianDate(day, locale)}`,
     tSum("sold", { amount: formatBirr(summary.sold, locale), tickets: summary.tickets, parcels: summary.parcels }),
+    ...(costTotal > 0 ? [tCosts("summary", { amount: formatBirr(costTotal, locale) })] : []),
     tSum("handed", { amount: formatBirr(summary.handed, locale) }),
     summary.short > 0 ? tSum("short", { amount: formatBirr(summary.short, locale) }) : tSum("noShort"),
     ...summary.shortRows.map((r) => `- ${r.label}: ${formatBirr(r.short, locale)}`),
@@ -106,7 +115,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                     )}
                   </div>
                   <dl className="num grid grid-cols-2 gap-2 text-sm">
-                    <div><dt className="text-muted-foreground">{t("expected")}</dt><dd className="font-semibold">{formatBirr(r.expected, locale)}</dd></div>
+                    <div><dt className="text-muted-foreground">{r.expected < 0 ? tCosts("owed") : t("expected")}</dt><dd className="font-semibold">{formatBirr(Math.abs(r.expected), locale)}</dd></div>
                     <div><dt className="text-muted-foreground">{t("handed")}</dt><dd className="font-semibold">{formatBirr(r.handed, locale)}</dd></div>
                   </dl>
                   <ActionForm key={r.handed} action={recordHandoverAction} offline="handover" submitLabel={t("record")} doneLabel={t("recorded")} variant="outline" className="grid grid-cols-[1fr_auto] items-center gap-2">
@@ -126,6 +135,13 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           </details>
         </>
       )}
+
+      {costs !== null ? (
+        <section className="grid grid-cols-1 gap-2" aria-labelledby="costs-title">
+          <h2 id="costs-title" className="text-xl font-bold">{tCosts("title")}</h2>
+          <CostSection key={day} costs={costs} vehicles={buses} day={day} canManage />
+        </section>
+      ) : null}
 
       <section className="grid gap-2">
         <h2 className="text-xl font-bold">{t("handovers")}</h2>

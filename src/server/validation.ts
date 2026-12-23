@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_REPEAT_DAYS } from "@/lib/repeat-departure";
+import { COST_KINDS, PAID_FROM } from "@/lib/trip-costs";
 
 export const MIN_PASSWORD = 10;
 
@@ -30,7 +31,9 @@ export function formToObject(formData: FormData, keys: readonly string[]) {
 }
 
 const uuid = z.string().uuid();
-const money = z.coerce.number().positive().max(1_000_000);
+/** "1,250.50" as people write it on paper is 1250.50; a comma anywhere else ("12,5") is refused, not guessed. */
+const plainNumber = (v: unknown) => (typeof v === "string" && /^\s*\d{1,3}(,\d{3})+(\.\d+)?\s*$/.test(v) ? v.replaceAll(",", "") : v);
+const money = z.preprocess(plainNumber, z.coerce.number().positive().max(1_000_000));
 const optional = (max: number) => z.string().trim().max(max).optional().default("");
 const optionalPhone = z.union([z.literal(""), phoneSchema]);
 export const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -133,6 +136,11 @@ export const handoverSchema = z.object({
   note: optional(300),
   clientRef,
 });
+export const costSchema = z
+  .object({ day: daySchema, kind: z.enum(COST_KINDS), amount: money, paidFrom: z.enum(PAID_FROM), vehicle: z.union([z.literal(""), uuid]), departure: z.union([z.literal(""), uuid]), note: optional(200), clientRef })
+  .refine((c) => c.vehicle !== "" || c.departure !== "", { path: ["vehicle"] })
+  .refine((c) => c.kind !== "other" || c.note !== "", { path: ["note"] });
+export const strikeOutCostSchema = z.object({ cost: uuid, reason: z.string().trim().min(2).max(200) });
 const odo = z.union([z.literal(""), z.coerce.number().int().min(0).max(5_000_000)]);
 const fuelAmounts = {
   litres: z.coerce.number().positive().max(600),

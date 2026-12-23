@@ -28,6 +28,16 @@ describe("tripSettlement", () => {
     expect(s.total).toBe(1360.5);
   });
 
+  it("takes what the crew paid on the road off the cash, and says when the crew is owed money", () => {
+    const sold = [{ channel: "onboard" as const, method: "cash", fare: 500 }];
+    const cost = (amount: number, paidFrom: "onboard" | "office", struckOut = false) => ({ kind: "toll" as const, amount, paidFrom, struckOut });
+    const s = tripSettlement(sold, [], [cost(120, "onboard"), cost(300, "office"), cost(80, "onboard", true)]);
+    expect(s.paidOnBoard).toEqual([{ kind: "toll", count: 1, total: 120 }]);
+    expect([s.cashToHandOver, s.owedToCrew, s.total]).toEqual([380, 0, 500]);
+    const more = tripSettlement(sold, [], [cost(620.5, "onboard")]);
+    expect([more.cashToHandOver, more.owedToCrew]).toEqual([0, 120.5]);
+  });
+
   it("an empty trip hands over nothing", () => {
     const s = tripSettlement([], []);
     expect(s.cashToHandOver).toBe(0);

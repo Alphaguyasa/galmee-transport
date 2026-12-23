@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeftRight, CircleCheck, ClipboardList, MessageSquareText, Printer, ReceiptText, ScanLine } from "lucide-react";
+import { ArrowLeftRight, CircleCheck, Coins, ClipboardList, MessageSquareText, Printer, ReceiptText, ScanLine } from "lucide-react";
 import { z } from "zod";
 import { loadAllParcelsAction, setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { checkWindowOpen } from "@/lib/ticket-check";
 import { addisDay } from "@/lib/galmee/eth-calendar";
 import { listChanges } from "@/server/dal/changes";
+import { listTripCosts } from "@/server/dal/costs";
 import { listWaiting } from "@/server/dal/standby";
 import { getDeparture, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
@@ -36,10 +37,11 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   if (!z.string().uuid().safeParse(id).success) notFound();
   const soldSeats = parseSeats(sold);
   const placeNo = z.coerce.number().int().min(1).max(99).safeParse(place).data;
-  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, tTell, changes, tChange, tMove] = await Promise.all([
+  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, tTell, changes, tChange, tMove, costs, tCosts] = await Promise.all([
     getDeparture(id), listWaiting(id), getTranslations("sale"), getTranslations("standby"), getTranslations("check"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"), getTranslations("tell"),
     // Null while the database does not know changes: then neither is offered.
     listChanges(id).catch(() => null), getTranslations("changeDeparture"), getTranslations("moveTicket"),
+    listTripCosts(id).catch(() => null), getTranslations("costs"),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -104,6 +106,12 @@ export default async function DeparturePage({ params, searchParams }: { params: 
           <Link href={`/departures/${d.id}/change`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 whitespace-normal")}>
             <ArrowLeftRight aria-hidden />
             {tChange("title")}
+          </Link>
+        ) : null}
+        {costs !== null && d.status !== "cancelled" ? (
+          <Link href={`/departures/${d.id}/costs`} prefetch={false} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 whitespace-normal")}>
+            <Coins aria-hidden />
+            {tCosts("title")}
           </Link>
         ) : null}
         {canCancel ? (

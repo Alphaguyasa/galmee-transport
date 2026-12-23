@@ -147,3 +147,8 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] The receivers of parcels that arrived, and a second message for parcels still here after three days
 - [x] The change to give back when a ticket is paid in cash
 - [x] A form that is refused keeps what was typed; a second parcel, standby place or payment from a page kept on the phone is never taken for the first one, and a fuel fill entered on a kept page gets today's date
+- [x] Amounts can be typed the way they are written on paper: 1,250.50
+
+## M-costs: what a trip costs in cash
+
+- [ ] Driver's allowance, tolls, loading and repairs paid from the fares: written on the trip (also without a network) or on the cash screen, taken off what the bus or the seller must hand over, on the settlement slip, in the week and month report and in the Excel export (built; appears when the database update is live)

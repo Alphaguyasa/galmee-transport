@@ -1,11 +1,17 @@
-import { formToObject, fuelSchema, handoverSchema, parcelSchema } from "@/server/validation";
+import { costArgs } from "@/lib/transport-offline";
+import { costSchema, formToObject, fuelSchema, handoverSchema, parcelSchema } from "@/server/validation";
 
 /** Forms other than the ticket sale whose money RPC may wait on the phone. */
-export type OfflineForm = "parcel" | "handover" | "fuel";
+export type OfflineForm = "parcel" | "handover" | "fuel" | "cost";
 
 export const FUEL_FIELDS = ["bus", "day", "litres", "cost", "odo", "station", "note", "clientRef"] as const;
 
-export type OfflineCall = { rpc: "tr_register_parcel" | "tr_record_handover" | "tr_log_fuel"; args: Record<string, unknown> } | { error: string };
+export const COST_FIELDS = ["day", "kind", "amount", "paidFrom", "vehicle", "departure", "note", "clientRef"] as const;
+
+/** What is wrong with a cost, in the words of the form. */
+export const costError = (field: unknown) => (field === "note" ? "note_required" : field === "amount" ? "bad_amount" : "form");
+
+export type OfflineCall = { rpc: "tr_register_parcel" | "tr_record_handover" | "tr_log_fuel" | "tr_add_cost"; args: Record<string, unknown> } | { error: string };
 
 /**
  * Validates a form the same way its server action does and builds the RPC call the server
@@ -38,6 +44,10 @@ export function offlineCall(form: OfflineForm, formData: FormData): OfflineCall 
         p_station: f.station || null, p_note: f.note || null, p_client_ref: f.clientRef,
       },
     };
+  }
+  if (form === "cost") {
+    const parsed = costSchema.safeParse(formToObject(formData, COST_FIELDS));
+    return parsed.success ? { rpc: "tr_add_cost", args: costArgs(parsed.data) } : { error: costError(parsed.error.issues[0]?.path[0]) };
   }
   const parsed = handoverSchema.safeParse(formToObject(formData, ["day", "kind", "subject", "amount", "note", "clientRef"]));
   if (!parsed.success) return { error: "form" };

@@ -127,7 +127,9 @@
     "charter_has_money": "Money was paid. Take the payment back first.",
     "charter_not_found": "Charter not found.",
     "payment_not_found": "Payment not found.",
-    "bad_note": "The note is too long."
+    "bad_note": "The note is too long.",
+    "note_required": "Say what it was for.",
+    "cost_not_found": "That cost was not found."
   },
   "board": {
     "title": "Departures",
@@ -344,7 +346,9 @@
     "perKm": "{amount} per km",
     "csvFuelLitres": "Fuel (litres)",
     "csvFuel": "Fuel (birr)",
-    "csvPerKm": "Fuel per km (birr)"
+    "csvPerKm": "Fuel per km (birr)",
+    "afterCosts": "Left after fuel and costs",
+    "ticketsAfterCosts": "Tickets less fuel and costs"
   },
   "tvBoard": {
     "title": "Departures",
@@ -376,7 +380,7 @@
   },
   "export": {
     "title": "Keep a copy of everything",
-    "hint": "One Excel file with every route, bus, driver, departure, ticket, standby place, parcel, fuel fill and cash handover. Only the owner can download it.",
+    "hint": "One Excel file with every route, bus, driver, departure, ticket, standby place, parcel, fuel fill, trip cost and cash handover. Only the owner can download it.",
     "button": "Download all data (Excel)",
     "error": "Could not make the file. Check your connection and try again.",
     "yes": "Yes",
@@ -391,7 +395,8 @@
       "parcels": "Parcels",
       "handovers": "Cash handovers",
       "standby": "Standby places",
-      "fuel": "Fuel"
+      "fuel": "Fuel",
+      "costs": "Trip costs"
     },
     "col": {
       "id": "ID",
@@ -458,7 +463,8 @@
       "odometer": "Odometer (km)",
       "station": "Station",
       "writtenBy": "Written by",
-      "correctedAt": "Corrected at"
+      "correctedAt": "Corrected at",
+      "paidFrom": "Paid from"
     },
     "about": {
       "field": "Item",
@@ -567,7 +573,10 @@
     "driverSigns": "Driver (signature):",
     "cashierSigns": "Received by (signature):",
     "print": "Print slip",
-    "back": "Back to the departure"
+    "back": "Back to the departure",
+    "paidOnBoard": "Paid on the road",
+    "owedToCrew": "Owed to the crew",
+    "footerCosts": "Cash to hand over = tickets sold on the bus and paid in cash, less what was paid on the road."
   },
   "yesterday": {
     "title": "Yesterday per bus",
@@ -985,5 +994,44 @@
     "waybill": "Waybill {no}",
     "days": "{count, plural, one {# day} other {# days}}",
     "againText": "{office}: Hello {name}, your parcel, waybill {no}, has been waiting here for {days} days. Please come and fetch it with your ID."
+  },
+  "costs": {
+    "title": "Trip costs",
+    "hint": "Allowance, tolls, loading or a repair paid in cash for this trip. The cash to hand over gets smaller by it.",
+    "none": "Nothing written yet.",
+    "add": "Write down a cost",
+    "kind": "What for",
+    "amount": "Amount (birr)",
+    "paidFrom": "Paid from",
+    "from": {
+      "onboard": "Fares collected on the bus",
+      "office": "My own drawer at the office"
+    },
+    "fromHint": "If the crew collected less than it paid, write the part you gave them as paid from your drawer.",
+    "when": "Day",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "note": "Note, for example the place or the receipt number",
+    "save": "Save cost",
+    "saved": "Cost saved.",
+    "kinds": {
+      "allowance": "Driver's allowance",
+      "toll": "Toll",
+      "loading": "Loading and porters",
+      "repair": "Repair",
+      "fuel": "Fuel",
+      "other": "Other"
+    },
+    "fuelHint": "For fuel, also write the litres in the fuel book.",
+    "totalOnboard": "From the bus",
+    "totalOffice": "From the office",
+    "strike": "Strike out",
+    "reason": "Why",
+    "reasonPlaceholder": "For example: written twice",
+    "strikeConfirm": "Strike out this cost",
+    "struck": "Struck out: {reason}",
+    "bus": "Bus",
+    "summary": "Trip costs: {amount}",
+    "owed": "Owed to them"
   }
 }

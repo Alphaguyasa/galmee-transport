@@ -9,6 +9,7 @@ import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
 import { tripSettlement } from "@/lib/trip-settlement";
+import { listTripCosts } from "@/server/dal/costs";
 import { getSession } from "@/server/dal/session";
 import { getDeparture, listDepartureParcels } from "@/server/dal/transport";
 
@@ -21,17 +22,19 @@ import { getDeparture, listDepartureParcels } from "@/server/dal/transport";
 export default async function SettlementPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
-  const [found, parcels, t, tMethods, { tenant }, locale] = await Promise.all([
+  const [found, parcels, t, tMethods, { tenant }, locale, costs, tCosts] = await Promise.all([
     getDeparture(id),
     listDepartureParcels(id),
     getTranslations("settlement"),
     getTranslations("methods"),
     getSession(),
     getLocale() as Promise<Locale>,
+    listTripCosts(id),
+    getTranslations("costs"),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
-  const s = tripSettlement(tickets, parcels);
+  const s = tripSettlement(tickets, parcels, costs ?? []);
   const birr = (n: number) => formatBirr(n, locale);
   const method = (m: string) => (tMethods.has(m) ? tMethods(m) : m);
 
@@ -44,6 +47,8 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
     { name: t("onboard"), qty: `×${s.onboard.count}`, amount: birr(s.onboard.total) },
     ...s.onboard.byMethod.map((m) => ({ name: `  ${method(m.method)}`, qty: `×${m.count}`, amount: birr(m.total) })),
     { name: t("parcels"), qty: `×${s.parcels.count}`, amount: birr(s.parcels.total) },
+    ...(s.paidOnBoard.length ? [{ name: t("paidOnBoard"), qty: "", amount: "" }] : []),
+    ...s.paidOnBoard.map((c) => ({ name: `  ${tCosts(`kinds.${c.kind}`)}`, qty: `×${c.count}`, amount: `− ${birr(c.total)}` })),
   ];
 
   return (
@@ -58,8 +63,9 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
           totals={[
             { label: t("tripTotal"), amount: birr(s.total) },
             { label: t("cashToHandOver"), amount: birr(s.cashToHandOver) },
+            ...(s.owedToCrew > 0 ? [{ label: t("owedToCrew"), amount: birr(s.owedToCrew) }] : []),
           ]}
-          footer={t("footer")}
+          footer={t(s.paidOnBoard.length ? "footerCosts" : "footer")}
         />
         <div className="mx-0 grid w-[58mm] max-w-full gap-6 border border-t-0 bg-white px-3 pt-2 pb-4 text-[0.8125rem] text-black print:border-0 print:px-0">
           <p className="border-b border-black pb-1">{t("driverSigns")}</p>

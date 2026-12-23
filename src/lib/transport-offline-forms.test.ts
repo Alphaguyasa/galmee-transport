@@ -50,3 +50,17 @@ describe("offline calls for parcel and handover forms", () => {
     expect(offlineCall("fuel", form({ bus: ROUTE, day: "2026-12-22", litres: "0", cost: "7200", odo: "", station: "", note: "", clientRef: REF }))).toEqual({ error: "form" });
   });
 });
+
+describe("trip costs", () => {
+  const cost = { day: "2026-12-23", kind: "toll", amount: "1,250.50", paidFrom: "onboard", departure: ROUTE, note: " Gate 2 ", clientRef: REF };
+  it("builds the tr_add_cost call, for a trip or for a bus alone", () => {
+    const args = { p_day: "2026-12-23", p_kind: "toll", p_amount: 1250.5, p_paid_from: "onboard", p_vehicle: null, p_departure: ROUTE, p_note: "Gate 2", p_client_ref: REF };
+    expect(offlineCall("cost", form(cost))).toEqual({ rpc: "tr_add_cost", args });
+    expect(offlineCall("cost", form({ ...cost, departure: "", vehicle: SELLER }))).toEqual({ rpc: "tr_add_cost", args: { ...args, p_vehicle: SELLER, p_departure: null } });
+  });
+  it("needs a bus or a trip, an amount, and words when it is something else", () => {
+    expect(offlineCall("cost", form({ ...cost, departure: "" }))).toEqual({ error: "form" });
+    expect(offlineCall("cost", form({ ...cost, amount: "0" }))).toEqual({ error: "bad_amount" });
+    expect(offlineCall("cost", form({ ...cost, kind: "other", note: " " }))).toEqual({ error: "note_required" });
+  });
+});

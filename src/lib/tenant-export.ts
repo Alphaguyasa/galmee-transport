@@ -15,6 +15,8 @@ export type TenantExportInput = {
   handovers: Table;
   standby: Table;
   fuel: Table;
+  /** Left out while the database does not know trip costs. */
+  costs?: Table;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, yes, no). */
@@ -157,6 +159,18 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       ],
     },
   ];
+  if (data.costs) {
+    sheets.push({
+      key: "costs",
+      table: data.costs,
+      rows: [
+        head("id", "day", "kind", "amount", "paidFrom", "bus", "departureId", "note", "writtenBy", "created", "voidedAt", "voidReason", "clientRef"),
+        ...data.costs.rows.map((r) => [
+          text(r.id), text(r.day), text(r.kind), money(r.amount), text(r.paid_from), bus(r.vehicle_id), text(r.departure_id), text(r.note), person(r.created_by), text(r.created_at), text(r.voided_at), text(r.void_reason), text(r.client_ref),
+        ]),
+      ],
+    });
+  }
 
   const about: XlsxCell[][] = [
     [t("about.field"), t("about.value")],
