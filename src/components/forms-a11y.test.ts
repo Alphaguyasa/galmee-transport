@@ -27,7 +27,7 @@ const Intl = NextIntlClientProvider as unknown as FC<{ locale: string; messages:
 const cases: [string, () => ReactElement][] = [
   ["DateField", () => createElement(DateField, { name: "day", label: "Day", defaultValue: "2026-12-21" })],
   ["SelectField", () => createElement(SelectField, { name: "kind", label: "Kind", options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] })],
-  ["SaleForm", () => createElement(SaleForm, { departure: "d1", seats: 12, taken: [3, 4], canOnboard: true })],
+  ["SaleForm", () => createElement(SaleForm, { departure: "d1", seats: 12, taken: [3, 4], canOnboard: true, fare: 80 })],
 ];
 
 const render = (el: ReactElement, lang: (typeof LANGS)[number]) =>

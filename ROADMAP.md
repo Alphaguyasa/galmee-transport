@@ -2,6 +2,9 @@
 
 ## Buses and the door
 
+- [x] All parcels waiting for a route go on the bus in one tap; every parcel can be listed
+- [x] A cash count, report or departure that could not be read says so instead of showing nothing or zero
+- [x] Several seats in one sale, for a family or a group: one ticket and code per seat, the total on the button, all slips printed together, one message with every code; also without a network, and a seat sold elsewhere meanwhile is named while the others are kept
 - [x] Fuel log: litres, birr, odometer and station per fill, also without a network; each fill compared with the bus's own usual and flagged when far above; litres per week; same-day correction by owner or manager
 - [x] Fuel in the week and month reports: per bus litres, birr, birr per km and what the tickets leave after fuel; in the CSV
 - [x] Ticket check at the bus door: code and QR on every ticket, scan or type, seats not checked yet, second use refused; works from the list on the phone without a network

@@ -22,14 +22,14 @@ const queryParam = z.string().trim().max(40);
 /** An arrived parcel waiting longer than this many days is flagged. */
 const WAIT_FLAG_DAYS = 3;
 
-export default async function ParcelsPage({ searchParams }: { searchParams: Promise<{ q?: string; waiting?: string }> }) {
-  const { q, waiting } = await searchParams;
+export default async function ParcelsPage({ searchParams }: { searchParams: Promise<{ q?: string; waiting?: string; all?: string }> }) {
+  const { q, waiting, all } = await searchParams;
   const query = queryParam.safeParse(q ?? "").data ?? "";
   const waitingOnly = waiting === "1" && !query;
   const today = addisToday();
-  const [t, tMethods, tStatus, tWaybill, { routes }, parcels, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive, tWait] = await Promise.all([
+  const [t, tMethods, tStatus, tWaybill, { routes }, { parcels, more }, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive, tWait] = await Promise.all([
     getTranslations("parcels"), getTranslations("methods"), getTranslations("parcelStatus"), getTranslations("waybill"),
-    listSetup(), listParcels(query, waitingOnly), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"), getTranslations("parcelWaiting"),
+    listSetup(), listParcels(query, { waitingOnly, all: all === "1" }), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"), getTranslations("parcelWaiting"),
   ]);
   const open = [...todayBoard, ...tomorrowBoard].filter((d) => d.status === "scheduled" || d.status === "boarding");
   const canManage = profile.role !== "staff";
@@ -130,6 +130,12 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
           })}
         </ul>
       )}
+      {more ? (
+        <p className="text-sm text-muted-foreground">
+          {tWait("firstOnly", { count: parcels.length })}{" "}
+          <Link href={`/parcels?${new URLSearchParams({ ...(query ? { q: query } : {}), all: "1" })}`} prefetch={false} scroll={false} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{tWait("showAll")}</Link>
+        </p>
+      ) : null}
 
       <section id="register" className="grid scroll-mt-20 gap-3">
         <h2 className="text-xl font-bold">{t("register")}</h2>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeftRight, CircleCheck, ClipboardList, Printer, ReceiptText, ScanLine } from "lucide-react";
 import { z } from "zod";
-import { setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
+import { loadAllParcelsAction, setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
 import { Roll } from "@/components/transport/roll";
 import { StandbySection } from "@/components/transport/standby-section";
@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/config";
 import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { parseSeats } from "@/lib/seats";
 import { cn } from "@/lib/utils";
 import { checkWindowOpen } from "@/lib/ticket-check";
 import { addisDay } from "@/lib/galmee/eth-calendar";
@@ -33,7 +34,7 @@ const NEXT: Record<DepartureStatus, ("boarding" | "departed" | "arrived")[]> = {
 export default async function DeparturePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sold?: string; place?: string }> }) {
   const [{ id }, { sold, place }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
-  const soldSeat = z.coerce.number().int().min(1).max(80).safeParse(sold).data;
+  const soldSeats = parseSeats(sold);
   const placeNo = z.coerce.number().int().min(1).max(99).safeParse(place).data;
   const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, changes, tChange, tMove] = await Promise.all([
     getDeparture(id), listWaiting(id), getTranslations("sale"), getTranslations("standby"), getTranslations("check"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"),
@@ -65,10 +66,10 @@ export default async function DeparturePage({ params, searchParams }: { params: 
         {formatEthiopianDate(d.departsAt, locale)} · {d.vehicle}{d.driver ? ` · ${d.driver}` : ""} · {formatBirr(d.fare, locale)} · {t("seatsSold", { sold: d.sold, seats: d.seats })}
       </p>
 
-      {soldSeat ? (
+      {soldSeats.length > 0 ? (
         <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-accent px-3 py-2 font-semibold text-accent-foreground">
-          {t("soldNote", { seat: soldSeat })}
-          <Link href={`/departures/${d.id}/ticket?seat=${soldSeat}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+          {soldSeats.length === 1 ? t("soldNote", { seat: soldSeats[0] }) : t("soldMany", { seats: soldSeats.join(", ") })}
+          <Link href={`/departures/${d.id}/ticket?seat=${soldSeats.join(",")}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
             <Printer aria-hidden />
             {tTicket("print")}
           </Link>
@@ -117,6 +118,12 @@ export default async function DeparturePage({ params, searchParams }: { params: 
         <details className="rounded-md border bg-card p-3">
           <summary className="flex min-h-10 cursor-pointer items-center font-semibold">{tLoad("title", { count: toLoad.length })}</summary>
           <p className="pb-1 text-sm text-muted-foreground">{tLoad("hint")}</p>
+          {toLoad.length > 1 ? (
+            <ActionForm action={loadAllParcelsAction} submitLabel={tLoad("loadAll", { count: toLoad.length })} className="grid gap-1 pb-3">
+              <input type="hidden" name="departure" value={d.id} />
+              {toLoad.map((p) => <input key={p.id} type="hidden" name="parcel" value={p.id} />)}
+            </ActionForm>
+          ) : null}
           <ul className="grid">
             {toLoad.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-t py-2 text-sm">
@@ -143,7 +150,7 @@ export default async function DeparturePage({ params, searchParams }: { params: 
       {canSell && freeSeats.length === 0 ? (
         <p className="font-semibold">{tStandby("full")}</p>
       ) : canSell ? (
-        <SaleForm key={soldSeat ?? 0} departure={d.id} seats={d.seats} taken={tickets.map((x) => x.seat)} canOnboard={d.status === "departed"} />
+        <SaleForm key={soldSeats.join(",")} departure={d.id} seats={d.seats} taken={tickets.map((x) => x.seat)} canOnboard={d.status === "departed"} fare={d.fare} />
       ) : (
         <p className="text-muted-foreground">{t("closed")}</p>
       )}

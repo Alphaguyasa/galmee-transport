@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import * as dal from "@/server/dal/transport";
 import { planCopy } from "@/lib/copy-departures";
 import { addisTime, addisToday } from "@/lib/day";
@@ -181,6 +182,23 @@ export async function collectParcelAction(_prev: ActionState, formData: FormData
   revalidatePath("/parcels");
   revalidatePath(`/parcels/${parsed.data.parcel}`);
   return { done: true };
+}
+
+/** Every parcel still waiting at the office for this route goes on the bus, one after the other. */
+export async function loadAllParcelsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireLogin();
+  const departure = z.uuid().safeParse(formData.get("departure"));
+  const parcels = z.array(z.uuid()).min(1).max(200).safeParse(formData.getAll("parcel"));
+  if (!departure.success || !parcels.success) return { error: "form" };
+  let refused: string | undefined;
+  for (const parcel of parcels.data) {
+    const result = await dal.setParcelStatus(parcel, "loaded", departure.data);
+    if (!result.ok) refused = result.error;
+  }
+  revalidatePath("/parcels", "layout");
+  revalidatePath(`/departures/${departure.data}`);
+  // What was refused stays in the list, with the reason under the button.
+  return refused ? { error: refused } : { done: true };
 }
 
 export async function setParcelStatusAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

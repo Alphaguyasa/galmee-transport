@@ -66,7 +66,8 @@ const REPORT_CAP = 200_000;
 /** Departures leaving on a day (Addis time), earliest first, with seats sold. */
 export async function listBoard(day: string): Promise<DepartureDTO[]> {
   const supabase = await db();
-  const { data } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("departs_day", day).order("departs_at");
+  const { data, error } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("departs_day", day).order("departs_at");
+  if (error) throw new Error("read_failed");
   const rows = (data ?? []) as unknown as DepartureRow[];
   if (rows.length === 0) return [];
   const tickets = await readByIds(
@@ -213,7 +214,8 @@ export type TicketDTO = { id: string; seat: number; phone: string | null; name: 
 
 export async function getDeparture(id: string): Promise<{ departure: DepartureDTO; tickets: TicketDTO[] } | null> {
   const supabase = await db();
-  const { data } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw new Error("read_failed");
   if (!data) return null;
   const { data: rows } = await supabase
     .from("tr_tickets").select("id, seat, passenger_phone, passenger_name, method, channel, fare, check_code, checked_in_at")
@@ -227,20 +229,22 @@ export async function getDeparture(id: string): Promise<{ departure: DepartureDT
 /** Parcels loaded on a departure (cancelled ones left out): fee and how it was paid. */
 export async function listDepartureParcels(departureId: string): Promise<{ fee: number; method: string }[]> {
   const supabase = await db();
-  const { data } = await supabase.from("tr_parcels").select("fee, method, status").eq("departure_id", departureId).neq("status", "cancelled");
+  const { data, error } = await supabase.from("tr_parcels").select("fee, method, status").eq("departure_id", departureId).neq("status", "cancelled");
+  if (error) throw new Error("read_failed");
   return ((data ?? []) as { fee: number; method: string }[]).map((p) => ({ fee: Number(p.fee), method: p.method }));
 }
 
 /** Parcels received for a route and not yet loaded on a bus, oldest first, for loading at boarding. */
 export async function listParcelsToLoad(routeId: string): Promise<{ id: string; waybillNo: number; receiverName: string; description: string; weight: number | null }[]> {
   const supabase = await db();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("tr_parcels")
     .select("id, waybill_no, receiver_name, description, weight_kg")
     .eq("route_id", routeId)
     .eq("status", "received")
     .order("sold_at")
     .limit(100);
+  if (error) throw new Error("read_failed");
   type Row = { id: string; waybill_no: number; receiver_name: string; description: string; weight_kg: number | null };
   return ((data ?? []) as Row[]).map((r) => ({ id: r.id, waybillNo: r.waybill_no, receiverName: r.receiver_name, description: r.description, weight: r.weight_kg }));
 }
@@ -283,6 +287,8 @@ export async function listSetup(): Promise<{ routes: RouteDTO[]; vehicles: Vehic
     supabase.from("tr_vehicles").select("id, plate, name, seats, active").order("plate"),
     supabase.from("tr_drivers").select("id, name, phone, active").order("name"),
   ]);
+  // An empty Setup and one that could not be read are not the same thing.
+  if (routes.error || vehicles.error || drivers.error) throw new Error("read_failed");
   return {
     routes: (routes.data ?? []) as RouteDTO[],
     vehicles: (vehicles.data ?? []) as VehicleDTO[],
@@ -347,18 +353,18 @@ export type ParcelDTO = {
   receiverPhone: string; description: string; fee: number; status: ParcelStatus; soldAt: string; arrivedAt: string | null;
 };
 
-/** Newest parcels (or a search), or with `waitingOnly` the arrived parcels not yet collected, longest waiting first. */
-export async function listParcels(query: string, waitingOnly = false): Promise<ParcelDTO[]> {
+const PARCELS_SHOWN = 60;
+
+/** Newest parcels (or a search), sixty unless `all`; with `waitingOnly` every arrived parcel not yet collected, longest waiting first. */
+export async function listParcels(query: string, { waitingOnly = false, all = false } = {}): Promise<{ parcels: ParcelDTO[]; more: boolean }> {
   const supabase = await db();
   let builder = supabase
     .from("tr_parcels")
     .select("id, waybill_no, route_id, sender_name, receiver_name, receiver_phone, description, fee, status, sold_at, arrived_at, tr_routes(origin, destination)");
-  builder = waitingOnly
-    ? builder.eq("status", "arrived").order("arrived_at", { ascending: true }).limit(200)
-    : builder.order("waybill_no", { ascending: false }).limit(60);
+  if (waitingOnly) builder = builder.eq("status", "arrived");
   if (query) {
     const search = parseParcelSearch(query);
-    if (!search) return [];
+    if (!search) return { parcels: [], more: false };
     if (search.by === "waybill") builder = builder.eq("waybill_no", search.no);
     else {
       // The parser leaves no quotes, commas or wildcards in `like`, so it cannot add a filter of its own.
@@ -366,13 +372,15 @@ export async function listParcels(query: string, waitingOnly = false): Promise<P
       builder = builder.or(columns.map((c) => `${c}.ilike."%${like}%"`).join(","));
     }
   }
-  const { data } = await builder;
+  const sorted = waitingOnly ? builder.order("arrived_at", { ascending: true }).order("id") : builder.order("waybill_no", { ascending: false });
+  const { rows, capped } = await readPages((from, to) => sorted.range(from, to), waitingOnly || all ? 20_000 : PARCELS_SHOWN);
   type Row = { id: string; waybill_no: number; route_id: string; sender_name: string; receiver_name: string; receiver_phone: string; description: string; fee: number; status: ParcelStatus; sold_at: string; arrived_at: string | null; tr_routes: { origin: string; destination: string } };
-  return ((data ?? []) as unknown as Row[]).map((r) => ({
+  const parcels = (rows as unknown as Row[]).map((r): ParcelDTO => ({
     id: r.id, waybillNo: r.waybill_no, routeId: r.route_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination,
     senderName: r.sender_name, receiverName: r.receiver_name, receiverPhone: r.receiver_phone, description: r.description,
     fee: r.fee, status: r.status, soldAt: r.sold_at, arrivedAt: r.arrived_at,
   }));
+  return { parcels, more: capped };
 }
 
 export type ParcelSlipDTO = ParcelDTO & {
@@ -387,13 +395,14 @@ export type ParcelSlipDTO = ParcelDTO & {
 /** One parcel with everything its page and its paper waybill show (RLS keeps it to this company). */
 export async function getParcel(id: string): Promise<ParcelSlipDTO | null> {
   const supabase = await db();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("tr_parcels")
     .select(
       "id, waybill_no, route_id, departure_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, sold_at, loaded_at, arrived_at, collected_at, cancelled_at, received_by, collected_by, collected_to, photo_path, tr_routes(origin, destination)",
     )
     .eq("id", id)
     .maybeSingle();
+  if (error) throw new Error("read_failed");
   if (!data) return null;
   const r = data;
   // Names and the bus only explain the steps; the parcel shows without them too.
@@ -452,7 +461,8 @@ export type ReconcileRow = {
 
 export async function reconcile(day: string): Promise<ReconcileRow[]> {
   const supabase = await db();
-  const { data } = await supabase.rpc("tr_reconcile", { p_day: day });
+  const { data, error } = await supabase.rpc("tr_reconcile", { p_day: day });
+  if (error) throw new Error("read_failed");
   type Row = { kind: "seller" | "vehicle"; seller_id: string | null; vehicle_id: string | null; label: string; tickets: number; parcels: number; sold: number; expected: number; handed: number; short: number };
   return ((data ?? []) as Row[]).map((r) => ({
     kind: r.kind, sellerId: r.seller_id, vehicleId: r.vehicle_id, label: r.label, tickets: Number(r.tickets), parcels: Number(r.parcels),
@@ -464,11 +474,12 @@ export type HandoverDTO = { id: string; kind: "seller" | "vehicle"; amount: numb
 
 export async function listHandovers(day: string): Promise<HandoverDTO[]> {
   const supabase = await db();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("tr_cash_handovers")
     .select("id, kind, amount, expected, note, created_at, reversed_at, seller_id, tr_vehicles(plate, name)")
     .eq("day", day)
     .order("created_at", { ascending: false });
+  if (error) throw new Error("read_failed");
   type Row = { id: string; kind: "seller" | "vehicle"; amount: number; expected: number; note: string | null; created_at: string; reversed_at: string | null; seller_id: string | null; tr_vehicles: { plate: string; name: string | null } | null };
   const rows = data as unknown as Row[];
   const ids = [...new Set(rows.flatMap((r) => (r.seller_id ? [r.seller_id] : [])))];
@@ -501,7 +512,8 @@ export type RouteReportRow = { routeId: string; origin: string; destination: str
 
 export async function routeReport(day: string): Promise<RouteReportRow[]> {
   const supabase = await db();
-  const { data } = await supabase.rpc("tr_route_report", { p_day: day });
+  const { data, error } = await supabase.rpc("tr_route_report", { p_day: day });
+  if (error) throw new Error("read_failed");
   return toRouteRows(data);
 }
 

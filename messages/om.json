@@ -161,7 +161,6 @@
     "title": "Tikeetii gurguri",
     "backToBoard": "Gara ka'umsaatti deebi'i",
     "seatsSold": "Teessoo {seats} keessaa {sold} gurgurameera",
-    "chooseSeat": "Teessoo filadhu",
     "seatFree": "Teessoo {seat}, duwwaa",
     "seatTaken": "Teessoo {seat}, gurgurameera",
     "phone": "Bilbila imalaa (dirqama miti)",
@@ -191,7 +190,11 @@
     "queuedParcel": "Meeshaa {name}f",
     "queuedHandover": "Kenniinsa maallaqaa, {amount}",
     "queuedFuel": "Boba'aa, liitira {litres}",
-    "queuedCheck": "Mirkaneessa tikeetii, {code}"
+    "queuedCheck": "Mirkaneessa tikeetii, {code}",
+    "chooseSeats": "Teessoo tokko ykn isaa ol filadhu",
+    "sellMany": "Teessoo {count} gurguri · {amount}",
+    "soldMany": "Teessoowwan {seats} gurguramaniiru.",
+    "manyHint": "Teessoo tokkoon tokkoof tikeetii tokko, hundi maqaa fi bilbila kanaan. Bilbilli yoo jiraate teessoo tokkoon tokkoof SMS tokko argata."
   },
   "schedule": {
     "title": "Ka'umsa haaraa",
@@ -491,7 +494,8 @@
     "back": "Gara imalaatti deebi'i",
     "printLink": "Maxxansi",
     "codeLabel": "Koodii mirkaneessaa {code}",
-    "codeHint": "Koodii kana balbala awtobisii irratti agarsiisi."
+    "codeHint": "Koodii kana balbala awtobisii irratti agarsiisi.",
+    "printMany": "Tikeettii {count} maxxansi"
   },
   "setupImport": {
     "title": "Excel irraa galchi",
@@ -582,7 +586,8 @@
     "copy": "Garagalchi",
     "copied": "Garagalfameera",
     "ticketText": "{office}: tikeetii {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}, teessoo {seat}. Kaffalame {fare}.",
-    "ticketTextCode": "{office}: tikeetii {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}, teessoo {seat}. Kaffalame {fare}. Koodii {code}: balbala awtobisii irratti agarsiisaa."
+    "ticketTextCode": "{office}: tikeetii {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}, teessoo {seat}. Kaffalame {fare}. Koodii {code}: balbala awtobisii irratti agarsiisaa.",
+    "ticketTextMany": "{office}: tikeetiiwwan {from} → {to}, {date} sa'aa {time}. Awtobisii {bus}. Kaffalame {fare}.\n{seats}\nKoodii tokkoon tokkoon balbala awtobisii irratti agarsiisaa."
   },
   "parcelArrived": {
     "button": "Fudhataatti SMS'n himi",
@@ -617,7 +622,9 @@
     "waiting": "Kan fudhatamuu eegan",
     "hint": "Meeshaaleen {count} ga'anii ammaaf hin fudhatamne; kan yeroo dheeraa eege dura. Guyyaa {days} ol kan ture ni agarsiifama.",
     "none": "Meeshaan fudhatamuu eegu hin jiru.",
-    "since": "{days, plural, =0 {Har'a ga'e} other {Guyyaa {days} dura ga'e}}"
+    "since": "{days, plural, =0 {Har'a ga'e} other {Guyyaa {days} dura ga'e}}",
+    "firstOnly": "Kun haaraa {count}.",
+    "showAll": "Hunda agarsiisi"
   },
   "passengers": {
     "link": "Imaltoota idilee: warra yeroo baay'ee isin waliin imalan",
@@ -671,7 +678,8 @@
     "hint": "Osoo awtobisichi hin ka'in itti fe'aa.",
     "waybill": "Meeshaa lak. {no}",
     "kg": "{kg} kg",
-    "load": "Awtobisii kana irratti fe'i"
+    "load": "Awtobisii kana irratti fe'i",
+    "loadAll": "Hunda {count} fe'i"
   },
   "fuel": {
     "link": "Boba'aa",

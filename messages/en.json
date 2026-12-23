@@ -161,7 +161,6 @@
     "title": "Sell a ticket",
     "backToBoard": "Back to departures",
     "seatsSold": "{sold} of {seats} seats sold",
-    "chooseSeat": "Choose a seat",
     "seatFree": "Seat {seat}, free",
     "seatTaken": "Seat {seat}, sold",
     "phone": "Passenger phone (optional)",
@@ -191,7 +190,11 @@
     "queuedParcel": "Parcel for {name}",
     "queuedHandover": "Cash handover, {amount}",
     "queuedFuel": "Fuel, {litres} litres",
-    "queuedCheck": "Ticket check, {code}"
+    "queuedCheck": "Ticket check, {code}",
+    "chooseSeats": "Choose one or more seats",
+    "sellMany": "Sell {count} seats · {amount}",
+    "soldMany": "Seats {seats} sold.",
+    "manyHint": "One ticket for each seat, all with this name and phone. A phone number gets one SMS per seat."
   },
   "schedule": {
     "title": "New departure",
@@ -491,7 +494,8 @@
     "back": "Back to the departure",
     "printLink": "Print",
     "codeLabel": "Check code {code}",
-    "codeHint": "Show this code at the bus door."
+    "codeHint": "Show this code at the bus door.",
+    "printMany": "Print {count} tickets"
   },
   "setupImport": {
     "title": "Import from Excel",
@@ -582,7 +586,8 @@
     "copy": "Copy",
     "copied": "Copied",
     "ticketText": "{office}: ticket {from} → {to}, {date} at {time}. Bus {bus}, seat {seat}. Paid {fare}.",
-    "ticketTextCode": "{office}: ticket {from} → {to}, {date} at {time}. Bus {bus}, seat {seat}. Paid {fare}. Code {code}: show it at the bus door."
+    "ticketTextCode": "{office}: ticket {from} → {to}, {date} at {time}. Bus {bus}, seat {seat}. Paid {fare}. Code {code}: show it at the bus door.",
+    "ticketTextMany": "{office}: tickets {from} → {to}, {date} at {time}. Bus {bus}. Paid {fare}.\n{seats}\nShow each code at the bus door."
   },
   "parcelArrived": {
     "button": "Tell the receiver by SMS",
@@ -617,7 +622,9 @@
     "waiting": "Waiting to be collected",
     "hint": "{count, plural, one {1 parcel has arrived and is not collected yet} other {# parcels have arrived and are not collected yet}}, longest waiting first. Over {days} days is flagged.",
     "none": "No parcel is waiting to be collected.",
-    "since": "{days, plural, =0 {Arrived today} one {Arrived 1 day ago} other {Arrived # days ago}}"
+    "since": "{days, plural, =0 {Arrived today} one {Arrived 1 day ago} other {Arrived # days ago}}",
+    "firstOnly": "These are the newest {count}.",
+    "showAll": "Show all"
   },
   "passengers": {
     "link": "Regular passengers: who travels with you most",
@@ -671,7 +678,8 @@
     "hint": "Load them on this bus before it leaves.",
     "waybill": "Parcel no. {no}",
     "kg": "{kg} kg",
-    "load": "Load on this bus"
+    "load": "Load on this bus",
+    "loadAll": "Load all {count}"
   },
   "fuel": {
     "link": "Fuel",

@@ -161,7 +161,6 @@
     "title": "ትኬት ይሽጡ",
     "backToBoard": "ወደ መነሻዎች ተመለስ",
     "seatsSold": "ከ{seats} ወንበር {sold} ተሽጧል",
-    "chooseSeat": "ወንበር ይምረጡ",
     "seatFree": "ወንበር {seat}፣ ክፍት",
     "seatTaken": "ወንበር {seat}፣ ተሽጧል",
     "phone": "የተሳፋሪ ስልክ (አማራጭ)",
@@ -191,7 +190,11 @@
     "queuedParcel": "ዕቃ ለ{name}",
     "queuedHandover": "የገንዘብ ርክክብ፣ {amount}",
     "queuedFuel": "ነዳጅ፣ {litres} ሊትር",
-    "queuedCheck": "የትኬት ማረጋገጫ፣ {code}"
+    "queuedCheck": "የትኬት ማረጋገጫ፣ {code}",
+    "chooseSeats": "አንድ ወይም ከዚያ በላይ ወንበር ይምረጡ",
+    "sellMany": "{count} ወንበሮች ሽጥ · {amount}",
+    "soldMany": "ወንበሮች {seats} ተሽጠዋል።",
+    "manyHint": "ለእያንዳንዱ ወንበር አንድ ትኬት፣ ሁሉም በዚህ ስምና ስልክ። ስልክ ካለ ለእያንዳንዱ ወንበር አንድ ኤስኤምኤስ ይደርሰዋል።"
   },
   "schedule": {
     "title": "አዲስ መነሻ",
@@ -491,7 +494,8 @@
     "back": "ወደ ጉዞው ተመለስ",
     "printLink": "አትም",
     "codeLabel": "የማረጋገጫ ኮድ {code}",
-    "codeHint": "ይህን ኮድ በአውቶቡሱ በር ላይ ያሳዩ።"
+    "codeHint": "ይህን ኮድ በአውቶቡሱ በር ላይ ያሳዩ።",
+    "printMany": "{count} ትኬቶች አትም"
   },
   "setupImport": {
     "title": "ከኤክሴል አስገባ",
@@ -582,7 +586,8 @@
     "copy": "ቅዳ",
     "copied": "ተቀድቷል",
     "ticketText": "{office}፦ ትኬት {from} → {to}፣ {date} {time}። አውቶቡስ {bus}፣ ወንበር {seat}። የተከፈለ {fare}።",
-    "ticketTextCode": "{office}፦ ትኬት {from} → {to}፣ {date} {time}። አውቶቡስ {bus}፣ ወንበር {seat}። የተከፈለ {fare}። ኮድ {code}፤ በአውቶቡሱ በር ላይ ያሳዩት።"
+    "ticketTextCode": "{office}፦ ትኬት {from} → {to}፣ {date} {time}። አውቶቡስ {bus}፣ ወንበር {seat}። የተከፈለ {fare}። ኮድ {code}፤ በአውቶቡሱ በር ላይ ያሳዩት።",
+    "ticketTextMany": "{office}፦ ትኬቶች {from} → {to}፣ {date} {time}። አውቶቡስ {bus}። የተከፈለ {fare}።\n{seats}\nእያንዳንዱን ኮድ በአውቶቡሱ በር ላይ ያሳዩ።"
   },
   "parcelArrived": {
     "button": "ለተቀባዩ በኤስኤምኤስ ይንገሩ",
@@ -617,7 +622,9 @@
     "waiting": "ለመውሰድ የሚጠብቁ",
     "hint": "{count} ጭነቶች ደርሰው ገና አልተወሰዱም፤ ረጅም ጊዜ የቆየው መጀመሪያ። ከ{days} ቀን በላይ የቆየ ይጠቆማል።",
     "none": "ለመውሰድ የሚጠብቅ ጭነት የለም።",
-    "since": "{days, plural, =0 {ዛሬ ደርሷል} other {ከ{days} ቀን በፊት ደርሷል}}"
+    "since": "{days, plural, =0 {ዛሬ ደርሷል} other {ከ{days} ቀን በፊት ደርሷል}}",
+    "firstOnly": "እነዚህ አዳዲሶቹ {count} ናቸው።",
+    "showAll": "ሁሉንም አሳይ"
   },
   "passengers": {
     "link": "ቋሚ ተሳፋሪዎች፦ በብዛት ከእርስዎ ጋር የሚጓዙ",
@@ -671,7 +678,8 @@
     "hint": "አውቶቡሱ ከመነሳቱ በፊት ይጫኑ።",
     "waybill": "ጭነት ቁጥር {no}",
     "kg": "{kg} ኪ.ግ",
-    "load": "በዚህ አውቶቡስ ጫን"
+    "load": "በዚህ አውቶቡስ ጫን",
+    "loadAll": "ሁሉንም {count} ጫን"
   },
   "fuel": {
     "link": "ነዳጅ",
