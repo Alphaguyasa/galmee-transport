@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatBirr } from "@/lib/money";
 import { MAX_IMPORT_CHARS, MAX_IMPORT_ROWS, planSetupImport, type ImportKind, type ImportRow, type KnownSetup } from "@/lib/setup-import";
+import { steady } from "@/lib/galmee/steady";
 
 function rowLabel(kind: ImportKind, r: ImportRow, locale: Locale): [string, string] {
   if (kind === "routes" && "fare" in r) return [`${r.origin} → ${r.destination}`, formatBirr(r.fare, locale)];
@@ -22,7 +23,7 @@ function rowLabel(kind: ImportKind, r: ImportRow, locale: Locale): [string, stri
 export function SetupImportForm({ kind, known }: { kind: ImportKind; known: KnownSetup }) {
   const t = useTranslations("setupImport");
   const locale = useLocale() as Locale;
-  const [state, formAction, pending] = useActionState(importSetupAction, undefined);
+  const [state, formAction, pending] = useActionState(steady(importSetupAction), undefined);
   const [csv, setCsv] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
   const plan = useMemo(() => (csv ? planSetupImport(kind, csv, known) : null), [csv, kind, known]);

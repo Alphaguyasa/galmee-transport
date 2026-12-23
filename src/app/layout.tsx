@@ -6,6 +6,7 @@ import { ethiopic, latin } from "./fonts";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { parseTheme, THEME_COOKIE, themeColorFor } from "@/lib/galmee/theme";
+import { NotSent } from "@/components/galmee/not-sent";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="min-h-dvh">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
+        <NotSent lang={locale} />
       </body>
     </html>
   );

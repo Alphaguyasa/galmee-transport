@@ -9,6 +9,7 @@ import { getOffline } from "@/lib/offline";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { isNetworkFailure } from "@/lib/transport-offline";
 import { offlineCall, type OfflineForm } from "@/lib/transport-offline-forms";
+import { steady } from "@/lib/galmee/steady";
 
 type FormState = (NonNullable<ActionState> & { queued?: boolean }) | undefined;
 
@@ -66,7 +67,7 @@ export function ActionForm({
     return { done: true };
   }
 
-  const [state, formAction, pending] = useActionState(submit, undefined);
+  const [state, formAction, pending] = useActionState(steady(submit), undefined);
   return (
     <form action={formAction} className={className ?? "grid gap-3"}>
       {children}

@@ -6,6 +6,7 @@ import type { FormState } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { steady } from "@/lib/galmee/steady";
 
 type Field = {
   name: string;
@@ -31,7 +32,7 @@ export function AuthForm({
   hidden?: Record<string, string>;
 }) {
   const t = useTranslations(namespace);
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction, pending] = useActionState(steady(action), undefined);
 
   return (
     <form action={formAction} className="grid gap-4">

@@ -13,6 +13,7 @@ import { getOffline } from "@/lib/offline";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { isNetworkFailure } from "@/lib/transport-offline";
 import { offlineCall } from "@/lib/transport-offline-forms";
+import { steady } from "@/lib/galmee/steady";
 import { DateField, selectClass } from "./fields";
 
 export type FuelBus = { id: string; label: string; last: { litres: number; cost: number; odoKm: number | null } | null };
@@ -72,7 +73,7 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
     return { verdict: fuelVerdict(result.data) };
   }
 
-  const [state, formAction, pending] = useActionState(submit, undefined);
+  const [state, formAction, pending] = useActionState(steady(submit), undefined);
   const above = state?.verdict?.flagged ? pctAbove(state.verdict.rate, state.verdict.usual) : null;
 
   return (
