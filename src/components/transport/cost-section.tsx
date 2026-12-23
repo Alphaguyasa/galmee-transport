@@ -50,7 +50,7 @@ export async function CostSection({
                   <span className="num shrink-0 font-semibold">{formatBirr(c.amount, locale)}</span>
                 </span>
                 <span className="num text-sm break-words text-muted-foreground">
-                  {[departure ? null : c.bus, t(`from.${c.paidFrom}`), c.note, `${formatEthiopianDate(c.day, locale, { withEra: false })}, ${addisTime(c.at)}`, c.by].filter(Boolean).join(" · ")}
+                  {[departure ? null : c.bus, t(c.paidFrom === "onboard" ? "totalOnboard" : "totalOffice"), c.note, `${formatEthiopianDate(c.day, locale, { withEra: false })}, ${addisTime(c.at)}`, c.by].filter(Boolean).join(" · ")}
                 </span>
                 {c.struckOut ? <span className="text-sm break-words">{t("struck", { reason: c.why ?? "" })}</span> : null}
                 {canManage && !c.struckOut ? (

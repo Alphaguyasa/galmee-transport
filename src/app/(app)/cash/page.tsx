@@ -109,7 +109,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                     {r.short > 0 ? (
                       <StatusBadge tone="urgent" icon={CircleAlert}>{t("short")} {formatBirr(r.short, locale)}</StatusBadge>
                     ) : r.short < 0 ? (
-                      <StatusBadge tone="warn" icon={CirclePlus}>{t("over")} {formatBirr(-r.short, locale)}</StatusBadge>
+                      <StatusBadge tone="warn" icon={CirclePlus}>{r.expected < 0 ? tCosts("owed") : t("over")} {formatBirr(-r.short, locale)}</StatusBadge>
                     ) : (
                       <StatusBadge tone="ok" icon={CheckCircle2}>{t("settled")}</StatusBadge>
                     )}
