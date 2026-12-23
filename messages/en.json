@@ -112,7 +112,12 @@
     "standby_not_found": "That standby place was not found.",
     "standby_not_waiting": "That standby place already has a seat or was paid back.",
     "out_of_window": "Tickets can be checked from a day before to a day after the departure.",
-    "rate_limited": "Too many checks in one minute. Wait a moment."
+    "rate_limited": "Too many checks in one minute. Wait a moment.",
+    "bus_too_small": "That bus has fewer seats than a seat already sold. Move that passenger first, or take a bigger bus.",
+    "onboard_sold": "Tickets were sold on this bus itself; that cash belongs to it, so this cannot be changed.",
+    "ticket_used": "This ticket was already used at the door.",
+    "fare_differs": "That departure has another fare. Void the ticket and sell a new one.",
+    "ticket_moved": "Someone else just moved this ticket. Open the departure again."
   },
   "board": {
     "title": "Departures",
@@ -836,5 +841,35 @@
     },
     "sendAgain": "Try again",
     "forget": "Delete it from this phone"
+  },
+  "changeDeparture": {
+    "title": "Change bus, driver or time",
+    "back": "Back to the departure",
+    "sold": "{count, plural, one {1 ticket is sold} other {# tickets are sold}}, the highest seat is {seat}. They stay good for the changed departure.",
+    "noneSold": "No ticket is sold yet.",
+    "tooSmall": "too few seats",
+    "reason": "Why?",
+    "reasonPlaceholder": "The bus broke down",
+    "tell": "Send an SMS with the new time and bus to {count, plural, one {1 phone} other {# phones}}",
+    "submit": "Change the departure",
+    "log": "Changes",
+    "logTime": "{from} → {to}",
+    "logBus": "other bus",
+    "logDriver": "other driver"
+  },
+  "moveTicket": {
+    "link": "Move",
+    "title": "Move a passenger",
+    "back": "Back to the departure",
+    "hint": "The ticket, its code and the money stay the same. Print it again for the new time or seat.",
+    "choose": "Move to",
+    "other": "Or another one",
+    "none": "No open departure on this route with the same fare and a free seat today or in the next {days} days.",
+    "sameBus": "Another seat on this bus",
+    "free": "{count, plural, one {1 seat free} other {# seats free}}",
+    "seat": "New seat",
+    "submit": "Move the passenger",
+    "logSeat": "Seat {from} → {to}",
+    "logBus": "Seat {to}: moved here from {time}, seat {from}"
   }
 }

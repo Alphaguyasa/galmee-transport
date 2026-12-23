@@ -23,6 +23,8 @@
 ## M-polish: everyday details
 
 - [x] The day of a new departure is picked in the Ethiopian calendar (day, month, year) instead of a Gregorian date box; a past day is flagged
+- [ ] Another bus, driver or time for a departure with tickets sold: tickets, seats and codes stay good, passengers get the new time by SMS, every change is kept with its reason
+- [ ] Move a passenger to another seat or a later bus of the same route and fare, with the same ticket and code
 - [x] Owner and manager change a fare, a bus (plate, name, seats) or a driver (name, phone) in Setup, and stop using or use again a route, bus or driver; departures already planned keep their fare and seats
 - [x] Long route, bus and people names wrap; the departures board and the reports no longer scroll sideways on a phone
 

@@ -62,6 +62,16 @@ export const departureSchema = z.object({
   /** The same departure on this many days after the first one too. */
   repeat: z.union([z.literal("").transform(() => 0), z.coerce.number().int().min(0).max(MAX_REPEAT_DAYS)]),
 });
+export const changeDepartureSchema = z.object({
+  departure: uuid,
+  vehicle: uuid,
+  driver: z.union([z.literal(""), uuid]),
+  day: daySchema,
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  reason: z.string().trim().min(2).max(200),
+  tell: z.enum(["", "1"]),
+});
+export const moveTicketSchema = z.object({ ticket: uuid, to: uuid, seat: z.coerce.number().int().min(1).max(80) });
 export const saleSchema = z.object({
   departure: uuid,
   seat: z.coerce.number().int().min(1).max(80),

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CircleCheck, ClipboardList, Printer, ReceiptText, ScanLine } from "lucide-react";
+import { ArrowLeftRight, CircleCheck, ClipboardList, Printer, ReceiptText, ScanLine } from "lucide-react";
 import { z } from "zod";
 import { setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
@@ -14,7 +14,10 @@ import type { Locale } from "@/i18n/config";
 import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { checkWindowOpen } from "@/lib/ticket-check";
+import { addisDay } from "@/lib/galmee/eth-calendar";
+import { listChanges } from "@/server/dal/changes";
 import { listWaiting } from "@/server/dal/standby";
 import { getDeparture, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
@@ -32,8 +35,10 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   if (!z.string().uuid().safeParse(id).success) notFound();
   const soldSeat = z.coerce.number().int().min(1).max(80).safeParse(sold).data;
   const placeNo = z.coerce.number().int().min(1).max(99).safeParse(place).data;
-  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle] = await Promise.all([
+  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, changes, tChange, tMove] = await Promise.all([
     getDeparture(id), listWaiting(id), getTranslations("sale"), getTranslations("standby"), getTranslations("check"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"),
+    // Null while the database does not know changes: then neither is offered.
+    listChanges(id).catch(() => null), getTranslations("changeDeparture"), getTranslations("moveTicket"),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -94,6 +99,12 @@ export default async function DeparturePage({ params, searchParams }: { params: 
             <input type="hidden" name="status" value={status} />
           </ActionForm>
         ))}
+        {changes !== null && canManage && canLoad ? (
+          <Link href={`/departures/${d.id}/change`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 whitespace-normal")}>
+            <ArrowLeftRight aria-hidden />
+            {tChange("title")}
+          </Link>
+        ) : null}
         {canCancel ? (
           <ActionForm action={setDepartureStatusAction} submitLabel={t("action_cancelled")} variant="destructive" className="grid gap-1">
             <input type="hidden" name="departure" value={d.id} />
@@ -159,12 +170,17 @@ export default async function DeparturePage({ params, searchParams }: { params: 
           <ul>
             {tickets.map((x) => (
               <li key={x.id} className="grid gap-2 border-b py-3">
-                <div className="num flex items-baseline justify-between gap-2">
-                  <span className="flex items-baseline gap-3">
+                <div className="num flex flex-wrap items-baseline justify-between gap-x-2">
+                  <span className="flex items-baseline gap-3 whitespace-nowrap">
                     <span className="font-semibold">{t("seatLabel", { seat: x.seat })}</span>
                     <Link href={`/departures/${d.id}/ticket?seat=${x.seat}`} className="text-sm text-primary underline underline-offset-4">
                       {tTicket("printLink")}
                     </Link>
+                    {changes !== null && !x.checkedAt && x.channel === "office" && (canLoad || canManage) && d.status !== "cancelled" ? (
+                      <Link href={`/departures/${d.id}/move?ticket=${x.id}`} className="text-sm text-primary underline underline-offset-4">
+                        {tMove("link")}
+                      </Link>
+                    ) : null}
                   </span>
                   <span className="flex items-center gap-2">
                     {tMethods(x.method)} · {t(x.channel)}
@@ -184,6 +200,34 @@ export default async function DeparturePage({ params, searchParams }: { params: 
           </ul>
         )}
       </section>
+
+      {changes && changes.length > 0 ? (
+        <section className="grid gap-2" aria-labelledby="changes-title">
+          <h2 id="changes-title" className="text-xl font-bold">{tChange("log")}</h2>
+          <ul className="divide-y rounded-md border bg-card">
+            {changes.map((c) => (
+              <li key={c.id} className="grid gap-0.5 p-3 text-sm">
+                <span className="num font-semibold">
+                  {c.kind === "ticket"
+                    ? tMove(c.was.departure === d.id ? "logSeat" : "logBus", { from: c.was.seat ?? 0, to: c.became.seat ?? 0, time: c.was.departs_at ? addisTime(c.was.departs_at) : "" })
+                    : [
+                        c.was.departs_at !== c.became.departs_at && c.was.departs_at && c.became.departs_at ? tChange("logTime", { from: addisTime(c.was.departs_at), to: addisTime(c.became.departs_at) }) : null,
+                        c.was.vehicle !== c.became.vehicle ? tChange("logBus") : null,
+                        c.was.driver !== c.became.driver ? tChange("logDriver") : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                </span>
+                {c.reason ? <span className="break-words">{c.reason}</span> : null}
+                <span className="num text-muted-foreground">
+                  {formatEthiopianDate(addisDay(new Date(c.at)), locale, { withEra: false })}, {addisTime(c.at)}
+                  {c.byName ? ` · ${c.byName}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

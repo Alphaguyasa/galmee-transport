@@ -112,7 +112,12 @@
     "standby_not_found": "Bakki eegattootaa sun hin argamne.",
     "standby_not_waiting": "Eegataan sun teessoo argateera ykn maallaqni deebi'eera.",
     "out_of_window": "Tikeetiin mirkanaa'uu kan danda'u ka'umsaa guyyaa tokko duraa hanga guyyaa tokko boodaatti.",
-    "rate_limited": "Daqiiqaa tokkotti mirkaneessi baay'ateera. Xiqqoo eegi."
+    "rate_limited": "Daqiiqaa tokkotti mirkaneessi baay'ateera. Xiqqoo eegi.",
+    "bus_too_small": "Awtobusiin sun teessoo gurgurame gadi qaba. Dura imaltuu sana dabarsi, ykn awtobusii guddaa filadhu.",
+    "onboard_sold": "Tikeetiin awtobusii kana irratti gurgurameera; maallaqni kan isaa waan ta'eef kun jijjiiramuu hin danda'u.",
+    "ticket_used": "Tikeetiin kun balbala irratti duraan hojii irra ooleera.",
+    "fare_differs": "Ka'umsi sun gatii biraa qaba. Tikeetii haqii haaraa gurguri.",
+    "ticket_moved": "Tikeetii kana namni biraa amma dabarseera. Ka'umsa irra deebi'ii bani."
   },
   "board": {
     "title": "Ka'umsa",
@@ -836,5 +841,35 @@
     },
     "sendAgain": "Irra deebi'i yaali",
     "forget": "Bilbila irraa haqi"
+  },
+  "changeDeparture": {
+    "title": "Awtobusii, konkolaachisaa ykn sa'aatii jijjiiri",
+    "back": "Gara ka'umsaatti deebi'i",
+    "sold": "Tikeetiin {count} gurgurameera; lakkoofsi teessoo guddaan {seat}. Ka'umsa jijjiirameefis ni hojjetu.",
+    "noneSold": "Ammaaf tikeetiin hin gurguramne.",
+    "tooSmall": "teessoon hin ga'u",
+    "reason": "Maaliif?",
+    "reasonPlaceholder": "Awtobusiin cabe",
+    "tell": "Sa'aatii fi awtobusii haaraa bilbila {count}tti SMS'n ergi",
+    "submit": "Ka'umsa jijjiiri",
+    "log": "Jijjiiramoota",
+    "logTime": "{from} → {to}",
+    "logBus": "awtobusii biraa",
+    "logDriver": "konkolaachisaa biraa"
+  },
+  "moveTicket": {
+    "link": "Dabarsi",
+    "title": "Imaltuu dabarsi",
+    "back": "Gara ka'umsaatti deebi'i",
+    "hint": "Tikeetiin, koodiin isaa fi maallaqni hin jijjiiraman. Sa'aatii ykn teessoo haaraaf irra deebi'ii maxxansi.",
+    "choose": "Eessatti haa darbu",
+    "other": "Ykn kan biraa",
+    "none": "Daandii kana irratti har'a ykn guyyoota {days} itti aanan ka'umsi gatii walfakkaataa fi teessoo bilisaa qabu hin jiru.",
+    "sameBus": "Awtobusii kanuma irratti teessoo biraa",
+    "free": "Teessoo bilisaa {count}",
+    "seat": "Teessoo haaraa",
+    "submit": "Imaltuu dabarsi",
+    "logSeat": "Teessoo {from} → {to}",
+    "logBus": "Teessoo {to}: {time}, teessoo {from} irraa kan darbe"
   }
 }
