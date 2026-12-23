@@ -243,7 +243,8 @@
     "fee": "Gatii",
     "method": "Kaffaltii",
     "scan": "Waraqaa dubbisi",
-    "scanWrong": "Kun waraqaa fe'umsaa Galmee Transport miti."
+    "scanWrong": "Kun waraqaa fe'umsaa Galmee Transport miti.",
+    "handOver": "Kenni"
   },
   "parcelStatus": {
     "received": "Waajjira jira",
@@ -405,6 +406,8 @@
       "fee": "Kaffaltii (birrii)",
       "loadedAt": "Yeroo fe'ame",
       "collectedAt": "Yeroo fudhatame",
+      "collectedTo": "Kan fudhate",
+      "givenBy": "Kan kenne",
       "cancelledAt": "Yeroo haqame",
       "day": "Guyyaa",
       "kind": "Gosa",
@@ -794,5 +797,35 @@
     "hoursMinutes": "sa'aatii {h} fi daqiiqaa {m}",
     "hours": "sa'aatii {h}",
     "minutes": "daqiiqaa {m}"
+  },
+  "parcelPage": {
+    "tookGave": "{name}, kan kenne {by}",
+    "new": "Fe'umsi galmeeffameera. Suuraa isaa kaasi, sana booda waraqaa ergaaf, maxxansa immoo fe'umsaaf maxxansi.",
+    "sender": "Ergaa",
+    "receiver": "Fudhataa",
+    "next": "Tarkaanfii itti aanu",
+    "handOver": "Kenni",
+    "compare": "Osoo hin kennin dura fe'umsa suuraa armaan olii waliin wal bira qabi.",
+    "compareNoPhoto": "Suuraan fe'umsa kanaa hin jiru. Lakkoofsa waraqaa fi bilbila fudhataa mirkaneessi.",
+    "whoTakes": "Eenyutu fudhata?",
+    "cancelConfirm": "Eeyyee, fe'umsa kana haqi",
+    "another": "Fe'umsa biraa galmeessi",
+    "way": "Karaa hanga ammaa"
+  },
+  "parcelPhoto": {
+    "title": "Suuraa fe'umsaa",
+    "alt": "Suuraa fe'umsa {no} yeroo galu kaafame",
+    "hint": "Amma kaasi. Namni banamee ykn cabee ture yoo jedhe, suuraan deebii kenna.",
+    "none": "Suuraan fe'umsa kanaa hin kaafamne.",
+    "noLink": "Suuraan banamuu hin dandeenye. Fuula haaromsi.",
+    "take": "Suuraa kaasi",
+    "replace": "Suuraa haaraa kaasi",
+    "refused": {
+      "closed": "Suuraan bilbila kana irra jiru hin galle: fe'umsi fudhatameera ykn haqameera.",
+      "locked": "Suuraan bilbila kana irra jiru hin galle: fe'umsi karaa irra jira; suuraa isaa kan jijjiiruu danda'u abbaa qabeenyaa ykn hogganaa qofa.",
+      "other": "Suuraan bilbila kana irra jiru hin galle. Irra deebi'ii yaali."
+    },
+    "sendAgain": "Irra deebi'i yaali",
+    "forget": "Bilbila irraa haqi"
   }
 }

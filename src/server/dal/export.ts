@@ -70,7 +70,7 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("tr_tickets", "id, departure_id, seat, fare, passenger_name, passenger_phone, method, channel, sold_by, sold_at, client_ref, voided_at, void_reason, check_code, checked_in_at, checked_by", "sold_at"),
       readAll(
         "tr_parcels",
-        "id, waybill_no, route_id, departure_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, received_by, sold_at, client_ref, loaded_at, arrived_at, collected_at, cancelled_at",
+        "id, waybill_no, route_id, departure_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, received_by, sold_at, client_ref, loaded_at, arrived_at, collected_at, cancelled_at, collected_to, collected_by",
         "sold_at",
       ),
       readAll("tr_cash_handovers", "id, day, kind, seller_id, vehicle_id, amount, expected, note, received_by, client_ref, created_at, reversed_at", "created_at"),

@@ -52,6 +52,7 @@ export function ActionForm({
       try {
         const result = await action(prev, formData);
         if (!result?.error) next();
+        if (result?.next) router.push(result.next);
         return result;
       } catch (e) {
         if (!isNetworkFailure(e)) throw e;

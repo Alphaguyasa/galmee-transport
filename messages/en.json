@@ -243,7 +243,8 @@
     "fee": "Fee",
     "method": "Payment",
     "scan": "Scan waybill",
-    "scanWrong": "That is not a parcel waybill of Galmee Transport."
+    "scanWrong": "That is not a parcel waybill of Galmee Transport.",
+    "handOver": "Give it out"
   },
   "parcelStatus": {
     "received": "At the office",
@@ -405,6 +406,8 @@
       "fee": "Fee (birr)",
       "loadedAt": "Loaded at",
       "collectedAt": "Collected at",
+      "collectedTo": "Handed out to",
+      "givenBy": "Given out by",
       "cancelledAt": "Cancelled at",
       "day": "Day",
       "kind": "Kind",
@@ -794,5 +797,35 @@
     "hoursMinutes": "{h} h {m} min",
     "hours": "{h} h",
     "minutes": "{m} min"
+  },
+  "parcelPage": {
+    "tookGave": "{name}, given out by {by}",
+    "new": "Parcel registered. Take a photo of it, then print the waybill for the sender and the label for the parcel.",
+    "sender": "Sender",
+    "receiver": "Receiver",
+    "next": "Next step",
+    "handOver": "Give it out",
+    "compare": "Compare the parcel with the photo above before you give it out.",
+    "compareNoPhoto": "There is no photo of this parcel. Check the waybill number and the receiver's phone.",
+    "whoTakes": "Who takes it?",
+    "cancelConfirm": "Yes, cancel this parcel",
+    "another": "Register another parcel",
+    "way": "Its way so far"
+  },
+  "parcelPhoto": {
+    "title": "Photo of the parcel",
+    "alt": "Photo of parcel {no} when it was handed in",
+    "hint": "Take one now. If someone says it was open or broken, the photo answers.",
+    "none": "No photo was taken of this parcel.",
+    "noLink": "The photo could not be opened. Refresh the page.",
+    "take": "Take photo",
+    "replace": "Take a new photo",
+    "refused": {
+      "closed": "A photo on this phone was not added: the parcel is already collected or cancelled.",
+      "locked": "A photo on this phone was not added: the parcel is on its way, only the owner or a manager can replace its photo.",
+      "other": "A photo on this phone was not added. Try again."
+    },
+    "sendAgain": "Try again",
+    "forget": "Delete it from this phone"
   }
 }

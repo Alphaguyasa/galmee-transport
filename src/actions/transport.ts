@@ -15,6 +15,7 @@ import {
   driverSchema,
   formToObject,
   handoverSchema,
+  collectParcelSchema,
   parcelSchema,
   parcelStatusSchema,
   reverseHandoverSchema,
@@ -25,7 +26,7 @@ import {
 } from "@/server/validation";
 
 /** `error` is a key in the `errors` message namespace. */
-export type ActionState = { error?: string; done?: boolean } | undefined;
+export type ActionState = { /** Where to go once it is done. */ next?: string; error?: string; done?: boolean } | undefined;
 
 // Server Actions are public endpoints: every one checks the login and validates; the RPCs re-check tenant and role.
 async function requireLogin() {
@@ -166,6 +167,19 @@ export async function registerParcelAction(_prev: ActionState, formData: FormDat
   const result = await dal.registerParcel({ ...parsed.data, weight: parsed.data.weight === "" ? null : parsed.data.weight });
   if (!result.ok) return { error: result.error };
   revalidatePath("/parcels");
+  // On to the parcel itself: the photo, the waybill and the label are next.
+  return { done: true, next: `/parcels/${result.data}?new=1` };
+}
+
+/** An arrived parcel is given out, with the name of the person who took it. */
+export async function collectParcelAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireLogin();
+  const parsed = collectParcelSchema.safeParse(formToObject(formData, ["parcel", "to"]));
+  if (!parsed.success) return { error: "name_required" };
+  const result = await dal.collectParcel(parsed.data.parcel, parsed.data.to);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/parcels");
+  revalidatePath(`/parcels/${parsed.data.parcel}`);
   return { done: true };
 }
 
@@ -180,6 +194,7 @@ export async function setParcelStatusAction(_prev: ActionState, formData: FormDa
   const result = await dal.setParcelStatus(parsed.data.parcel, parsed.data.status, parsed.data.departure);
   if (!result.ok) return { error: result.error };
   revalidatePath("/parcels");
+  revalidatePath(`/parcels/${parsed.data.parcel}`);
   if (parsed.data.departure) revalidatePath(`/departures/${parsed.data.departure}`);
   return { done: true };
 }

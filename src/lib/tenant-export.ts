@@ -113,11 +113,11 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       key: "parcels",
       table: data.parcels,
       rows: [
-        head("id", "waybill", "soldAt", "route", "departureId", "sender", "senderPhone", "receiver", "receiverPhone", "description", "weight", "fee", "method", "status", "seller", "loadedAt", "arrivedAt", "collectedAt", "cancelledAt", "clientRef"),
+        head("id", "waybill", "soldAt", "route", "departureId", "sender", "senderPhone", "receiver", "receiverPhone", "description", "weight", "fee", "method", "status", "seller", "loadedAt", "arrivedAt", "collectedAt", "collectedTo", "givenBy", "cancelledAt", "clientRef"),
         ...data.parcels.rows.map((r) => [
           text(r.id), text(r.waybill_no), text(r.sold_at), route(r.route_id), text(r.departure_id), text(r.sender_name), text(r.sender_phone),
           text(r.receiver_name), text(r.receiver_phone), text(r.description), num(r.weight_kg), money(r.fee), text(r.method), text(r.status),
-          person(r.received_by), text(r.loaded_at), text(r.arrived_at), text(r.collected_at), text(r.cancelled_at), text(r.client_ref),
+          person(r.received_by), text(r.loaded_at), text(r.arrived_at), text(r.collected_at), text(r.collected_to), person(r.collected_by), text(r.cancelled_at), text(r.client_ref),
         ]),
       ],
     },

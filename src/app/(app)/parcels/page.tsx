@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText, PackageCheck } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -68,7 +68,7 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
             return (
               <li key={p.id} className="grid gap-2 border-b py-3">
                 <div className="num flex items-baseline justify-between gap-2">
-                  <span className="font-bold">{t("waybill", { no: p.waybillNo })}</span>
+                  <Link href={`/parcels/${p.id}`} className="inline-flex min-h-10 items-center font-bold underline underline-offset-4">{t("waybill", { no: p.waybillNo })}</Link>
                   <span className="text-sm font-semibold">{tStatus(p.status)}</span>
                 </div>
                 <p className="num text-sm">{p.origin} → {p.destination} · {formatBirr(p.fee, locale)}</p>
@@ -114,10 +114,10 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
                   </ActionForm>
                 ) : null}
                 {p.status === "arrived" ? (
-                  <ActionForm action={setParcelStatusAction} submitLabel={t("collected")} variant="outline" className="grid gap-1">
-                    <input type="hidden" name="parcel" value={p.id} />
-                    <input type="hidden" name="status" value="collected" />
-                  </ActionForm>
+                  <Link href={`/parcels/${p.id}#next-title`} className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+                    <PackageCheck aria-hidden />
+                    {t("handOver")}
+                  </Link>
                 ) : null}
                 {canManage && (p.status === "received" || p.status === "loaded") ? (
                   <ActionForm action={setParcelStatusAction} submitLabel={t("cancel")} variant="outline" className="grid gap-1">
@@ -131,7 +131,7 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
         </ul>
       )}
 
-      <section className="grid gap-3">
+      <section id="register" className="grid scroll-mt-20 gap-3">
         <h2 className="text-xl font-bold">{t("register")}</h2>
         {routes.length === 0 ? <p className="text-muted-foreground">{t("needRoutes")}</p> : (
           <ActionForm action={registerParcelAction} offline="parcel" submitLabel={t("registerAction")} doneLabel={t("registered")}>

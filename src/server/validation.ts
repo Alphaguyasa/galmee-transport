@@ -85,6 +85,7 @@ export const parcelSchema = z.object({
   method: z.enum(METHODS),
   clientRef,
 });
+export const collectParcelSchema = z.object({ parcel: uuid, to: z.string().trim().min(2).max(120) });
 export const parcelStatusSchema = z.object({
   parcel: uuid,
   status: z.enum(["loaded", "arrived", "collected", "cancelled"]),

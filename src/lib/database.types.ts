@@ -2534,12 +2534,15 @@ export type Database = {
           cancelled_at: string | null
           client_ref: string | null
           collected_at: string | null
+          collected_by: string | null
+          collected_to: string | null
           departure_id: string | null
           description: string
           fee: number
           id: string
           loaded_at: string | null
           method: Database["public"]["Enums"]["pay_method"]
+          photo_path: string | null
           received_by: string
           receiver_name: string
           receiver_phone: string
@@ -2559,12 +2562,15 @@ export type Database = {
           cancelled_at?: string | null
           client_ref?: string | null
           collected_at?: string | null
+          collected_by?: string | null
+          collected_to?: string | null
           departure_id?: string | null
           description: string
           fee: number
           id?: string
           loaded_at?: string | null
           method?: Database["public"]["Enums"]["pay_method"]
+          photo_path?: string | null
           received_by?: string
           receiver_name: string
           receiver_phone: string
@@ -2583,12 +2589,15 @@ export type Database = {
           cancelled_at?: string | null
           client_ref?: string | null
           collected_at?: string | null
+          collected_by?: string | null
+          collected_to?: string | null
           departure_id?: string | null
           description?: string
           fee?: number
           id?: string
           loaded_at?: string | null
           method?: Database["public"]["Enums"]["pay_method"]
+          photo_path?: string | null
           received_by?: string
           receiver_name?: string
           receiver_phone?: string
@@ -2603,6 +2612,13 @@ export type Database = {
           weight_kg?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "tr_parcels_collected_by_fkey"
+            columns: ["collected_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "tr_parcels_received_by_fkey"
             columns: ["received_by"]
@@ -3764,6 +3780,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      tr_attach_parcel_photo: {
+        Args: { p_parcel: string; p_path: string }
+        Returns: string
+      }
       tr_bus_report_range: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -3781,6 +3801,10 @@ export type Database = {
       tr_check_ticket: {
         Args: { p_client_ref?: string; p_code: string; p_departure: string }
         Returns: Json
+      }
+      tr_collect_parcel: {
+        Args: { p_parcel: string; p_to: string }
+        Returns: undefined
       }
       tr_departure_manifest: {
         Args: { p_departure: string }

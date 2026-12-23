@@ -12,7 +12,7 @@
 - [ ] Fuel flag in the owner's evening summary
 - [x] Label for the parcel itself (58 mm): destination, waybill number large enough to read on a shelf, QR; the receiver's phone only by its last digits
 - [x] Waybill QR: scan the paper or the label at the counter to open that parcel; search also finds sender and receiver by name in any script, and a phone however it is written
-- [ ] Parcel photo at handover
+- [x] A page for each parcel: photo taken when it is handed in (kept on the phone until the network is back), every step with time and person, and at the end the photo to compare with and the name of whoever took it
 
 ## Planning ahead
 

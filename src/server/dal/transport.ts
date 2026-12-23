@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { addDays } from "@/lib/day";
+import { PARCEL_BUCKET } from "@/lib/parcel-photo";
 import { parseParcelSearch } from "@/lib/parcel-search";
 import { readByIds, readPages } from "@/lib/read-pages";
 import { shortHistory, type DayLine, type ShortHistoryRow } from "@/lib/short-history";
@@ -347,26 +348,55 @@ export async function listParcels(query: string, waitingOnly = false): Promise<P
   }));
 }
 
-export type ParcelSlipDTO = ParcelDTO & { senderPhone: string | null; weight: number | null; method: string };
+export type ParcelSlipDTO = ParcelDTO & {
+  senderPhone: string | null; weight: number | null; method: "cash" | "telebirr" | "cbe_birr" | "bank";
+  loadedAt: string | null; collectedAt: string | null; cancelledAt: string | null;
+  /** The bus it went on. */
+  bus: string | null; receivedBy: string | null; photoPath: string | null;
+  /** Who took it at the end, and who gave it out. Older parcels have no name. */
+  collectedTo: string | null; collectedBy: string | null;
+};
 
-/** One parcel with everything its paper waybill shows (RLS keeps it to this company). */
+/** One parcel with everything its page and its paper waybill show (RLS keeps it to this company). */
 export async function getParcel(id: string): Promise<ParcelSlipDTO | null> {
   const supabase = await db();
   const { data } = await supabase
     .from("tr_parcels")
-    .select("id, waybill_no, route_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, sold_at, arrived_at, tr_routes(origin, destination)")
+    .select(
+      "id, waybill_no, route_id, departure_id, sender_name, sender_phone, receiver_name, receiver_phone, description, weight_kg, fee, method, status, sold_at, loaded_at, arrived_at, collected_at, cancelled_at, received_by, collected_by, collected_to, photo_path, tr_routes(origin, destination)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
-  const r = data as unknown as {
-    id: string; waybill_no: number; route_id: string; sender_name: string; sender_phone: string | null; receiver_name: string; receiver_phone: string;
-    description: string; weight_kg: number | null; fee: number; method: string; status: ParcelStatus; sold_at: string; arrived_at: string | null; tr_routes: { origin: string; destination: string };
-  };
+  const r = data;
+  // Names and the bus only explain the steps; the parcel shows without them too.
+  const [people, bus] = await Promise.all([
+    supabase.from("profiles").select("user_id, full_name").in("user_id", [r.received_by, r.collected_by].filter((v): v is string => v !== null)),
+    r.departure_id ? supabase.from("tr_departures").select("tr_vehicles(plate)").eq("id", r.departure_id).maybeSingle() : null,
+  ]);
+  const names = new Map((people.data ?? []).map((p) => [p.user_id, p.full_name]));
   return {
-    id: r.id, waybillNo: r.waybill_no, routeId: r.route_id, origin: r.tr_routes.origin, destination: r.tr_routes.destination,
+    id: r.id, waybillNo: r.waybill_no, routeId: r.route_id, origin: r.tr_routes?.origin ?? "", destination: r.tr_routes?.destination ?? "",
     senderName: r.sender_name, senderPhone: r.sender_phone, receiverName: r.receiver_name, receiverPhone: r.receiver_phone,
-    description: r.description, weight: r.weight_kg, fee: r.fee, method: r.method, status: r.status, soldAt: r.sold_at, arrivedAt: r.arrived_at,
+    description: r.description, weight: r.weight_kg, fee: r.fee, method: r.method as ParcelSlipDTO["method"], status: r.status as ParcelStatus,
+    soldAt: r.sold_at, loadedAt: r.loaded_at, arrivedAt: r.arrived_at, collectedAt: r.collected_at, cancelledAt: r.cancelled_at,
+    bus: bus?.data?.tr_vehicles?.plate ?? null, receivedBy: names.get(r.received_by) ?? null, photoPath: r.photo_path,
+    collectedTo: r.collected_to, collectedBy: r.collected_by ? (names.get(r.collected_by) ?? null) : null,
   };
+}
+
+/** A link to the photo that works for an hour: long enough to compare it at the counter. */
+export async function parcelPhotoUrl(path: string | null): Promise<string | null> {
+  if (!path) return null;
+  const supabase = await db();
+  const { data } = await supabase.storage.from(PARCEL_BUCKET).createSignedUrl(path, 3600);
+  return data?.signedUrl ?? null;
+}
+
+export async function collectParcel(parcel: string, to: string): Promise<Result> {
+  const supabase = await db();
+  const { error } = await supabase.rpc("tr_collect_parcel", { p_parcel: parcel, p_to: to });
+  return error ? failure(error.message) : { ok: true, data: undefined };
 }
 
 export async function registerParcel(input: {
