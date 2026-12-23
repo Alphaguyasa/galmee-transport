@@ -48,6 +48,10 @@ export const vehicleSchema = z.object({
   seats: z.coerce.number().int().min(4).max(80),
 });
 export const driverSchema = z.object({ name: z.string().trim().min(2).max(120), phone: optionalPhone });
+export const routeEditSchema = routeSchema.extend({ id: uuid });
+export const vehicleEditSchema = vehicleSchema.extend({ id: uuid });
+export const driverEditSchema = driverSchema.extend({ id: uuid });
+export const setupActiveSchema = z.object({ id: uuid, kind: z.enum(["route", "vehicle", "driver"]), active: z.enum(["true", "false"]) });
 export const departureSchema = z.object({
   route: uuid,
   vehicle: uuid,

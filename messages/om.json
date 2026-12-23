@@ -214,7 +214,16 @@
     "phone": "Bilbila (dirqama miti)",
     "addDriver": "Konkolaachisaa dabali",
     "saved": "Olkaa'ameera.",
-    "staffLink": "Hojjettoota fi affeerraa"
+    "staffLink": "Hojjettoota fi affeerraa",
+    "change": "Jijjiiri",
+    "save": "Olkaa'i",
+    "notUsed": "amma hojii irra hin jiru",
+    "useAgain": "Irra deebi'ii fayyadami",
+    "stop_route": "Daandii kana fayyadamuu dhaabi",
+    "stop_vehicle": "Awtobusii kana fayyadamuu dhaabi",
+    "stop_driver": "Konkolaachisaan kun nu waliin hin hojjetu",
+    "fareHint": "Gatiin haaraan ka'umsa ammaan booda karoorfattuuf hojjeta. Kan gabatee irra jiran gatii isaanii qabatu.",
+    "seatsHint": "Baay'inni teessoo haaraan ka'umsa ammaan booda karoorfattuuf hojjeta."
   },
   "parcels": {
     "title": "Fe'umsa",

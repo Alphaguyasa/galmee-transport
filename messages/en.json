@@ -214,7 +214,16 @@
     "phone": "Phone (optional)",
     "addDriver": "Add driver",
     "saved": "Saved.",
-    "staffLink": "Staff and invites"
+    "staffLink": "Staff and invites",
+    "change": "Change",
+    "save": "Save",
+    "notUsed": "not used now",
+    "useAgain": "Use again",
+    "stop_route": "Stop using this route",
+    "stop_vehicle": "Stop using this bus",
+    "stop_driver": "This driver no longer drives for us",
+    "fareHint": "A new fare counts for departures you plan from now on. Those already on the board keep theirs.",
+    "seatsHint": "A new number of seats counts for departures you plan from now on."
   },
   "parcels": {
     "title": "Parcels",

@@ -296,6 +296,33 @@ function insertFailure(error: { code?: string; message?: string }, duplicate: st
   return failure(error.message);
 }
 
+/** RLS hides a row from someone who may not change it, so "no row changed" is an answer too. */
+const changed = (r: { data: unknown; error: { code?: string; message?: string } | null }, duplicate: string): Result =>
+  r.error ? insertFailure(r.error, duplicate) : r.data ? { ok: true, data: undefined } : { ok: false, error: "not_allowed" };
+
+/** A new fare counts for departures planned from now on; those already on the board keep theirs. */
+export async function updateRoute({ id, ...input }: { id: string; origin: string; destination: string; fare: number }): Promise<Result> {
+  const supabase = await db();
+  return changed(await supabase.from("tr_routes").update(input).eq("id", id).select("id").maybeSingle(), "route_exists");
+}
+
+export async function updateVehicle(input: { id: string; plate: string; name: string; seats: number }): Promise<Result> {
+  const supabase = await db();
+  return changed(await supabase.from("tr_vehicles").update({ plate: input.plate, name: input.name || null, seats: input.seats }).eq("id", input.id).select("id").maybeSingle(), "plate_taken");
+}
+
+export async function updateDriver(input: { id: string; name: string; phone: string }): Promise<Result> {
+  const supabase = await db();
+  return changed(await supabase.from("tr_drivers").update({ name: input.name, phone: input.phone || null }).eq("id", input.id).select("id").maybeSingle(), "driver_exists");
+}
+
+/** A route, bus or driver no longer used is not offered for new departures; everything recorded with it stays. */
+export async function setSetupActive(kind: "route" | "vehicle" | "driver", id: string, active: boolean): Promise<Result> {
+  const supabase = await db();
+  const table = ({ route: "tr_routes", vehicle: "tr_vehicles", driver: "tr_drivers" } as const)[kind];
+  return changed(await supabase.from(table).update({ active }).eq("id", id).select("id").maybeSingle(), "generic");
+}
+
 export async function addRoute(input: { origin: string; destination: string; fare: number }): Promise<Result> {
   const supabase = await db();
   const { error } = await supabase.from("tr_routes").insert(input);

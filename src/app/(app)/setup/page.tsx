@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, FileUp, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { addDriverAction, addRouteAction, addVehicleAction } from "@/actions/transport";
+import { setSetupActiveAction, updateDriverAction, updateRouteAction, updateVehicleAction } from "@/actions/setup";
+import { addDriverAction, addRouteAction, addVehicleAction, type ActionState } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,12 +12,59 @@ import { formatBirr } from "@/lib/money";
 import { listSetup } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
-function Field({ name, label, required = false, inputMode, type }: { name: string; label: string; required?: boolean; inputMode?: "decimal" | "tel" | "numeric"; type?: string }) {
+type FieldProps = { name: string; label: string; /** Set when the page has the field more than once. */ id?: string; required?: boolean; inputMode?: "decimal" | "tel" | "numeric"; type?: string; defaultValue?: string | number };
+
+function Field({ name, label, id = name, required = false, inputMode, type, defaultValue }: FieldProps) {
   return (
     <div className="grid gap-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} required={required} inputMode={inputMode} type={type} autoComplete="off" />
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} name={name} required={required} inputMode={inputMode} type={type} defaultValue={defaultValue} autoComplete="off" />
     </div>
+  );
+}
+
+type RowProps = {
+  id: string;
+  kind: "route" | "vehicle" | "driver";
+  active: boolean;
+  title: string;
+  figure: string;
+  action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
+  hint?: string;
+  children: React.ReactNode;
+};
+
+/** One line of the setup lists; it opens to change it or to stop using it. */
+async function SetupRow({ id, kind, active, title, figure, action, hint, children }: RowProps) {
+  const t = await getTranslations("setup");
+  return (
+    <li className="border-b">
+      <details>
+        <summary className="flex min-h-12 cursor-pointer flex-wrap items-baseline justify-between gap-x-3 py-3">
+          <span className={`min-w-0 break-words ${active ? "" : "text-muted-foreground"}`}>
+            {title}
+            {active ? "" : ` · ${t("notUsed")}`}
+          </span>
+          <span className="num flex items-baseline gap-3 text-sm">
+            <span className="text-muted-foreground">{figure}</span>
+            <span className="text-primary underline underline-offset-4">{t("change")}</span>
+          </span>
+        </summary>
+        <div className="mb-3 grid gap-3 rounded-md border bg-card p-3">
+          {/* The new values make a fresh form, so it never shows what was there before. */}
+          <ActionForm key={`${title} ${figure}`} action={action} submitLabel={t("save")} doneLabel={t("saved")}>
+            <input type="hidden" name="id" value={id} />
+            {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
+            {children}
+          </ActionForm>
+          <ActionForm action={setSetupActiveAction} submitLabel={active ? t(`stop_${kind}`) : t("useAgain")} variant="outline">
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="kind" value={kind} />
+            <input type="hidden" name="active" value={String(!active)} />
+          </ActionForm>
+        </div>
+      </details>
+    </li>
   );
 }
 
@@ -41,11 +89,15 @@ export default async function SetupPage() {
       <section className="grid gap-3">
         <h2 className="text-xl font-bold">{t("routes")}</h2>
         {routes.length === 0 ? <p className="text-muted-foreground">{t("noRoutes")}</p> : (
-          <ul>{routes.map((r) => (
-            <li key={r.id} className="num flex items-baseline justify-between gap-2 border-b py-2">
-              <span>{r.origin} → {r.destination}</span><span>{formatBirr(r.fare, locale)}</span>
-            </li>
-          ))}</ul>
+          <ul>
+            {routes.map((r) => (
+              <SetupRow key={r.id} id={r.id} kind="route" active={r.active} title={`${r.origin} → ${r.destination}`} figure={formatBirr(r.fare, locale)} action={updateRouteAction} hint={t("fareHint")}>
+                <Field id={`fare-${r.id}`} name="fare" label={t("fare")} required inputMode="decimal" defaultValue={r.fare} />
+                <Field id={`origin-${r.id}`} name="origin" label={t("origin")} required defaultValue={r.origin} />
+                <Field id={`destination-${r.id}`} name="destination" label={t("destination")} required defaultValue={r.destination} />
+              </SetupRow>
+            ))}
+          </ul>
         )}
         <ActionForm action={addRouteAction} submitLabel={t("addRoute")} doneLabel={t("saved")}>
           <Field name="origin" label={t("origin")} required />
@@ -56,11 +108,15 @@ export default async function SetupPage() {
       <section className="grid gap-3">
         <h2 className="text-xl font-bold">{t("vehicles")}</h2>
         {vehicles.length === 0 ? <p className="text-muted-foreground">{t("noVehicles")}</p> : (
-          <ul>{vehicles.map((v) => (
-            <li key={v.id} className="num flex items-baseline justify-between gap-2 border-b py-2">
-              <span>{v.name ?? v.plate}</span><span className="text-sm text-muted-foreground">{v.plate} · {t("seatsCount", { seats: v.seats })}</span>
-            </li>
-          ))}</ul>
+          <ul>
+            {vehicles.map((v) => (
+              <SetupRow key={v.id} id={v.id} kind="vehicle" active={v.active} title={v.name ? `${v.name} · ${v.plate}` : v.plate} figure={t("seatsCount", { seats: v.seats })} action={updateVehicleAction} hint={t("seatsHint")}>
+                <Field id={`plate-${v.id}`} name="plate" label={t("plate")} required defaultValue={v.plate} />
+                <Field id={`name-${v.id}`} name="name" label={t("vehicleName")} defaultValue={v.name ?? ""} />
+                <Field id={`seats-${v.id}`} name="seats" label={t("seats")} required inputMode="numeric" defaultValue={v.seats} />
+              </SetupRow>
+            ))}
+          </ul>
         )}
         <ActionForm action={addVehicleAction} submitLabel={t("addVehicle")} doneLabel={t("saved")}>
           <Field name="plate" label={t("plate")} required />
@@ -71,14 +127,17 @@ export default async function SetupPage() {
       <section className="grid gap-3">
         <h2 className="text-xl font-bold">{t("drivers")}</h2>
         {drivers.length === 0 ? <p className="text-muted-foreground">{t("noDrivers")}</p> : (
-          <ul>{drivers.map((d) => (
-            <li key={d.id} className="num flex items-baseline justify-between gap-2 border-b py-2">
-              <span>{d.name}</span><span className="text-sm text-muted-foreground">{d.phone ?? ""}</span>
-            </li>
-          ))}</ul>
+          <ul>
+            {drivers.map((d) => (
+              <SetupRow key={d.id} id={d.id} kind="driver" active={d.active} title={d.name} figure={d.phone ?? ""} action={updateDriverAction}>
+                <Field id={`driver-${d.id}`} name="name" label={t("driverName")} required defaultValue={d.name} />
+                <Field id={`phone-${d.id}`} name="phone" label={t("phone")} type="tel" inputMode="tel" defaultValue={d.phone ?? ""} />
+              </SetupRow>
+            ))}
+          </ul>
         )}
         <ActionForm action={addDriverAction} submitLabel={t("addDriver")} doneLabel={t("saved")}>
-          <Field name="name" label={t("driverName")} required />
+          <Field id="driver-name" name="name" label={t("driverName")} required />
           <Field name="phone" label={t("phone")} type="tel" inputMode="tel" />
         </ActionForm>
       </section>
