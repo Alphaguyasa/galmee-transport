@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import type { FormState } from "@/actions/auth";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,7 +36,7 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState(steady(action), undefined);
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <KeptForm action={formAction} className="grid gap-4">
       {Object.entries(hidden ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
@@ -73,6 +74,6 @@ export function AuthForm({
       <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
         {submitLabel}
       </Button>
-    </form>
+    </KeptForm>
   );
 }
