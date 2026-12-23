@@ -24,7 +24,7 @@ export function MoneySummaryCard({
 }: {
   label: string;
   figure: string;
-  sub?: string;
+  sub?: React.ReactNode;
   tone?: keyof typeof TONES;
   size?: "lg" | "md";
   href?: string;

@@ -271,4 +271,24 @@ describe("read-only business (queue closed)", () => {
     expect(seen).toEqual(["c-1", "c-2"]);
     expect(await q.counts()).toEqual({ pending: 0, dead: 0 });
   });
+
+  it("keeps a waiting entry when the server says locked before this phone knows it, and asks only once", async () => {
+    const answer = { v: { data: null, error: { message: "locked", code: "P0001" }, status: 400 } as RpcResult };
+    const online = { v: false };
+    const { engine, seen } = setup(() => answer.v, online, { v: false });
+    await engine.callOrQueue("record_sale", {});
+    await engine.callOrQueue("record_repayment", {});
+    online.v = true;
+    expect(await engine.replayNow()).toEqual({ synced: 0, dead: 0, held: true });
+    expect(seen).toEqual(["c-1"]);
+    expect(await q.counts()).toEqual({ pending: 2, dead: 0 });
+    answer.v = ok();
+    expect(await engine.replayNow()).toMatchObject({ synced: 2, dead: 0 });
+  });
+
+  it("tells the till at once when a direct call is refused as locked", async () => {
+    const { engine } = setup(() => ({ data: null, error: { message: "locked" }, status: 400 }), { v: true }, { v: false });
+    expect(await engine.callOrQueue("record_sale", {})).toMatchObject({ status: "rejected", error: { message: "locked" } });
+    expect(await q.counts()).toEqual({ pending: 0, dead: 0 });
+  });
 });

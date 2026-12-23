@@ -38,6 +38,14 @@ export function classify(res: RpcResult): Outcome {
   return "rejected";
 }
 
+/**
+ * The server refused because the business may not record right now (`locked`: the subscription is not paid,
+ * `paused`: Galmee holds it). That says nothing about the entry: it must wait, not go to the dead letters.
+ */
+export function isWriteHold(res: RpcResult): boolean {
+  return Boolean(res.error) && /^(locked|paused)$/.test(res.error?.message.trim() ?? "");
+}
+
 export type CallResult =
   | { status: "ok"; client_ref: string; data: unknown }
   | { status: "queued"; client_ref: string }
@@ -141,6 +149,11 @@ export function createSyncEngine({
         }
         const res = await attempt(entry.rpc, entry.args);
         outcome = classify(res);
+        if (isWriteHold(res)) {
+          // Kept in place without asking again this cycle; it goes once the business may record.
+          outcome = "retryable";
+          break;
+        }
         if (outcome === "ok") {
           await queue.remove(entry.seq);
           report.synced++;
