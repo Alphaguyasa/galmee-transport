@@ -140,3 +140,10 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] Every screen a person opened by tapping also opens without a network, with its scripts, and so do today's departures, even if nobody opened them; until now only a screen loaded whole was kept, so a tapped one could answer "no internet" during a power cut
 - [x] Log out removes the kept screens from the phone, also those of anyone who was logged in there before, and waits until everything recorded without a network is sent, so it never goes out under the next person's name
 - [x] A broken connection never throws away what was typed in a form: the text stays, and the screen says whether it was sent or may already be saved
+
+## M-station: passengers and receivers on the phone
+
+- [x] Tell every passenger of a departure that the bus is late, boarding or not going: one message per phone with the new time, opened in the SMS app of the office phone; the list remembers who was told
+- [x] The receivers of parcels that arrived, and a second message for parcels still here after three days
+- [x] The change to give back when a ticket is paid in cash
+- [x] A form that is refused keeps what was typed; a second parcel, standby place or payment from a page kept on the phone is never taken for the first one, and a fuel fill entered on a kept page gets today's date

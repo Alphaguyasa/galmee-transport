@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -23,7 +22,6 @@ export default async function NewCharterPage() {
       <h1 className="text-2xl font-bold">{t("new")}</h1>
       <p className="text-sm text-muted-foreground">{t("newHint")}</p>
       <ActionForm action={saveCharterAction} submitLabel={t("save")}>
-        <input type="hidden" name="clientRef" value={randomUUID()} />
         <CharterFields charter={null} setup={setup} today={addisToday()} />
       </ActionForm>
     </div>

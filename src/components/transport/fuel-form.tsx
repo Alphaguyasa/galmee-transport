@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
@@ -8,6 +8,7 @@ import { logFuelAction, type FuelState } from "@/actions/fuel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { addisToday } from "@/lib/day";
 import { fuelVerdict, pctAbove, suggestCost } from "@/lib/fuel";
 import { getOffline } from "@/lib/offline";
 import { transportErrorKey } from "@/lib/transport-errors";
@@ -36,6 +37,8 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
   const [costTyped, setCostTyped] = useState(false);
   const [round, setRound] = useState(0);
   const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
+  // A page kept on the phone still carries the day it was made; the fill is of the phone's today.
+  const now = useSyncExternalStore(() => () => {}, addisToday, () => today);
   const last = buses.find((b) => b.id === busId)?.last ?? null;
 
   const offer = (l: string, bus: string) => {
@@ -77,7 +80,15 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
   const above = state?.verdict?.flagged ? pctAbove(state.verdict.rate, state.verdict.usual) : null;
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      className="grid gap-4"
+      onSubmit={(e) => {
+        // Not `action={...}`: React would empty the odometer and the note after a refused fill.
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+    >
       <input type="hidden" name="clientRef" value={clientRef} />
       <div className="grid gap-2">
         <Label htmlFor="bus">{t("bus")}</Label>
@@ -151,7 +162,7 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
             ))}
           </datalist>
         </div>
-        <DateField name="day" label={t("day")} defaultValue={today} min={minDay} />
+        <DateField key={now} name="day" label={t("day")} defaultValue={now} min={minDay} />
         <div className="grid gap-2">
           <Label htmlFor="note">{t("note")}</Label>
           <Input id="note" name="note" maxLength={120} autoComplete="off" />

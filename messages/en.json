@@ -959,5 +959,31 @@
     "confirmed": "Confirmed",
     "done": "Done",
     "cancelled": "Cancelled"
+  },
+  "tell": {
+    "open": "Tell the passengers",
+    "title": "Tell the passengers",
+    "what": "What happened",
+    "passengers": "Passengers",
+    "choice": {
+      "late": "{minutes, plural, =15 {15 minutes late} =30 {30 minutes late} =60 {1 hour late} other {2 hours late}}",
+      "boarding": "Boarding now",
+      "off": "Not going today"
+    },
+    "text": {
+      "late": "{office}: the bus {from} → {to} on {date} is late. It leaves at {time} instead of {planned}. Your ticket stays valid. We are sorry.",
+      "boarding": "{office}: the bus {from} → {to} is boarding now, bus {bus}. It leaves at {time}. Please come to the station.",
+      "off": "{office}: we are sorry, the bus {from} → {to} on {date} at {planned} does not go. Please come to the office with your ticket: you get another seat or your money back."
+    }
+  },
+  "parcelMessages": {
+    "link": "Messages to the receivers",
+    "title": "Parcels: messages to send",
+    "empty": "No parcel is waiting to be fetched.",
+    "arrived": "Arrived",
+    "still": "Still here after 3 days",
+    "waybill": "Waybill {no}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "againText": "{office}: Hello {name}, your parcel, waybill {no}, has been waiting here for {days} days. Please come and fetch it with your ID."
   }
 }

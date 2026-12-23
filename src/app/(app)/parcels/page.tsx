@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { MessageSquareText, PackageCheck } from "lucide-react";
-import { randomUUID } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { registerParcelAction, setParcelStatusAction } from "@/actions/transport";
@@ -27,9 +26,9 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
   const query = queryParam.safeParse(q ?? "").data ?? "";
   const waitingOnly = waiting === "1" && !query;
   const today = addisToday();
-  const [t, tMethods, tStatus, tWaybill, { routes }, { parcels, more }, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive, tWait] = await Promise.all([
+  const [t, tMethods, tStatus, tWaybill, { routes }, { parcels, more }, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive, tWait, tMsg] = await Promise.all([
     getTranslations("parcels"), getTranslations("methods"), getTranslations("parcelStatus"), getTranslations("waybill"),
-    listSetup(), listParcels(query, { waitingOnly, all: all === "1" }), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"), getTranslations("parcelWaiting"),
+    listSetup(), listParcels(query, { waitingOnly, all: all === "1" }), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"), getTranslations("parcelWaiting"), getTranslations("parcelMessages"),
   ]);
   const open = [...todayBoard, ...tomorrowBoard].filter((d) => d.status === "scheduled" || d.status === "boarding");
   const canManage = profile.role !== "staff";
@@ -56,6 +55,12 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
             {tWait("waiting")}
           </Link>
         </nav>
+      ) : null}
+      {waitingOnly && parcels.length > 0 ? (
+        <Link href="/parcels/messages" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 justify-self-start bg-card whitespace-normal")}>
+          <MessageSquareText aria-hidden />
+          {tMsg("link")}
+        </Link>
       ) : null}
       {waitingOnly && parcels.length > 0 ? <p className="text-sm text-muted-foreground">{tWait("hint", { count: parcels.length, days: WAIT_FLAG_DAYS })}</p> : null}
 
@@ -141,7 +146,6 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
         <h2 className="text-xl font-bold">{t("register")}</h2>
         {routes.length === 0 ? <p className="text-muted-foreground">{t("needRoutes")}</p> : (
           <ActionForm action={registerParcelAction} offline="parcel" submitLabel={t("registerAction")} doneLabel={t("registered")}>
-            <input type="hidden" name="clientRef" value={randomUUID()} />
             <SelectField name="route" label={t("route")} options={routes.filter((r) => r.active).map((r) => ({ value: r.id, label: `${r.origin} → ${r.destination}` }))} />
             <div className="grid gap-2"><Label htmlFor="senderName">{t("senderName")}</Label><Input id="senderName" name="senderName" required autoComplete="off" /></div>
             <div className="grid gap-2"><Label htmlFor="senderPhone">{t("senderPhone")}</Label><Input id="senderPhone" name="senderPhone" type="tel" inputMode="tel" autoComplete="off" /></div>

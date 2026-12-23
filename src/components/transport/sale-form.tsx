@@ -4,6 +4,7 @@ import { startTransition, useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { sellTicketAction } from "@/actions/transport";
+import { CashGiven } from "@/components/galmee/cash-given";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ export function SaleForm({ departure, seats, taken, canOnboard, fare }: { depart
   const [{ queue, engine }] = useState(getOffline);
   const waiting = queuedSeats(useQueueEntries(queue, engine, true), departure);
   const [chosen, setChosen] = useState<readonly number[]>([]);
+  const [method, setMethod] = useState("cash");
   const refs = useRef(new Map<number, string>());
   const form = useRef<HTMLFormElement>(null);
   const takenSet = new Set(taken);
@@ -94,6 +96,11 @@ export function SaleForm({ departure, seats, taken, canOnboard, fare }: { depart
   return (
     <form
       ref={form}
+      onChange={(e) => {
+        const field = e.target as EventTarget & { name?: string; value?: string };
+        if (field.name === "method") setMethod(field.value ?? "cash");
+      }}
+      onReset={() => setMethod("cash")}
       className="grid gap-4 pb-16 md:pb-0"
       onSubmit={(e) => {
         // Not `action={...}`: React would empty the name and phone after a refused seat.
@@ -149,6 +156,7 @@ export function SaleForm({ departure, seats, taken, canOnboard, fare }: { depart
           options={[{ value: "office", label: t("office") }, { value: "onboard", label: t("onboard") }]}
         />
       </div>
+      {method === "cash" && pick.length > 0 && fare > 0 ? <CashGiven key={pick.length} total={Math.round(fare * 100) * pick.length / 100} lang={locale} birr={(n) => formatBirr(n, locale)} /> : null}
       {pick.length > 1 ? <p className="text-sm text-muted-foreground">{t("manyHint")}</p> : null}
       {state?.sold?.length || state?.saved?.length ? (
         <div role="status" className="grid gap-1 rounded-md bg-band p-3 text-sm">

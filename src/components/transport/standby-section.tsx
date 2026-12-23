@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { refundStandbyAction, seatStandbyAction, sellStandbyAction } from "@/actions/boarding";
@@ -91,7 +90,6 @@ export async function StandbySection({
           <p className="pt-3 text-sm text-muted-foreground">{t("sellHint")}</p>
           <ActionForm key={waiting.length} action={sellStandbyAction} submitLabel={t("sell")} className="grid gap-3 pt-3">
             <input type="hidden" name="departure" value={departure} />
-            <input type="hidden" name="clientRef" value={randomUUID()} />
             <div className="grid gap-2">
               <Label htmlFor="standby-phone">{t("phone")}</Label>
               <Input id="standby-phone" name="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="0911 234 567" />

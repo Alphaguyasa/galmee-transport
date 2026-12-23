@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeftRight, CircleCheck, ClipboardList, Printer, ReceiptText, ScanLine } from "lucide-react";
+import { ArrowLeftRight, CircleCheck, ClipboardList, MessageSquareText, Printer, ReceiptText, ScanLine } from "lucide-react";
 import { z } from "zod";
 import { loadAllParcelsAction, setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
@@ -36,8 +36,8 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   if (!z.string().uuid().safeParse(id).success) notFound();
   const soldSeats = parseSeats(sold);
   const placeNo = z.coerce.number().int().min(1).max(99).safeParse(place).data;
-  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, changes, tChange, tMove] = await Promise.all([
-    getDeparture(id), listWaiting(id), getTranslations("sale"), getTranslations("standby"), getTranslations("check"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"),
+  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, tTell, changes, tChange, tMove] = await Promise.all([
+    getDeparture(id), listWaiting(id), getTranslations("sale"), getTranslations("standby"), getTranslations("check"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"), getTranslations("tell"),
     // Null while the database does not know changes: then neither is offered.
     listChanges(id).catch(() => null), getTranslations("changeDeparture"), getTranslations("moveTicket"),
   ]);
@@ -164,6 +164,12 @@ export default async function DeparturePage({ params, searchParams }: { params: 
                 <ClipboardList aria-hidden />
                 {tManifest("open")}
               </Link>
+              {d.status !== "arrived" && d.status !== "cancelled" ? (
+                <Link href={`/departures/${d.id}/tell`} prefetch={false} className={buttonVariants({ variant: "outline" })}>
+                  <MessageSquareText aria-hidden />
+                  {tTell("open")}
+                </Link>
+              ) : null}
               <Link href={`/departures/${d.id}/settlement`} className={buttonVariants({ variant: "outline" })}>
                 <ReceiptText aria-hidden />
                 {tSettle("open")}

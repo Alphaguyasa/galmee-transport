@@ -959,5 +959,31 @@
     "confirmed": "Mirkanaa'eera",
     "done": "Xumurameera",
     "cancelled": "Haqameera"
+  },
+  "tell": {
+    "open": "Imaltootatti himi",
+    "title": "Imaltootatti himi",
+    "what": "Maaltu ta'e",
+    "passengers": "Imaltoota",
+    "choice": {
+      "late": "{minutes, plural, =15 {Daqiiqaa 15 barfate} =30 {Daqiiqaa 30 barfate} =60 {Sa'aatii 1 barfate} other {Sa'aatii 2 barfate}}",
+      "boarding": "Amma fe'aa jira",
+      "off": "Har'a hin deemu"
+    },
+    "text": {
+      "late": "{office}: awtobisiin {from} → {to} kan {date} barfateera. Bakka {planned}, {time} ka'a. Tikeetiin keessan ni hojjeta. Dhiifama.",
+      "boarding": "{office}: awtobisiin {from} → {to}, {bus}, amma fe'aa jira. {time} ka'a. Maaloo gara buufataa kottaa.",
+      "off": "{office}: dhiifama, awtobisiin {from} → {to} kan {date} {planned} hin deemu. Maaloo tikeetii keessan qabadhaatii gara biiroo kottaa: teessoo biraa ykn maallaqni keessan isiniif deebi'a."
+    }
+  },
+  "parcelMessages": {
+    "link": "Ergaa fudhattootaaf",
+    "title": "Meeshaalee: ergaawwan ergaman",
+    "empty": "Meeshaan fudhatamuuf eeggatu hin jiru.",
+    "arrived": "Kan ga'an",
+    "still": "Guyyaa 3 booda ammas as jiru",
+    "waybill": "Meeshaa lak. {no}",
+    "days": "guyyaa {count}",
+    "againText": "{office}: Akkam {name}, meeshaan keessan (Meeshaa lak. {no}) guyyaa {days} as isin eeggateera. Maaloo waraqaa eenyummaa qabadhaatii dhuftanii fudhadhaa."
   }
 }

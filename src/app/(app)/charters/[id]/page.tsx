@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Printer } from "lucide-react";
@@ -147,7 +146,6 @@ export default async function CharterPage({ params }: { params: Promise<{ id: st
         {c.status !== "cancelled" && c.balance > 0 ? (
           <ActionForm key={c.paid} action={payCharterAction} submitLabel={t("pay")} className={`grid gap-3 ${box} p-4`}>
             <input type="hidden" name="charter" value={c.id} />
-            <input type="hidden" name="clientRef" value={randomUUID()} />
             <div className="grid grid-cols-2 gap-3">
               <div className="grid content-start gap-2">
                 <Label htmlFor="amount">{t("amount")}</Label>

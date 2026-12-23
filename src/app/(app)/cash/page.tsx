@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -113,7 +112,6 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                   <ActionForm key={r.handed} action={recordHandoverAction} offline="handover" submitLabel={t("record")} doneLabel={t("recorded")} variant="outline" className="grid grid-cols-[1fr_auto] items-center gap-2">
                     <input type="hidden" name="day" value={day} />
                     <input type="hidden" name="kind" value={r.kind} />
-                    <input type="hidden" name="clientRef" value={randomUUID()} />
                     <input type="hidden" name="subject" value={r.sellerId ?? r.vehicleId ?? ""} />
                     <Input name="amount" inputMode="decimal" required defaultValue={r.short > 0 ? String(r.short) : ""} aria-label={t("amount")} autoComplete="off" />
                   </ActionForm>

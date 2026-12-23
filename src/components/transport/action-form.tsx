@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/actions/transport";
@@ -30,7 +30,7 @@ export function ActionForm({
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   submitLabel: string;
   doneLabel?: string;
-  /** Which queueable form this is; the form must carry a `clientRef` field. */
+  /** Which queueable form this is. */
   offline?: OfflineForm;
   variant?: "default" | "outline" | "destructive";
   className?: string;
@@ -39,16 +39,21 @@ export function ActionForm({
   const t = useTranslations("errors");
   const tCommon = useTranslations("common");
   const router = useRouter();
-  // A fresh ref per submission, kept here so a second entry made offline is not taken for a repeat of the first.
-  const [clientRef, setClientRef] = useState(() => (offline ? crypto.randomUUID() : ""));
+  const form = useRef<HTMLFormElement>(null);
+  // Made here and not in the page, a new one after each entry: a page kept on the phone, or a second entry made offline,
+  // must not be taken for a repeat of the first.
+  const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
+  const next = () => setClientRef(crypto.randomUUID());
 
   async function submit(prev: FormState, formData: FormData): Promise<FormState> {
-    if (!offline) return action(prev, formData);
-    formData.set("clientRef", clientRef);
+    if (!offline) {
+      const result = await action(prev, formData);
+      if (result?.done) next();
+      return result;
+    }
     const call = offlineCall(offline, formData);
     if ("error" in call) return { error: call.error };
     const { engine } = getOffline();
-    const next = () => setClientRef(crypto.randomUUID());
     if (navigator.onLine && engine.getState().pending === 0) {
       try {
         const result = await action(prev, formData);
@@ -68,8 +73,20 @@ export function ActionForm({
   }
 
   const [state, formAction, pending] = useActionState(steady(submit), undefined);
+  useEffect(() => {
+    if (state?.done || state?.queued) form.current?.reset();
+  }, [state]);
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    // Not `action={...}`: React would empty the form after a refused save (a wrong phone, a seat that is gone).
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    formData.set("clientRef", clientRef);
+    startTransition(() => formAction(formData));
+  }
+
   return (
-    <form action={formAction} className={className ?? "grid gap-3"}>
+    <form ref={form} onSubmit={onSubmit} className={className ?? "grid gap-3"}>
       {children}
       {state?.error ? (
         <p role="alert" className="text-sm text-destructive">
