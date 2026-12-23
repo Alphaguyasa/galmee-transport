@@ -43,6 +43,8 @@ export type KeeperOptions = {
   // Screens never fetched a second time because opening them is recorded (a patient's card), with everything under
   // them. A star stands for one part of the path: "/patients/*", "/visits/*/certificate".
   skip?: readonly string[];
+  /** For an app whose offline screen must be fresher than the usual ten minutes. */
+  againMs?: number;
   target?: () => Messenger | null;
   now?: () => number;
   isOnline?: () => boolean;
@@ -54,6 +56,7 @@ export type KeeperOptions = {
 export function createPageKeeper({
   always,
   skip = [],
+  againMs = KEEP_AGAIN_MS,
   target = worker,
   now = Date.now,
   isOnline = () => navigator.onLine,
@@ -68,7 +71,7 @@ export function createPageKeeper({
       const wanted = savesData() ? always : [current, ...always];
       const paths = [...new Set(wanted)].filter((p) => {
         const last = keptAt.get(p);
-        return isKeepable(p) && !skip.some((s) => isUnder(p, s)) && (last === undefined || now() - last >= KEEP_AGAIN_MS);
+        return isKeepable(p) && !skip.some((s) => isUnder(p, s)) && (last === undefined || now() - last >= againMs);
       });
       if (paths.length === 0) return [];
       to.postMessage({ type: "keep-pages", paths });

@@ -5,10 +5,12 @@
  *   kept with its scripts, because moving around by tapping links never loads a whole page.
  * - "forget-pages" message (log out, another person's login): every kept page is removed.
  * - Supabase/API calls are never cached here; offline writes go through the offline queue.
- * Only the header and PRECACHE_PAGES differ between the Galmee apps.
+ * Only the header, PRECACHE_PAGES and FOLLOW differ between the Galmee apps.
  */
-/** Pages that must open without a network from the first visit on. */
+/** Pages that must open without a network from the first visit on; the first one is the "no internet" page. */
 const PRECACHE_PAGES = ["/offline"];
+/** Kept screens whose listed records are kept too: { "/": { under: "/jobs/", limit: 12 } }; `also` adds pages under each. */
+const FOLLOW = { "/": { under: "/departures/", limit: 12 } };
 
 const VERSION = "v2";
 const SHELL_CACHE = `galmee-shell-${VERSION}`;
@@ -16,6 +18,8 @@ const PAGE_CACHE = `galmee-pages-${VERSION}`;
 const PRECACHE = [...PRECACHE_PAGES, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 /** Oldest kept screens make room for new ones. */
 const MAX_PAGES = 80;
+/** A record page that was only listed, not opened, is fetched again after an hour at the earliest. */
+const FOLLOW_AGAIN_MS = 60 * 60 * 1000;
 const ASSET_RE = /\/_next\/static\/[^"'()\s?#\\]+/g;
 
 /** Raised on every "forget": a page fetched before it must not be stored after it. */
@@ -57,6 +61,21 @@ async function storePage(key, res, startedAt) {
 
 const isPage = (res) => res.ok && !res.redirected && (res.headers.get("content-type") || "").includes("text/html");
 
+/** The records listed on a kept screen (today's buses, the cars in the yard), so each opens without having been tapped. */
+async function followLinks(path, html) {
+  const rule = FOLLOW[path];
+  // A phone that saves data gets only the screens themselves.
+  if (!rule || (self.navigator && self.navigator.connection && self.navigator.connection.saveData)) return;
+  const id = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  const found = [...new Set(html.match(new RegExp(`${rule.under}${id}(?![0-9a-f/-])`, "g")) || [])].slice(0, rule.limit);
+  for (const link of found.flatMap((record) => [record, ...(rule.also || []).map((part) => record + part)])) {
+    const had = await (await caches.open(PAGE_CACHE)).match(link, { ignoreVary: true });
+    const at = had ? Date.parse(had.headers.get("date") || "") : NaN;
+    if (Date.now() - at < FOLLOW_AGAIN_MS) continue;
+    await keepPage(link).catch(() => undefined);
+  }
+}
+
 async function keepPage(path) {
   const startedAt = epoch;
   const res = await fetch(path, { credentials: "same-origin" });
@@ -65,6 +84,7 @@ async function keepPage(path) {
   const html = await res.clone().text();
   await storePage(path, res, startedAt);
   await cacheAssets(html);
+  if (startedAt === epoch) await followLinks(path, html);
 }
 
 self.addEventListener("message", (event) => {
@@ -98,7 +118,7 @@ async function offlinePage(request, url) {
   return (
     (await caches.match(request, { ignoreVary: true })) ||
     (url.search ? await caches.match(url.pathname, { cacheName: PAGE_CACHE, ignoreVary: true }) : undefined) ||
-    (await caches.match("/offline")) ||
+    (await caches.match(PRECACHE_PAGES[0])) ||
     Response.error()
   );
 }

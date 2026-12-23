@@ -108,7 +108,7 @@ describe("log out", () => {
 });
 
 /** Runs the app's real public/sw.js with stand-ins for the browser's caches and network. */
-function loadWorker(answer: (path: string) => Promise<Response> | Response) {
+function loadWorker(answer: (path: string) => Promise<Response> | Response, follow = "{}") {
   const origin = "https://app.test";
   const boxes = new Map<string, Map<string, Response>>();
   const keyOf = (r: string | { url: string }) => new URL(typeof r === "string" ? r : r.url, origin).href;
@@ -151,8 +151,9 @@ function loadWorker(answer: (path: string) => Promise<Response> | Response) {
     Response,
     Promise,
     Set,
+    Date,
   });
-  runInContext(readFileSync("public/sw.js", "utf8"), context);
+  runInContext(readFileSync("public/sw.js", "utf8").replace(/^const FOLLOW = [^;]*;$/m, `const FOLLOW = ${follow};`), context);
   const fire = async (type: string, extra: Record<string, unknown>) => {
     const waits: Promise<unknown>[] = [];
     let reply: Promise<Response> | undefined;
@@ -211,6 +212,24 @@ describe("public/sw.js", () => {
     expect(sw.pages()).toEqual([]);
     await sw.message({ type: "keep-pages", paths: ["/"] });
     expect(sw.pages()).toEqual(["/"]);
+  });
+
+  it("also keeps the records listed on a screen, up to the limit, and not again within the hour", async () => {
+    const asked: string[] = [];
+    const id = (n: number) => `/jobs/00000000-0000-4000-8000-00000000000${n}`;
+    const sw = loadWorker(
+      (p) => {
+        asked.push(p);
+        const list = p === "/" ? `<a href="${id(1)}"><a href="${id(2)}/print"><a href="${id(2)}"><a href="${id(1)}"><a href="${id(3)}">` : p;
+        return new Response(list, { headers: { "content-type": "text/html", date: new Date().toUTCString() } });
+      },
+      '{ "/": { under: "/jobs/", limit: 2, also: ["/pay"] } }',
+    );
+    await sw.message({ type: "keep-pages", paths: ["/"] });
+    const kept = ["/", id(1), `${id(1)}/pay`, id(2), `${id(2)}/pay`];
+    expect(sw.pages()).toEqual(kept);
+    await sw.message({ type: "keep-pages", paths: ["/"] });
+    expect(asked).toEqual([...kept, "/"]);
   });
 
   it("makes room by dropping the oldest screens", async () => {
