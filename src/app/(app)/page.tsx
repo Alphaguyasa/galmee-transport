@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Bus, CheckCircle2, Clock, DoorOpen, Fuel, Navigation, TriangleAlert, Tv, XCircle } from "lucide-react";
+import { Bus, BusFront, CheckCircle2, Clock, DoorOpen, Fuel, Navigation, TriangleAlert, Tv, XCircle } from "lucide-react";
 import { copyDeparturesAction } from "@/actions/transport";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListSheet } from "@/components/galmee/list-row";
@@ -15,9 +15,11 @@ import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { hiredTrips, instant } from "@/lib/charters";
 import { formatBirr } from "@/lib/money";
 import { tripClashes, usualMinutes } from "@/lib/trip-clashes";
 import { yesterdayBrief } from "@/lib/yesterday-buses";
+import { hiredBuses, listCharters } from "@/server/dal/charters";
 import { busReportRange, listBoard, listTimedTrips, reconcile } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
@@ -37,6 +39,13 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const locale = (await getLocale()) as Locale;
   const [t, tStatus, tTv, tFuel, tHoliday, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), getTranslations("holidays"), listBoard(day), getSession()]);
   const canManage = profile.role !== "staff";
+  // Hires of whole buses; both answer "none" while the database does not know them.
+  const [charters, hired, tCharters] = await Promise.all([
+    canManage ? listCharters().catch(() => null) : Promise.resolve(null),
+    hiredBuses(day).catch(() => []),
+    getTranslations("charters"),
+  ]);
+  const hiredTripsHere = hiredTrips(departures.map((d) => ({ ...d, departsAt: instant(d.departsAt) })), hired);
   // Owner and manager, on today's board: yesterday per bus. A failing report leaves the section out, never the page.
   // After scheduling the same departure on several days: how many days it went on.
   const count = (raw: string | undefined) => (raw && /^\d{1,2}$/.test(raw) ? Number(raw) : 0);
@@ -79,10 +88,35 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         </p>
       ) : null}
       <DayNav path="/" day={day} />
-      <Link href="/fuel" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 justify-self-start bg-card")}>
-        <Fuel aria-hidden />
-        {tFuel("link")}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/fuel" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 bg-card")}>
+          <Fuel aria-hidden />
+          {tFuel("link")}
+        </Link>
+        {charters !== null ? (
+          <Link href="/charters" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 bg-card")}>
+            <BusFront aria-hidden />
+            {tCharters("link")}
+          </Link>
+        ) : null}
+      </div>
+      {hiredTripsHere.length > 0 ? (
+        <section aria-labelledby="hired-title" className="grid gap-1 rounded-md border border-urgent/40 bg-urgent/10 p-3 text-sm">
+          <h2 id="hired-title" className="flex items-start gap-2 font-semibold">
+            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-urgent" />
+            {tCharters("clash", { count: hiredTripsHere.length })}
+          </h2>
+          <ul className="grid">
+            {hiredTripsHere.map((d) => (
+              <li key={d.id}>
+                <Link href={`/departures/${d.id}`} className="num inline-flex min-h-10 items-center underline underline-offset-4">
+                  {addisTime(d.departsAt)} · {d.destination} · {d.vehicle}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {canManage && day === addisToday() ? <HolidayReminder today={day} locale={locale} label={tHoliday("remind")} /> : null}
       {brief && brief.data.buses.length > 0 ? (
         <details className="rounded-md border bg-card p-3" open={brief.data.shortBuses > 0}>
@@ -173,9 +207,9 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
                     <span className="num text-[1.5625rem] leading-tight font-bold">{addisTime(d.departsAt)}</span>
                     <StatusBadge tone={status.tone} icon={status.icon}>{tStatus(d.status)}</StatusBadge>
                   </div>
-                  <div className="num flex items-baseline justify-between gap-2 text-sm text-muted-foreground">
-                    <span className="min-w-0 truncate">{d.vehicle}{d.driver ? ` · ${d.driver}` : ""}</span>
-                    <span className="shrink-0">{t("seatsSold", { sold: d.sold, seats: d.seats })}{d.checked > 0 ? ` · ${t("checked", { checked: d.checked })}` : ""}</span>
+                  <div className="num flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted-foreground">
+                    <span className="min-w-0 break-words">{d.vehicle}{d.driver ? ` · ${d.driver}` : ""}</span>
+                    <span>{t("seatsSold", { sold: d.sold, seats: d.seats })}{d.checked > 0 ? ` · ${t("checked", { checked: d.checked })}` : ""}</span>
                   </div>
                   <span className="num text-sm font-semibold">{formatBirr(d.fare, locale)}</span>
                 </Link>

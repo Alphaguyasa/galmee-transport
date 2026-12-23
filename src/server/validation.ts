@@ -81,6 +81,26 @@ export const saleSchema = z.object({
   channel: z.enum(["office", "onboard"]),
   clientRef,
 });
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const charterSchema = z.object({
+  charter: z.union([z.literal(""), uuid]),
+  name: z.string().trim().min(2).max(120),
+  phone: phoneSchema,
+  pickup: z.string().trim().min(2).max(120),
+  destination: z.string().trim().min(2).max(120),
+  startDay: daySchema,
+  startTime: clock,
+  endDay: daySchema,
+  endTime: clock,
+  price: money,
+  vehicle: z.union([z.literal(""), uuid]),
+  driver: z.union([z.literal(""), uuid]),
+  note: optional(300),
+  clientRef: z.union([z.literal(""), uuid]),
+});
+export const charterStatusSchema = z.object({ charter: uuid, status: z.enum(["confirmed", "done", "cancelled"]), reason: z.string().trim().max(200) });
+export const charterPaymentSchema = z.object({ charter: uuid, amount: money, method: z.enum(METHODS), clientRef: uuid });
+export const takeBackSchema = z.object({ payment: uuid, reason: z.string().trim().min(3).max(200) });
 export const voidSchema = z.object({ ticket: uuid, departure: uuid, reason: z.string().trim().min(2).max(300) });
 export const departureStatusSchema = z.object({ departure: uuid, status: z.enum(["boarding", "departed", "arrived", "cancelled"]) });
 export const standbySchema = z.object({ departure: uuid, phone: optionalPhone, name: optional(120), method: z.enum(METHODS), clientRef });
