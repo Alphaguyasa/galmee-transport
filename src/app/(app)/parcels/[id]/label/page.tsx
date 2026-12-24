@@ -24,7 +24,7 @@ export default async function ParcelLabelPage({ params }: { params: Promise<{ id
   return (
     <div className="grid max-w-md gap-4">
       <h1 className="text-2xl font-bold print:hidden">{t("labelTitle")}</h1>
-      <div className="receipt-paper receipt-58 mx-0 grid w-[58mm] max-w-full gap-2 border bg-white p-3 text-center text-black print:border-0 print:p-0" data-width={58}>
+      <div className="receipt-paper receipt-58 mx-0 grid w-[58mm] max-w-full gap-2 border bg-white p-3 text-center text-black" data-width={58}>
         <p className="text-xl leading-tight font-bold break-words">{p.destination}</p>
         <p className="text-sm break-words">{t("labelFrom", { from: p.origin })}</p>
         <p className="num border-y-2 border-black py-1 text-4xl leading-tight font-bold">{p.waybillNo}</p>

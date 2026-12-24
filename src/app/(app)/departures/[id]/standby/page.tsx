@@ -32,7 +32,7 @@ export default async function StandbySlipPage({ params, searchParams }: { params
     <div className="grid max-w-md gap-4">
       <PaperLang lang={locale} />
       <ReceiptPreview
-        className="mx-0 print:border-0 print:p-0"
+        className="mx-0"
         tenantName={tenant.name}
         title={t("slipTitle", { number: w.number })}
         dateLabel={formatEthiopianDate(d.departsAt, locale)}

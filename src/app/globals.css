@@ -202,14 +202,42 @@
   }
 }
 
-/* 58 mm thermal receipt: ReceiptPreview prints alone, everything else hides. */
+/* Tickets, waybills, slips and hire papers print edge to edge on the roll (58 or 80 mm): with the margins of the browser
+   a third of a 58 mm ticket is lost. The menu and buttons are `print:hidden` in the app shell. A4 lists keep their margins. */
+@page galmee-roll {
+  margin: 0;
+}
 @media print {
-  body:has(.receipt-58) > *:not(:has(.receipt-58)) {
-    display: none !important;
+  body:has(.receipt-paper) {
+    page: galmee-roll;
+  }
+  .receipt-paper {
+    margin: 0;
+    border: 0;
+    padding: 2mm 3mm;
+    max-width: 100%;
+    color: #000;
+    background: #fff;
   }
   .receipt-58 {
     width: 58mm;
-    color: #000;
-    background: #fff;
+  }
+  .receipt-80 {
+    width: 80mm;
+  }
+}
+
+/* Proforma: A4 with room for a stapler, page numbers when it is long. */
+@page galmee-proforma {
+  size: A4 portrait;
+  margin: 16mm 14mm;
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-size: 9pt;
+  }
+}
+@media print {
+  .galmee-proforma {
+    page: galmee-proforma;
   }
 }

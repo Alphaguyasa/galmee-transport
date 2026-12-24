@@ -44,7 +44,7 @@ export default async function WaybillPage({ params }: { params: Promise<{ id: st
     <div className="grid max-w-md gap-4">
       <PaperLang lang={locale} />
       <ReceiptPreview
-        className="mx-0 print:border-0 print:p-0"
+        className="mx-0"
         tenantName={tenant.name}
         title={t("title", { no: p.waybillNo })}
         dateLabel={formatEthiopianDate(p.soldAt, locale)}

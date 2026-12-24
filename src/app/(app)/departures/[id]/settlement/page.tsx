@@ -55,7 +55,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
     <div className="grid max-w-md gap-4">
       <div className="grid gap-0">
         <ReceiptPreview
-          className="mx-0 print:border-0 print:p-0"
+          className="mx-0"
           tenantName={tenant.name}
           title={t("title")}
           dateLabel={formatEthiopianDate(d.departsAt, locale)}
@@ -67,7 +67,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
           ]}
           footer={t(s.paidOnBoard.length ? "footerCosts" : "footer")}
         />
-        <div className="mx-0 grid w-[58mm] max-w-full gap-6 border border-t-0 bg-white px-3 pt-2 pb-4 text-[0.8125rem] text-black print:border-0 print:px-0">
+        <div className="mx-0 grid w-[58mm] max-w-full gap-6 border border-t-0 bg-white px-3 pt-2 pb-4 text-[0.8125rem] text-black print:border-0 print:px-[3mm]">
           <p className="border-b border-black pb-1">{t("driverSigns")}</p>
           <p className="border-b border-black pb-1">{t("cashierSigns")}</p>
         </div>

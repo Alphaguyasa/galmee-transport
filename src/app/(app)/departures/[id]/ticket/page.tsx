@@ -60,7 +60,7 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
       {chosen.map((ticket) => (
       <ReceiptPreview
         key={ticket.id}
-        className="mx-0 break-after-page last-of-type:break-after-auto print:border-0 print:p-0"
+        className="mx-0 break-after-page last-of-type:break-after-auto"
         tenantName={tenant.name}
         title={t("title")}
         dateLabel={formatEthiopianDate(d.departsAt, locale)}
