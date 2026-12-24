@@ -133,7 +133,8 @@
     "cost_not_found": "That cost was not found.",
     "paper_kind": "A driving licence belongs to a driver; insurance, inspection and permit belong to a bus.",
     "paper_name": "Write the name of the paper.",
-    "paper_exists": "This paper is already in the list. Renew it there."
+    "paper_exists": "This paper is already in the list. Renew it there.",
+    "locked": "Read-only: the subscription is not paid, so nothing new can be recorded. The owner or a manager can pay on the Subscription page."
   },
   "board": {
     "title": "Departures",

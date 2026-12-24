@@ -133,7 +133,8 @@
     "cost_not_found": "Baasiin sun hin argamne.",
     "paper_kind": "Hayyamni konkolaachisummaa kan konkolaachisaati; inshuraansiin, qorannoo fi hayyamni kan awtobisiiti.",
     "paper_name": "Maqaa waraqichaa barreessi.",
-    "paper_exists": "Waraqaan kun duraan tarree keessa jira. Achuma keessatti haaromsi."
+    "paper_exists": "Waraqaan kun duraan tarree keessa jira. Achuma keessatti haaromsi.",
+    "locked": "Ilaaluuf qofa: kaffaltiin waan hin kaffalamneef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa ykn hoggansi fuula kaffaltii irratti kaffaluu danda'a."
   },
   "board": {
     "title": "Ka'umsa",

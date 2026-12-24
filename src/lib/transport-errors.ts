@@ -13,9 +13,11 @@ const KNOWN = [
   "out_of_window", "rate_limited",
 ] as const;
 
-export type TransportErrorKey = (typeof KNOWN)[number] | "route_exists" | "plate_taken" | "driver_exists" | "generic";
+export type TransportErrorKey = (typeof KNOWN)[number] | "route_exists" | "plate_taken" | "driver_exists" | "locked" | "generic";
 
 /** Turns a database error message into a translation key; anything unknown stays generic. */
 export function transportErrorKey(message: string | undefined): TransportErrorKey {
+  // Read-only: the subscription is not paid ("locked") or the business is held ("paused").
+  if (/^(locked|paused)$/.test(message?.trim() ?? "")) return "locked";
   return KNOWN.find((code) => message?.includes(code)) ?? "generic";
 }

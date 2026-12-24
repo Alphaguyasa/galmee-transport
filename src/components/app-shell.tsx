@@ -15,6 +15,8 @@ type ShellProps = {
   /** owner, manager or staff: decides who may discard a refused entry. */
   role: string;
   canManage: boolean;
+  /** Above the screen: the state of the subscription. */
+  notice?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -36,7 +38,7 @@ function TenantBadge({
   );
 }
 
-export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role, canManage, children }: ShellProps) {
+export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role, canManage, notice, children }: ShellProps) {
   const tCommon = await getTranslations("common");
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr] print:block">
@@ -75,6 +77,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
         </header>
         <div className="print:hidden">
           <OfflineBanner label={tCommon("offline")} />
+          {notice}
         </div>
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-24 md:p-8 print:m-0 print:p-0">{children}</main>
       </div>

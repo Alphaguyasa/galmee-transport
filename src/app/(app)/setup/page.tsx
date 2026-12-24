@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, FileCheck, FileUp, Users } from "lucide-react";
+import { ChevronRight, CreditCard, FileCheck, FileUp, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { setSetupActiveAction, updateDriverAction, updateRouteAction, updateVehicleAction } from "@/actions/setup";
 import { addDriverAction, addRouteAction, addVehicleAction, type ActionState } from "@/actions/transport";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatBirr } from "@/lib/money";
 import { listSetup } from "@/server/dal/transport";
+import { subscriptionStrings } from "@/lib/galmee/billing-payments";
 import { getSession } from "@/server/dal/session";
 
 type FieldProps = { name: string; label: string; /** Set when the page has the field more than once. */ id?: string; required?: boolean; inputMode?: "decimal" | "tel" | "numeric"; type?: string; defaultValue?: string | number };
@@ -89,6 +90,11 @@ export default async function SetupPage() {
       <Link href="/papers" className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-semibold md:max-w-md">
         <FileCheck className="size-5 text-muted-foreground" aria-hidden />
         <span className="flex-1">{tPapers("title")}</span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
+      <Link href="/subscription" className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-semibold md:max-w-md">
+        <CreditCard className="size-5 text-muted-foreground" aria-hidden />
+        <span className="flex-1">{subscriptionStrings(locale).title}</span>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
       </Link>
       <section className="grid gap-3">

@@ -179,6 +179,10 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] Tickets, waybills, slips and hire papers fill the 58 or 80 mm roll: the margins of the browser took a third of the width
 - [x] A proforma for schools, offices and NGOs that hire a bus: from a hire or empty, with seats of the own routes to pick, VAT, TIN and conditions, on A4 in the customer's language, or as a text
 
+## M-pay: the company's own subscription
+
+- [x] Subscription page (state, price, how to pay, payments sent), a notice in the last days and the days after, and a read-only app when it is not paid: money forms are closed and say why, and what was sold without a network waits on the phone until it is paid instead of being refused
+
 ## M-drawer: money that leaves the office drawer without a sale
 
 - [x] Expenses, what the owner took, what went to the bank and change put in are written down when they happen; a wrong one is struck out with a reason; expenses of the month by kind (owner and manager)

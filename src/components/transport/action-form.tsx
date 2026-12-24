@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/actions/transport";
 import { Button } from "@/components/ui/button";
+import { QueueClosedError } from "@/lib/galmee/offline-sync";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { isNetworkFailure } from "@/lib/transport-offline";
@@ -39,6 +41,7 @@ export function ActionForm({
   const t = useTranslations("errors");
   const tCommon = useTranslations("common");
   const router = useRouter();
+  const { locked } = useBilling();
   const form = useRef<HTMLFormElement>(null);
   // Made here and not in the page, a new one after each entry: a page kept on the phone, or a second entry made offline,
   // must not be taken for a repeat of the first.
@@ -64,7 +67,11 @@ export function ActionForm({
         if (!isNetworkFailure(e)) throw e;
       }
     }
-    const result = await engine.callOrQueue(call.rpc, call.args);
+    const result = await engine.callOrQueue(call.rpc, call.args).catch((e: unknown) => {
+      if (e instanceof QueueClosedError) return null;
+      throw e;
+    });
+    if (!result) return { error: "locked" };
     if (result.status === "rejected") return { error: transportErrorKey(result.error.message) };
     next();
     if (result.status === "queued") return { queued: true };
@@ -88,9 +95,10 @@ export function ActionForm({
   return (
     <form ref={form} onSubmit={onSubmit} className={className ?? "grid gap-3"}>
       {children}
-      {state?.error ? (
+      {/* Forms for money say why; for the others the notice on top of the screen does. */}
+      {state?.error || (locked && offline) ? (
         <p role="alert" className="text-sm text-destructive">
-          {t(state.error)}
+          {t(state?.error ?? "locked")}
         </p>
       ) : null}
       {state?.done && doneLabel ? (
@@ -103,7 +111,7 @@ export function ActionForm({
           {tCommon("savedOffline")}
         </p>
       ) : null}
-      <Button type="submit" size="lg" variant={variant} disabled={pending} aria-busy={pending}>
+      <Button type="submit" size="lg" variant={variant} disabled={pending || locked} aria-busy={pending}>
         {submitLabel}
       </Button>
     </form>

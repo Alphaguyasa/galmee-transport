@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addisTime } from "@/lib/day";
 import { useQueueEntries } from "@/lib/galmee/use-sync-state";
+import { QueueClosedError } from "@/lib/galmee/offline-sync";
 import { getOffline } from "@/lib/offline";
 import { checkOnPhone, checkProgress, cleanCode, queuedChecks, readOutcome, spacedCode, type CheckOutcome, type ManifestSeat } from "@/lib/ticket-check";
 import { transportErrorKey } from "@/lib/transport-errors";
@@ -71,8 +72,8 @@ export function CheckDesk({ departure, list }: { departure: string; list: Manife
         setDone((m) => new Map(m).set(code, new Date().toISOString()));
         setTyped("");
       } else navigator.vibrate?.([80, 60, 80]);
-    } catch {
-      setShown({ error: "generic" });
+    } catch (e) {
+      setShown({ error: e instanceof QueueClosedError ? "locked" : "generic" });
     } finally {
       setBusy(false);
     }

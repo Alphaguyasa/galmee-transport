@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addisToday } from "@/lib/day";
 import { fuelVerdict, pctAbove, suggestCost } from "@/lib/fuel";
+import { QueueClosedError } from "@/lib/galmee/offline-sync";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
 import { transportErrorKey } from "@/lib/transport-errors";
 import { isNetworkFailure } from "@/lib/transport-offline";
@@ -68,7 +70,11 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
         if (!isNetworkFailure(e)) throw e;
       }
     }
-    const result = await engine.callOrQueue(call.rpc, call.args);
+    const result = await engine.callOrQueue(call.rpc, call.args).catch((e: unknown) => {
+      if (e instanceof QueueClosedError) return null;
+      throw e;
+    });
+    if (!result) return { error: "locked" };
     if (result.status === "rejected") return { error: transportErrorKey(result.error.message) };
     clear();
     if (result.status === "queued") return { queued: true };
@@ -76,6 +82,7 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
     return { verdict: fuelVerdict(result.data) };
   }
 
+  const { locked } = useBilling();
   const [state, formAction, pending] = useActionState(steady(submit), undefined);
   const above = state?.verdict?.flagged ? pctAbove(state.verdict.rate, state.verdict.usual) : null;
 
@@ -169,7 +176,7 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
         </div>
       </div>
       <div aria-live="polite" className="grid gap-2 empty:hidden">
-        {state?.error ? <p role="alert" className="text-sm text-destructive">{tErrors(state.error)}</p> : null}
+        {locked || state?.error ? <p role="alert" className="text-sm text-destructive">{tErrors(state?.error ?? "locked")}</p> : null}
         {state?.queued ? <p className="rounded-md bg-band p-3 text-sm">{tCommon("savedOffline")}</p> : null}
         {state?.verdict ? (
           state.verdict.flagged ? (
@@ -182,7 +189,7 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
           )
         ) : null}
       </div>
-      <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
+      <Button type="submit" size="lg" disabled={pending || locked} aria-busy={pending}>
         {t("save")}
       </Button>
     </form>

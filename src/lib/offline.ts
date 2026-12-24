@@ -6,6 +6,12 @@ import { lateCheck, lateChecks } from "@/lib/late-checks";
 import { createClient } from "@/lib/supabase/client";
 import { createTransportQueue } from "@/lib/transport-offline";
 
+/** Says whether the business is read-only (unpaid after the grace days, or closed). Set by the signed-in frame. */
+let writeLocked: () => boolean = () => false;
+export function setWriteLock(check: (() => boolean) | null): void {
+  writeLocked = check ?? (() => false);
+}
+
 let instance: { queue: OfflineQueue; engine: SyncEngine } | null = null;
 
 /** One queue and one replay engine per browser tab. */
@@ -25,6 +31,6 @@ export function getOffline(): { queue: OfflineQueue; engine: SyncEngine } {
     }
     return { data, error, status };
   };
-  instance = { queue, engine: createSyncEngine({ queue, call }) };
+  instance = { queue, engine: createSyncEngine({ queue, call, isClosed: () => writeLocked() }) };
   return instance;
 }

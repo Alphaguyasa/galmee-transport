@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
 import { useQueueEntries } from "@/lib/galmee/use-sync-state";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
 import { formatBirr } from "@/lib/money";
 import { splitOutcomes, type SeatOutcome } from "@/lib/seats";
@@ -92,6 +93,7 @@ export function SaleForm({ departure, seats, taken, canOnboard, fare }: { depart
     return { sold, saved, refused };
   }
 
+  const { locked } = useBilling();
   const [state, formAction, pending] = useActionState(sell, undefined);
 
   return (
@@ -171,11 +173,11 @@ export function SaleForm({ departure, seats, taken, canOnboard, fare }: { depart
           {state.refused.map((r) => <li key={r.seat}>{t("seatLabel", { seat: r.seat })}: {tErrors(r.error)}</li>)}
         </ul>
       ) : null}
-      {state?.error ? (
-        <p role="alert" className="text-sm text-destructive">{tErrors(state.error)}</p>
+      {locked || state?.error ? (
+        <p role="alert" className="text-sm text-destructive">{tErrors(locked ? "locked" : (state?.error ?? "generic"))}</p>
       ) : null}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-card p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:static md:border-0 md:bg-transparent md:p-0">
-        <Button type="submit" size="lg" className="w-full" disabled={pending || pick.length === 0} aria-busy={pending}>
+        <Button type="submit" size="lg" className="w-full" disabled={pending || locked || pick.length === 0} aria-busy={pending}>
           {pick.length === 0 ? t("pickSeatFirst") : pick.length === 1 ? t("sell", { seat: pick[0] }) : t("sellMany", { count: pick.length, amount: formatBirr(fare * pick.length, locale) })}
         </Button>
       </div>
