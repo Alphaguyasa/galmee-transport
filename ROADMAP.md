@@ -152,3 +152,11 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 ## M-costs: what a trip costs in cash
 
 - [ ] Driver's allowance, tolls, loading and repairs paid from the fares: written on the trip (also without a network) or on the cash screen, taken off what the bus or the seller must hand over, on the settlement slip, in the week and month report and in the Excel export (built; appears when the database update is live)
+
+## M-window: the ticket window and the evening
+
+- [x] Find a ticket for someone who lost it or forgot the bus: by phone in any form (or its last four digits), name, or the code typed or scanned; trips ahead first, a voided ticket with its date and reason, print or send again
+- [x] The board puts buses that can still be sold first, then those on the road, then what is over; one route at a time, kept from day to day
+- [x] A full bus, or one that has left, names the next buses of its route with seats
+- [x] My sales, for everyone who sells: the cash that should be in the drawer, counted the way the office counts it, what was paid by phone or bank, and every sale of the day; says so when entries on the phone are not sent yet
+- [x] Telebirr, CBE Birr and bank payments of a day (owner and manager), in time order with seller and phone, to tick off against the company's own account; the evening cash count never sees this money

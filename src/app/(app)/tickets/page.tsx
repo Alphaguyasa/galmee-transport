@@ -44,7 +44,7 @@ export default async function FindTicketPage({ searchParams }: { searchParams: P
           <span className="text-sm font-semibold">{tStatus(x.status)}</span>
         )}
       </div>
-      <p className="num text-sm">{[tTicket("seat", { seat: x.seat }), x.bus, formatBirr(x.fare, locale), tMethods(x.method), x.code ? spacedCode(x.code) : null].filter(Boolean).join(" · ")}</p>
+      <p className="num text-sm">{[tTicket("seat", { seat: x.seat }), x.bus, formatBirr(x.fare, locale), tMethods(x.method), x.code ? spacedCode(x.code).replace(" ", "\u00a0") : null].filter(Boolean).join(" · ")}</p>
       {x.name || x.phone ? <p className="num text-sm break-words text-muted-foreground">{[x.name, x.phone].filter(Boolean).join(" · ")}</p> : null}
       {x.voidedAt ? (
         <p className="text-sm break-words">{t("voidedWhy", { date: formatEthiopianDate(x.voidedAt, locale, { withEra: false }), reason: x.voidReason ?? "" })}</p>
