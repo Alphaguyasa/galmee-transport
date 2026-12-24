@@ -312,7 +312,9 @@
     "noHandovers": "Nothing handed in yet.",
     "reversed": "Reversed",
     "reverse": "Reverse",
-    "historyLink": "Shortage history"
+    "historyLink": "Shortage history",
+    "office": "Office drawer",
+    "officeHint": "Cash handed in and cash for charters, with what was put in or paid out since. What sellers still hold is not in it."
   },
   "report": {
     "title": "Route report",

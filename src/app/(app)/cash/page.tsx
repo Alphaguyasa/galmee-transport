@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { recordHandoverAction, reverseHandoverAction } from "@/actions/transport";
-import { CheckCircle2, CircleAlert, CirclePlus, Smartphone, Wallet } from "lucide-react";
+import { CheckCircle2, CircleAlert, CirclePlus, HandCoins, Smartphone, Wallet } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
@@ -14,12 +14,16 @@ import { MessageShare } from "@/components/transport/message-share";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
+import { moneySum } from "@/lib/day-sales";
 import { cashDaySummary } from "@/lib/cash-day-summary";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { drawerCash, moveStrings, moveTotals } from "@/lib/galmee/cash-moves";
 import { formatBirr } from "@/lib/money";
 import { costTotals } from "@/lib/trip-costs";
 import { cn } from "@/lib/utils";
+import { listCashMoves } from "@/server/dal/cash-moves";
+import { listCharterPayments } from "@/server/dal/day-sales";
 import { listDayCosts } from "@/server/dal/costs";
 import { listHandovers, listSetup, reconcile } from "@/server/dal/transport";
 import { listStandbyDue } from "@/server/dal/standby";
@@ -32,7 +36,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const { day: dayRaw } = await searchParams;
   const today = addisToday();
   const day = daySchema.safeParse(dayRaw).data && dayRaw! <= today ? dayRaw! : today;
-  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts, tPayments, setup] = await Promise.all([
+  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts, tPayments, setup, moves, hires] = await Promise.all([
     getTranslations("cash"),
     reconcile(day),
     listHandovers(day),
@@ -44,7 +48,14 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
     getTranslations("costs"),
     getTranslations("payments"),
     listSetup(),
+    listCashMoves(day, day),
+    listCharterPayments(day),
   ]);
+  // The office's own drawer: what was handed in and paid for hires in cash, with what was put in or left since.
+  const s = moveStrings(locale);
+  const moved = moveTotals(moves);
+  const taken = moneySum([...handovers.filter((h) => !h.reversed), ...hires.filter((h) => h.method === "cash")]);
+  const drawer = drawerCash(taken, moved);
   const buses = setup.vehicles.filter((v) => v.active).map((v) => ({ value: v.id, label: v.name ? `${v.name} (${v.plate})` : v.plate }));
   const costTotal = costTotals(costs).total;
   const summary = cashDaySummary(rows);
@@ -146,6 +157,27 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
       <section className="grid grid-cols-1 gap-2" aria-labelledby="costs-title">
         <h2 id="costs-title" className="text-xl font-bold">{tCosts("title")}</h2>
         <CostSection key={day} costs={costs} vehicles={buses} day={day} canManage />
+      </section>
+
+      <section className="grid grid-cols-1 gap-2" aria-labelledby="office-title">
+        <h2 id="office-title" className="text-xl font-bold">{t("office")}</h2>
+        <MoneySummaryCard
+          tone={drawer < 0 ? "warn" : "band"}
+          size="md"
+          label={s.drawer}
+          figure={formatBirr(drawer, locale)}
+          sub={
+            <>
+              <span className="block">{s.drawerHow(formatBirr(taken, locale), formatBirr(moved.cashIn, locale), formatBirr(moved.cashOut, locale))}</span>
+              {drawer < 0 ? <span className="block font-semibold text-foreground">{s.drawerMinus}</span> : null}
+            </>
+          }
+        />
+        <p className="text-sm text-muted-foreground">{t("officeHint")}</p>
+        <Link href="/money-out" className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-11 justify-self-start bg-card whitespace-normal")}>
+          <HandCoins aria-hidden />
+          {s.link}
+        </Link>
       </section>
 
       <section className="grid gap-2">

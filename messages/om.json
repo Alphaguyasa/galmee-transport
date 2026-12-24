@@ -312,7 +312,9 @@
     "noHandovers": "Ammaaf homtuu hin galle.",
     "reversed": "Deebifameera",
     "reverse": "Deebisi",
-    "historyLink": "Seenaa hir'ina"
+    "historyLink": "Seenaa hir'ina",
+    "office": "Saanduqa waajjiraa",
+    "officeHint": "Callaa harka walitti kennamee fi callaa kiraa, kan erga sanaa galee fi ba'e waliin. Kan gurgurtoonni ammayyuu qaban keessa hin jiru."
   },
   "report": {
     "title": "Gabaasa daandii",

@@ -169,3 +169,8 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 ## M-papers: papers of buses and drivers
 
 - [ ] Insurance, yearly inspection, route permits and driving licences with the day they run out, the soonest first; reminder on the home screen from 30 days before; renew in place; buses and drivers with nothing written down are named (built; appears when the database update is live)
+
+## M-drawer: money that leaves the office drawer without a sale
+
+- [x] Expenses, what the owner took, what went to the bank and change put in are written down when they happen; a wrong one is struck out with a reason; expenses of the month by kind (owner and manager)
+- [x] The office drawer on the cash screen in one figure: cash handed in and paid for charters, with what was put in or left, and how it was worked out; also in the Excel export
