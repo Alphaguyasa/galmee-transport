@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { refundStandbyAction, seatStandbyAction, sellStandbyAction } from "@/actions/boarding";
+import { NameSuggest } from "@/components/transport/name-suggest";
 import { ActionForm } from "@/components/transport/action-form";
 import { SelectField } from "@/components/transport/fields";
 import { buttonVariants } from "@/components/ui/button";
@@ -93,6 +94,7 @@ export async function StandbySection({
             <div className="grid gap-2">
               <Label htmlFor="standby-phone">{t("phone")}</Label>
               <Input id="standby-phone" name="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="0911 234 567" />
+              <NameSuggest phoneId="standby-phone" nameId="standby-name" />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="standby-name">{t("name")}</Label>

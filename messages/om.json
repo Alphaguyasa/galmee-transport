@@ -1096,5 +1096,8 @@
     "other": "Telebirr fi baankii: {amount} ({pct}%)",
     "flag": "Kan biroo caalaa baay'ee Telebirr fi baankiin. Kaffaltii kana mirkaneessaa.",
     "check": "Kaffaltii guyyaa tokkoo mirkaneessi"
+  },
+  "knownPerson": {
+    "use": "Akka yeroo darbee: {name}"
   }
 }

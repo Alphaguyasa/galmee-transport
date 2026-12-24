@@ -5,6 +5,7 @@ import { z } from "zod";
 import { registerParcelAction, setParcelStatusAction } from "@/actions/transport";
 import { ActionForm } from "@/components/transport/action-form";
 import { SelectField, selectClass } from "@/components/transport/fields";
+import { NameSuggest } from "@/components/transport/name-suggest";
 import { ParcelScan } from "@/components/transport/parcel-scan";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -147,10 +148,10 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
         {routes.length === 0 ? <p className="text-muted-foreground">{t("needRoutes")}</p> : (
           <ActionForm action={registerParcelAction} offline="parcel" submitLabel={t("registerAction")} doneLabel={t("registered")}>
             <SelectField name="route" label={t("route")} options={routes.filter((r) => r.active).map((r) => ({ value: r.id, label: `${r.origin} → ${r.destination}` }))} />
+            <div className="grid gap-2"><Label htmlFor="senderPhone">{t("senderPhone")}</Label><Input id="senderPhone" name="senderPhone" type="tel" inputMode="tel" autoComplete="off" /><NameSuggest phoneId="senderPhone" nameId="senderName" /></div>
             <div className="grid gap-2"><Label htmlFor="senderName">{t("senderName")}</Label><Input id="senderName" name="senderName" required autoComplete="off" /></div>
-            <div className="grid gap-2"><Label htmlFor="senderPhone">{t("senderPhone")}</Label><Input id="senderPhone" name="senderPhone" type="tel" inputMode="tel" autoComplete="off" /></div>
+            <div className="grid gap-2"><Label htmlFor="receiverPhone">{t("receiverPhone")}</Label><Input id="receiverPhone" name="receiverPhone" type="tel" inputMode="tel" required autoComplete="off" /><NameSuggest phoneId="receiverPhone" nameId="receiverName" /></div>
             <div className="grid gap-2"><Label htmlFor="receiverName">{t("receiverName")}</Label><Input id="receiverName" name="receiverName" required autoComplete="off" /></div>
-            <div className="grid gap-2"><Label htmlFor="receiverPhone">{t("receiverPhone")}</Label><Input id="receiverPhone" name="receiverPhone" type="tel" inputMode="tel" required autoComplete="off" /></div>
             <div className="grid gap-2"><Label htmlFor="description">{t("description")}</Label><Input id="description" name="description" required autoComplete="off" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-2"><Label htmlFor="weight">{t("weight")}</Label><Input id="weight" name="weight" inputMode="decimal" autoComplete="off" /></div>

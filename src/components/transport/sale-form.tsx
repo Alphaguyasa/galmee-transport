@@ -19,6 +19,7 @@ import { isNetworkFailure, queuedSeats, ticketArgs } from "@/lib/transport-offli
 import { cn } from "@/lib/utils";
 import { formToObject, saleSchema } from "@/server/validation";
 import { SelectField } from "./fields";
+import { NameSuggest } from "./name-suggest";
 
 const SALE_FIELDS = ["phone", "name", "method", "channel"] as const;
 
@@ -142,6 +143,7 @@ export function SaleForm({ departure, seats, taken, canOnboard, fare }: { depart
       <div className="grid gap-2">
         <Label htmlFor="phone">{t("phone")}</Label>
         <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="0911 234 567" />
+        <NameSuggest phoneId="phone" nameId="name" />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="name">{t("name")}</Label>

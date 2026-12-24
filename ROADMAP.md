@@ -162,3 +162,4 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] Telebirr, CBE Birr and bank payments of a day (owner and manager), in time order with seller and phone, to tick off against the company's own account; the evening cash count never sees this money
 - [x] Sales per seller over 7 or 30 days: tickets, parcels, cash against Telebirr and bank; a share far above the other sellers' is marked
 - [x] The report itself comes first on the report screen; the other reports are one list below it
+- [x] A phone that is known offers the name given with it last time, for a passenger, a standby place, a sender or a receiver: one tap instead of typing it again

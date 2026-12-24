@@ -1096,5 +1096,8 @@
     "other": "Telebirr and bank: {amount} ({pct}%)",
     "flag": "Far more by Telebirr and bank than the others. Check these payments.",
     "check": "Check a day's payments"
+  },
+  "knownPerson": {
+    "use": "Same as last time: {name}"
   }
 }
