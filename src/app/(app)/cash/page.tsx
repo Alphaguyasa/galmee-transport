@@ -32,7 +32,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const { day: dayRaw } = await searchParams;
   const today = addisToday();
   const day = daySchema.safeParse(dayRaw).data && dayRaw! <= today ? dayRaw! : today;
-  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts, tPayments] = await Promise.all([
+  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts, tPayments, setup] = await Promise.all([
     getTranslations("cash"),
     reconcile(day),
     listHandovers(day),
@@ -43,10 +43,10 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
     listDayCosts(day),
     getTranslations("costs"),
     getTranslations("payments"),
+    listSetup(),
   ]);
-  // Only asked for once the costs are known to exist: the buses for the form.
-  const buses = costs === null ? [] : (await listSetup()).vehicles.filter((v) => v.active).map((v) => ({ value: v.id, label: v.name ? `${v.name} (${v.plate})` : v.plate }));
-  const costTotal = costTotals(costs ?? []).total;
+  const buses = setup.vehicles.filter((v) => v.active).map((v) => ({ value: v.id, label: v.name ? `${v.name} (${v.plate})` : v.plate }));
+  const costTotal = costTotals(costs).total;
   const summary = cashDaySummary(rows);
   const summaryText = [
     `${tenant.name} · ${formatEthiopianDate(day, locale)}`,
@@ -143,12 +143,10 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         </>
       )}
 
-      {costs !== null ? (
-        <section className="grid grid-cols-1 gap-2" aria-labelledby="costs-title">
-          <h2 id="costs-title" className="text-xl font-bold">{tCosts("title")}</h2>
-          <CostSection key={day} costs={costs} vehicles={buses} day={day} canManage />
-        </section>
-      ) : null}
+      <section className="grid grid-cols-1 gap-2" aria-labelledby="costs-title">
+        <h2 id="costs-title" className="text-xl font-bold">{tCosts("title")}</h2>
+        <CostSection key={day} costs={costs} vehicles={buses} day={day} canManage />
+      </section>
 
       <section className="grid gap-2">
         <h2 className="text-xl font-bold">{t("handovers")}</h2>

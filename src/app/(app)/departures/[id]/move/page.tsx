@@ -12,7 +12,6 @@ import { addDays, addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { addisDay } from "@/lib/galmee/eth-calendar";
 import { moveTargets } from "@/lib/move-targets";
-import { listChanges } from "@/server/dal/changes";
 import { getSession } from "@/server/dal/session";
 import { getDeparture, listBoard } from "@/server/dal/transport";
 
@@ -24,11 +23,11 @@ const DAYS_AHEAD = 7;
 export default async function MoveTicketPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ticket?: string; to?: string }> }) {
   const [{ id }, { ticket: rawTicket, to: rawTo }] = await Promise.all([params, searchParams]);
   if (!uuid.safeParse(id).success || !uuid.safeParse(rawTicket).success) notFound();
-  const [found, changes, { profile }, t, tSale, locale] = await Promise.all([
-    getDeparture(id), listChanges(id), getSession(), getTranslations("moveTicket"), getTranslations("sale"), getLocale() as Promise<Locale>,
+  const [found, { profile }, t, tSale, locale] = await Promise.all([
+    getDeparture(id), getSession(), getTranslations("moveTicket"), getTranslations("sale"), getLocale() as Promise<Locale>,
   ]);
   const ticket = found?.tickets.find((x) => x.id === rawTicket);
-  if (!found || !ticket || changes === null) notFound();
+  if (!found || !ticket) notFound();
   const { departure: d } = found;
   const left = d.status !== "scheduled" && d.status !== "boarding";
   if (ticket.checkedAt || ticket.channel === "onboard" || (left && profile.role === "staff")) redirect(`/departures/${id}`);

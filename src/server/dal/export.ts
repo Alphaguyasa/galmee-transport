@@ -6,7 +6,7 @@ import { getSession } from "./session";
 const PAGE = 1000;
 export const EXPORT_ROW_CAP = 50_000;
 
-type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers" | "tr_standby" | "tr_fuel_logs" | "tr_trip_costs";
+type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers" | "tr_standby" | "tr_fuel_logs" | "tr_trip_costs" | "tr_charters" | "tr_charter_payments" | "tr_changes_log";
 
 type Query = {
   order(column: string): Query;
@@ -27,7 +27,10 @@ export type TenantExportDTO = {
   handovers: ExportTable;
   standby: ExportTable;
   fuel: ExportTable;
-  costs?: ExportTable;
+  costs: ExportTable;
+  charters: ExportTable;
+  charterPayments: ExportTable;
+  changes: ExportTable;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -62,7 +65,7 @@ export async function exportTenantData(): Promise<ExportResult> {
   }
 
   try {
-    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs] = await Promise.all([
+    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs, charters, charterPayments, changes] = await Promise.all([
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("tr_routes", "id, origin, destination, fare, active, created_at", "created_at"),
       readAll("tr_vehicles", "id, plate, name, seats, active, created_at", "created_at"),
@@ -77,13 +80,12 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("tr_cash_handovers", "id, day, kind, seller_id, vehicle_id, amount, expected, note, received_by, client_ref, created_at, reversed_at", "created_at"),
       readAll("tr_standby", "id, departure_id, number, fare, passenger_name, passenger_phone, method, sold_by, sold_at, status, ticket_id, seated_at, refunded_at, refunded_by, refund_reason, client_ref", "sold_at"),
       readAll("tr_fuel_logs", "id, filled_on, bus_id, litres, cost, odo_km, station, note, created_by, created_at, updated_at, client_ref", "created_at"),
-      // Newer than some databases: the sheet is left out where the table is not known.
-      readAll("tr_trip_costs", "id, day, kind, amount, paid_from, vehicle_id, departure_id, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at").catch((e: unknown) => {
-        if (e instanceof Error && (e.cause === "PGRST205" || e.cause === "42P01")) return undefined;
-        throw e;
-      }),
+      readAll("tr_trip_costs", "id, day, kind, amount, paid_from, vehicle_id, departure_id, note, created_by, created_at, voided_at, void_reason, client_ref", "created_at"),
+      readAll("tr_charters", "id, number, customer_name, customer_phone, pickup, destination, starts_at, ends_at, vehicle_id, driver_id, price, paid_total, balance, status, note, cancel_reason, created_by, created_at, client_ref", "number"),
+      readAll("tr_charter_payments", "id, charter_id, amount, method, reverses_id, reason, created_by, created_at, client_ref", "created_at"),
+      readAll("tr_changes_log", "id, kind, departure_id, ticket_id, reason, was, became, created_by, created_at", "created_at"),
     ]);
-    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs } };
+    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs, charters, charterPayments, changes } };
   } catch {
     return { ok: false, code: "generic" };
   }

@@ -172,9 +172,9 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
   const fuel = fuelByBus(fills);
   const fuelCost = [...fuel.values()].reduce((sum, f) => sum + f.cost, 0);
   // Fuel is in the fuel book already.
-  const busCosts = costsByBus(costs ?? []);
+  const busCosts = costsByBus(costs);
   const costTotal = [...busCosts.values()].reduce((sum, n) => sum + n, 0);
-  const kinds = costsByKind(costs ?? []).filter((k) => k.kind !== "fuel");
+  const kinds = costsByKind(costs).filter((k) => k.kind !== "fuel");
   const tickets = routes.reduce((sum, r) => sum + r.tickets, 0);
 
   return (

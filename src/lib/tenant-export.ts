@@ -15,8 +15,10 @@ export type TenantExportInput = {
   handovers: Table;
   standby: Table;
   fuel: Table;
-  /** Left out while the database does not know trip costs. */
-  costs?: Table;
+  costs: Table;
+  charters: Table;
+  charterPayments: Table;
+  changes: Table;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, yes, no). */
@@ -32,6 +34,8 @@ const money = (v: unknown): XlsxCell => {
   const n = num(v);
   return typeof n === "number" ? Math.round(n * 100) / 100 : null;
 };
+
+const json = (v: unknown): XlsxCell => (v ? JSON.stringify(v) : null);
 
 function index(rows: Row[], key: string): Map<string, Row> {
   return new Map(rows.map((r) => [String(r[key]), r]));
@@ -49,6 +53,7 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
   const drivers = index(data.drivers.rows, "id");
   const staff = index(data.staff.rows, "user_id");
   const departures = index(data.departures.rows, "id");
+  const charters = index(data.charters.rows, "id");
 
   const route = (id: unknown): XlsxCell => {
     const r = id ? routes.get(String(id)) : undefined;
@@ -158,9 +163,7 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
         ]),
       ],
     },
-  ];
-  if (data.costs) {
-    sheets.push({
+    {
       key: "costs",
       table: data.costs,
       rows: [
@@ -169,8 +172,38 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
           text(r.id), text(r.day), text(r.kind), money(r.amount), text(r.paid_from), bus(r.vehicle_id), text(r.departure_id), text(r.note), person(r.created_by), text(r.created_at), text(r.voided_at), text(r.void_reason), text(r.client_ref),
         ]),
       ],
-    });
-  }
+    },
+    {
+      key: "charters",
+      table: data.charters,
+      rows: [
+        head("id", "number", "name", "phone", "origin", "destination", "startsAt", "endsAt", "bus", "driver", "price", "paid", "balance", "status", "note", "cancelReason", "writtenBy", "created", "clientRef"),
+        ...data.charters.rows.map((r) => [
+          text(r.id), num(r.number), text(r.customer_name), text(r.customer_phone), text(r.pickup), text(r.destination), text(r.starts_at), text(r.ends_at), bus(r.vehicle_id),
+          r.driver_id ? text(drivers.get(String(r.driver_id))?.name) : null, money(r.price), money(r.paid_total), money(r.balance), text(r.status), text(r.note), text(r.cancel_reason),
+          person(r.created_by), text(r.created_at), text(r.client_ref),
+        ]),
+      ],
+    },
+    {
+      key: "charterPayments",
+      table: data.charterPayments,
+      rows: [
+        head("id", "charter", "amount", "method", "takesBack", "note", "writtenBy", "created", "clientRef"),
+        ...data.charterPayments.rows.map((r) => [
+          text(r.id), num(charters.get(String(r.charter_id))?.number), money(r.amount), text(r.method), text(r.reverses_id), text(r.reason), person(r.created_by), text(r.created_at), text(r.client_ref),
+        ]),
+      ],
+    },
+    {
+      key: "changes",
+      table: data.changes,
+      rows: [
+        head("id", "created", "kind", "departureId", "ticketId", "before", "after", "note", "writtenBy"),
+        ...data.changes.rows.map((r) => [text(r.id), text(r.created_at), text(r.kind), text(r.departure_id), text(r.ticket_id), json(r.was), json(r.became), text(r.reason), person(r.created_by)]),
+      ],
+    },
+  ];
 
   const about: XlsxCell[][] = [
     [t("about.field"), t("about.value")],

@@ -12,7 +12,6 @@ import type { Locale } from "@/i18n/config";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { addisDay } from "@/lib/galmee/eth-calendar";
-import { listChanges } from "@/server/dal/changes";
 import { getSession } from "@/server/dal/session";
 import { getDeparture, listSetup } from "@/server/dal/transport";
 
@@ -22,10 +21,10 @@ export default async function ChangeDeparturePage({ params }: { params: Promise<
   if (!z.string().uuid().safeParse(id).success) notFound();
   const { profile } = await getSession();
   if (profile.role === "staff") redirect(`/departures/${id}`);
-  const [found, setup, changes, t, tSchedule, locale] = await Promise.all([
-    getDeparture(id), listSetup(), listChanges(id), getTranslations("changeDeparture"), getTranslations("schedule"), getLocale() as Promise<Locale>,
+  const [found, setup, t, tSchedule, locale] = await Promise.all([
+    getDeparture(id), listSetup(), getTranslations("changeDeparture"), getTranslations("schedule"), getLocale() as Promise<Locale>,
   ]);
-  if (!found || changes === null) notFound();
+  if (!found) notFound();
   const { departure: d, tickets } = found;
   if (d.status !== "scheduled" && d.status !== "boarding") redirect(`/departures/${id}`);
   const highest = Math.max(0, ...tickets.map((x) => x.seat));

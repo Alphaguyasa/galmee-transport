@@ -22,6 +22,10 @@ const data: TenantExportInput = {
   handovers: table([{ id: "h1", day: "2026-12-01", kind: "vehicle", seller_id: null, vehicle_id: "v1", amount: "450.5", expected: 500, received_by: "u1" }]),
   standby: table([{ id: "s1", departure_id: "d1", number: 2, fare: 80, method: "cash", sold_by: "u1", sold_at: "2026-12-01T05:00:00Z", status: "refunded", refund_reason: "No seat" }]),
   fuel: table([{ id: "f1", filled_on: "2026-12-01", bus_id: "v1", litres: "60.5", cost: "7200", odo_km: 182450, created_by: "u1" }]),
+  costs: table([]),
+  charters: table([{ id: "c1", number: 4, customer_name: "Hirut", customer_phone: "0911", pickup: "Arada", destination: "Hawassa", vehicle_id: "v1", driver_id: "dr1", price: "18000", paid_total: 8000, balance: 10000, status: "confirmed", created_by: "u1" }]),
+  charterPayments: table([{ id: "p1", charter_id: "c1", amount: 8000, method: "telebirr", created_by: "u1" }]),
+  changes: table([{ id: "l1", kind: "ticket", departure_id: "d1", ticket_id: "t1", was: { seat: 7 }, became: { seat: 8 }, created_by: "u1", created_at: "2026-12-01T05:00:00Z" }]),
 };
 
 describe("transport tenant export", () => {
@@ -29,7 +33,7 @@ describe("transport tenant export", () => {
   const byName = new Map(sheets.map((s) => [s.name, s.rows]));
 
   it("has an About sheet first and one sheet per record kind, every heading translated", () => {
-    expect(sheets.map((s) => s.name)).toEqual(["About", "Routes", "Buses", "Drivers", "Departures", "Tickets", "Parcels", "Cash handovers", "Standby places", "Fuel"]);
+    expect(sheets.map((s) => s.name)).toEqual(["About", "Routes", "Buses", "Drivers", "Departures", "Tickets", "Parcels", "Cash handovers", "Standby places", "Fuel", "Trip costs", "Charters", "Charter payments", "Changes"]);
     expect(byName.get("About")).toContainEqual(["Tickets", 1, "Only the first 50000 rows; ask for a full copy"]);
     expect(byName.get("About")).toContainEqual(["Parcels", 0, null]);
   });
@@ -45,6 +49,9 @@ describe("transport tenant export", () => {
     expect(byName.get("Standby places")?.[1].slice(5, 7)).toEqual([2, 80]);
     expect(byName.get("Fuel")?.[1].slice(2, 6)).toEqual(["3-A12345 · Bus 4", 60.5, 7200, 182450]);
     expect(byName.get("Drivers")?.[1][3]).toBe("No");
+    expect(byName.get("Charters")?.[1].slice(8, 13)).toEqual(["3-A12345 · Bus 4", "Lemma", 18000, 8000, 10000]);
+    expect(byName.get("Charter payments")?.[1].slice(1, 4)).toEqual([4, 8000, "telebirr"]);
+    expect(byName.get("Changes")?.[1].slice(5, 7)).toEqual(['{"seat":7}', '{"seat":8}']);
   });
 
   it("writes formula-looking text as text in the workbook", () => {

@@ -34,7 +34,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
-  const s = tripSettlement(tickets, parcels, costs ?? []);
+  const s = tripSettlement(tickets, parcels, costs);
   const birr = (n: number) => formatBirr(n, locale);
   const method = (m: string) => (tMethods.has(m) ? tMethods(m) : m);
 

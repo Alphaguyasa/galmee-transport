@@ -21,7 +21,7 @@ import { hiredTrips, instant } from "@/lib/charters";
 import { formatBirr } from "@/lib/money";
 import { tripClashes, usualMinutes } from "@/lib/trip-clashes";
 import { yesterdayBrief } from "@/lib/yesterday-buses";
-import { hiredBuses, listCharters } from "@/server/dal/charters";
+import { hiredBuses } from "@/server/dal/charters";
 import { busReportRange, listBoard, listTimedTrips, reconcile, type DepartureDTO } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
@@ -43,9 +43,8 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const locale = (await getLocale()) as Locale;
   const [t, tStatus, tTv, tFuel, tHoliday, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), getTranslations("holidays"), listBoard(day), getSession()]);
   const canManage = profile.role !== "staff";
-  // Hires of whole buses; both answer "none" while the database does not know them.
-  const [charters, hired, tCharters, tFind, tMine] = await Promise.all([
-    canManage ? listCharters().catch(() => null) : Promise.resolve(null),
+  // A failed read of the hired buses only leaves out the warning.
+  const [hired, tCharters, tFind, tMine] = await Promise.all([
     hiredBuses(day).catch(() => []),
     getTranslations("charters"),
     getTranslations("findTicket"),
@@ -135,7 +134,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           <Fuel aria-hidden />
           {tFuel("link")}
         </Link>
-        {charters !== null ? (
+        {canManage ? (
           <Link href="/charters" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 bg-card")}>
             <BusFront aria-hidden />
             {tCharters("link")}

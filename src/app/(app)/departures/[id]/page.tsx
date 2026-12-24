@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils";
 import { checkWindowOpen } from "@/lib/ticket-check";
 import { addisDay } from "@/lib/galmee/eth-calendar";
 import { listChanges } from "@/server/dal/changes";
-import { listTripCosts } from "@/server/dal/costs";
 import { listWaiting } from "@/server/dal/standby";
 import { getDeparture, listNextWithSeats, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
@@ -38,11 +37,11 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   if (!z.string().uuid().safeParse(id).success) notFound();
   const soldSeats = parseSeats(sold);
   const placeNo = z.coerce.number().int().min(1).max(99).safeParse(place).data;
-  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, tTell, changes, tChange, tMove, costs, tCosts] = await Promise.all([
+  const [found, waiting, t, tStandby, tCheck, tStatus, tMethods, tManifest, tTicket, { profile, userId }, locale, tSettle, tTell, changes, tChange, tMove, tCosts] = await Promise.all([
     getDeparture(id), listWaiting(id), getTranslations("sale"), getTranslations("standby"), getTranslations("check"), getTranslations("departureStatus"), getTranslations("methods"), getTranslations("manifest"), getTranslations("ticket"), getSession(), getLocale() as Promise<Locale>, getTranslations("settlement"), getTranslations("tell"),
-    // Null while the database does not know changes: then neither is offered.
-    listChanges(id).catch(() => null), getTranslations("changeDeparture"), getTranslations("moveTicket"),
-    listTripCosts(id).catch(() => null), getTranslations("costs"),
+    // A log that could not be read only stays out of sight.
+    listChanges(id).catch(() => []), getTranslations("changeDeparture"), getTranslations("moveTicket"),
+    getTranslations("costs"),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -105,13 +104,13 @@ export default async function DeparturePage({ params, searchParams }: { params: 
             <input type="hidden" name="status" value={status} />
           </ActionForm>
         ))}
-        {changes !== null && canManage && canLoad ? (
+        {canManage && canLoad ? (
           <Link href={`/departures/${d.id}/change`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 whitespace-normal")}>
             <ArrowLeftRight aria-hidden />
             {tChange("title")}
           </Link>
         ) : null}
-        {costs !== null && d.status !== "cancelled" ? (
+        {d.status !== "cancelled" ? (
           <Link href={`/departures/${d.id}/costs`} prefetch={false} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 whitespace-normal")}>
             <Coins aria-hidden />
             {tCosts("title")}
@@ -217,7 +216,7 @@ export default async function DeparturePage({ params, searchParams }: { params: 
                     <Link href={`/departures/${d.id}/ticket?seat=${x.seat}`} className="text-sm text-primary underline underline-offset-4">
                       {tTicket("printLink")}
                     </Link>
-                    {changes !== null && !x.checkedAt && x.channel === "office" && (canLoad || canManage) && d.status !== "cancelled" ? (
+                    {!x.checkedAt && x.channel === "office" && (canLoad || canManage) && d.status !== "cancelled" ? (
                       <Link href={`/departures/${d.id}/move?ticket=${x.id}`} className="text-sm text-primary underline underline-offset-4">
                         {tMove("link")}
                       </Link>
@@ -242,7 +241,7 @@ export default async function DeparturePage({ params, searchParams }: { params: 
         )}
       </section>
 
-      {changes && changes.length > 0 ? (
+      {changes.length > 0 ? (
         <section className="grid gap-2" aria-labelledby="changes-title">
           <h2 id="changes-title" className="text-xl font-bold">{tChange("log")}</h2>
           <ul className="divide-y rounded-md border bg-card">

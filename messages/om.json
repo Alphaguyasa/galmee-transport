@@ -388,7 +388,7 @@
   },
   "export": {
     "title": "Waan hundaa garagalcha qabadhaa",
-    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, eegattoota, meeshaa, boba'aa, baasii imalaa fi kenniinsa maallaqaa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
+    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, eegattoota, meeshaa, boba'aa, baasii imalaa, kiraa awtobusii, jijjiirama fi kenniinsa maallaqaa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
     "button": "Odeeffannoo hunda buusi (Excel)",
     "error": "Faayilii hojjechuun hin danda'amne. Walqunnamtii keessan mirkaneessaatii irra deebi'aa yaalaa.",
     "yes": "Eeyyee",
@@ -404,7 +404,10 @@
       "handovers": "Kenniinsa maallaqaa",
       "standby": "Eegattoota",
       "fuel": "Boba'aa",
-      "costs": "Baasii imalaa"
+      "costs": "Baasii imalaa",
+      "charters": "Kiraa awtobusii",
+      "charterPayments": "Kaffaltii kiraa",
+      "changes": "Jijjiirama"
     },
     "col": {
       "id": "Eenyummaa",
@@ -472,7 +475,18 @@
       "station": "Buufata boba'aa",
       "writtenBy": "Kan galmeesse",
       "correctedAt": "Yeroo sirreeffame",
-      "paidFrom": "Kan kaffalame"
+      "paidFrom": "Kan kaffalame",
+      "number": "Lakkoofsa",
+      "charter": "Lakk. kiraa",
+      "startsAt": "Yeroo jalqabu",
+      "endsAt": "Yeroo xumuramu",
+      "price": "Gatii (birrii)",
+      "paid": "Kaffalame (birrii)",
+      "balance": "Kan hafe (birrii)",
+      "cancelReason": "Sababa haqame",
+      "takesBack": "Kaffaltii deebisu",
+      "before": "Dura",
+      "after": "Booda"
     },
     "about": {
       "field": "Mata duree",

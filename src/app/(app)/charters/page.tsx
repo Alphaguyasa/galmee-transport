@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { BusFront, CirclePlus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/galmee/empty-state";
@@ -21,7 +21,6 @@ export default async function ChartersPage() {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const [charters, t, locale] = await Promise.all([listCharters(), getTranslations("charters"), getLocale() as Promise<Locale>]);
-  if (charters === null) notFound();
   const { ahead, unpaid, past } = sortCharters(charters);
   const row = (c: CharterDTO) => (
     <ListRow

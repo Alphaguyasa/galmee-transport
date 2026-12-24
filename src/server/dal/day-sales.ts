@@ -77,6 +77,36 @@ export async function listDaySales(day: string, seller?: string): Promise<DaySal
   return lines.sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || a.id.localeCompare(b.id));
 }
 
+/** Payments for hired buses recorded on a day, without those taken back since. Owner and manager only (RLS). */
+export async function listCharterPayments(day: string): Promise<DaySaleDTO[]> {
+  const supabase = await createClient();
+  const from = Date.parse(`${day}T00:00:00+03:00`);
+  const { data, error } = await supabase
+    .from("tr_charter_payments")
+    .select("id, charter_id, amount, method, created_by, created_at, tr_charters(number, customer_name, customer_phone, pickup, destination)")
+    .is("reverses_id", null)
+    .gte("created_at", new Date(from).toISOString())
+    .lt("created_at", new Date(from + 86_400_000).toISOString())
+    .order("created_at")
+    .limit(500);
+  if (error) throw new Error("read_failed");
+  if (data.length === 0) return [];
+  const [back, people] = await Promise.all([
+    supabase.from("tr_charter_payments").select("reverses_id").in("reverses_id", data.map((r) => r.id)),
+    supabase.from("profiles").select("user_id, full_name"),
+  ]);
+  if (back.error) throw new Error("read_failed");
+  const gone = new Set(back.data.map((r) => r.reverses_id));
+  const names = new Map((people.data ?? []).map((p) => [p.user_id, p.full_name]));
+  return data
+    .filter((r) => !gone.has(r.id))
+    .map((r): DaySaleDTO => ({
+      id: r.id, kind: "charter", at: r.created_at, sellerId: r.created_by ?? "", seller: names.get(r.created_by ?? "") ?? "", amount: Number(r.amount), method: r.method, onboard: false,
+      no: r.tr_charters?.number ?? 0, who: r.tr_charters?.customer_name ?? null, phone: r.tr_charters?.customer_phone ?? null,
+      route: r.tr_charters ? `${r.tr_charters.pickup} → ${r.tr_charters.destination}` : "", departsAt: null, href: `/charters/${r.charter_id}`,
+    }));
+}
+
 /** Tickets and parcels sold between two days (inclusive; voided and cancelled ones left out) with who sold them, and everybody's name. */
 export async function listSoldRange(from: string, to: string): Promise<{ lines: SoldLine[]; names: Map<string, string> }> {
   const supabase = await createClient();

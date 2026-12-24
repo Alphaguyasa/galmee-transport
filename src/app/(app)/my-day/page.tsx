@@ -25,14 +25,14 @@ export default async function MyDayPage({ searchParams }: { searchParams: Promis
     getTranslations("myDay"), getTranslations("methods"), getTranslations("ticket"), getTranslations("parcels"), getTranslations("standby"), getLocale() as Promise<Locale>,
     listDaySales(day, userId), listDayCosts(day),
   ]);
-  const sum = sellerDay(sales, costTotals((costs ?? []).filter((c) => c.byId === userId)).office);
+  const sum = sellerDay(sales, costTotals(costs.filter((c) => c.byId === userId)).office);
   const lines = [
     { label: t("cash"), amount: sum.cash },
     ...(sum.costs > 0 ? [{ label: t("costs"), amount: -sum.costs }] : []),
     ...sum.other.map((o) => ({ label: t("paidBy", { method: tMethods(o.method) }), amount: o.total })),
     ...(sum.onboard > 0 ? [{ label: t("onboard"), amount: sum.onboard }] : []),
   ];
-  const label = { ticket: (no: number) => tTicket("seat", { seat: no }), parcel: (no: number) => tParcels("waybill", { no }), standby: (no: number) => tStandby("place", { number: no }) };
+  const label = { ticket: (no: number) => tTicket("seat", { seat: no }), parcel: (no: number) => tParcels("waybill", { no }), standby: (no: number) => tStandby("place", { number: no }), charter: () => "" };
 
   return (
     <div className="grid max-w-3xl gap-4">

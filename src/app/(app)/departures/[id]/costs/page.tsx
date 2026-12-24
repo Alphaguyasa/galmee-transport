@@ -14,7 +14,7 @@ export default async function TripCostsPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
   const [found, costs, t, { profile }] = await Promise.all([getDeparture(id), listTripCosts(id), getTranslations("costs"), getSession()]);
-  if (!found || costs === null) notFound();
+  if (!found) notFound();
   const d = found.departure;
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-4">

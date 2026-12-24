@@ -1,19 +1,17 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { saveCharterAction } from "@/actions/charters";
 import { ActionForm } from "@/components/transport/action-form";
 import { CharterFields } from "@/components/transport/charter-fields";
 import { addisToday } from "@/lib/day";
-import { listCharters } from "@/server/dal/charters";
 import { getSession } from "@/server/dal/session";
 import { listSetup } from "@/server/dal/transport";
 
 export default async function NewCharterPage() {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
-  const [known, setup, t] = await Promise.all([listCharters(), listSetup(), getTranslations("charters")]);
-  if (known === null) notFound();
+  const [setup, t] = await Promise.all([listSetup(), getTranslations("charters")]);
   return (
     <div className="grid gap-4 md:max-w-md">
       <Link href="/charters" className="inline-flex min-h-11 items-center justify-self-start text-sm text-primary underline underline-offset-4">

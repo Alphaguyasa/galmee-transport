@@ -3,7 +3,8 @@
 export type DigitalMethod = "telebirr" | "cbe_birr" | "bank";
 export type SaleLine = {
   id: string;
-  kind: "ticket" | "parcel" | "standby";
+  /** A charter payment never goes through a seller's drawer. */
+  kind: "ticket" | "parcel" | "standby" | "charter";
   at: string;
   sellerId: string;
   amount: number;

@@ -20,15 +20,15 @@
 ## Planning ahead
 
 - [x] Holidays ahead (owner and manager): for the three days before and after each holiday, last year's trips and passengers per route around the same feast (Ethiopian, Orthodox and Muslim dates), the trips on the board now and how many are still missing, with a link that opens the schedule form on that day and route; reminder on the home screen three weeks before
-- [ ] Charters: a whole bus hired for a wedding, a school trip or an NGO, from quote to confirmed to done, with deposit and balance, a paper to sign, a message for the customer, and a warning when a trip is planned with a bus that is away
+- [x] Charters: a whole bus hired for a wedding, a school trip or an NGO, from quote to confirmed to done, with deposit and balance, a paper to sign, a message for the customer, and a warning when a trip is planned with a bus that is away
 - [x] One departure scheduled on several days at once (up to two weeks, same bus, driver, time and fare); days the bus already leaves at that time are counted, not refused
 - [x] A bus or driver planned on a second trip before the first can be over is shown above the day's departures (owner and manager); how long a trip takes comes from the departed and arrived times of the last 30 days
 
 ## M-polish: everyday details
 
 - [x] The day of a new departure is picked in the Ethiopian calendar (day, month, year) instead of a Gregorian date box; a past day is flagged
-- [ ] Another bus, driver or time for a departure with tickets sold: tickets, seats and codes stay good, passengers get the new time by SMS, every change is kept with its reason
-- [ ] Move a passenger to another seat or a later bus of the same route and fare, with the same ticket and code
+- [x] Another bus, driver or time for a departure with tickets sold: tickets, seats and codes stay good, passengers get the new time by SMS, every change is kept with its reason
+- [x] Move a passenger to another seat or a later bus of the same route and fare, with the same ticket and code
 - [x] Owner and manager change a fare, a bus (plate, name, seats) or a driver (name, phone) in Setup, and stop using or use again a route, bus or driver; departures already planned keep their fare and seats
 - [x] Long route, bus and people names wrap; the departures board and the reports no longer scroll sideways on a phone
 
@@ -151,7 +151,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 ## M-costs: what a trip costs in cash
 
-- [ ] Driver's allowance, tolls, loading and repairs paid from the fares: written on the trip (also without a network) or on the cash screen, taken off what the bus or the seller must hand over, on the settlement slip, in the week and month report and in the Excel export (built; appears when the database update is live)
+- [x] Driver's allowance, tolls, loading and repairs paid from the fares: written on the trip (also without a network) or on the cash screen, taken off what the bus or the seller must hand over, on the settlement slip, in the week and month report and in the Excel export
 
 ## M-window: the ticket window and the evening
 
@@ -163,3 +163,4 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] Sales per seller over 7 or 30 days: tickets, parcels, cash against Telebirr and bank; a share far above the other sellers' is marked
 - [x] The report itself comes first on the report screen; the other reports are one list below it
 - [x] A phone that is known offers the name given with it last time, for a passenger, a standby place, a sender or a receiver: one tap instead of typing it again
+- [x] Charter payments by Telebirr or bank are in the same list; charters, their payments and every change of a departure or ticket are in the Excel export
