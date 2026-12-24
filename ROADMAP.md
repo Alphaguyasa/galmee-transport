@@ -164,3 +164,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] The report itself comes first on the report screen; the other reports are one list below it
 - [x] A phone that is known offers the name given with it last time, for a passenger, a standby place, a sender or a receiver: one tap instead of typing it again
 - [x] Charter payments by Telebirr or bank are in the same list; charters, their payments and every change of a departure or ticket are in the Excel export
+
+## M-papers: papers of buses and drivers
+
+- [ ] Insurance, yearly inspection, route permits and driving licences with the day they run out, the soonest first; reminder on the home screen from 30 days before; renew in place; buses and drivers with nothing written down are named (built; appears when the database update is live)

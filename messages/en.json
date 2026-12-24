@@ -129,7 +129,10 @@
     "payment_not_found": "Payment not found.",
     "bad_note": "The note is too long.",
     "note_required": "Say what it was for.",
-    "cost_not_found": "That cost was not found."
+    "cost_not_found": "That cost was not found.",
+    "paper_kind": "A driving licence belongs to a driver; insurance, inspection and permit belong to a bus.",
+    "paper_name": "Write the name of the paper.",
+    "paper_exists": "This paper is already in the list. Renew it there."
   },
   "board": {
     "title": "Departures",
@@ -1113,5 +1116,37 @@
   },
   "knownPerson": {
     "use": "Same as last time: {name}"
+  },
+  "papers": {
+    "title": "Papers of buses and drivers",
+    "back": "Back to setup",
+    "hint": "Insurance, yearly inspection, permits and licences. The board reminds you 30 days before one runs out.",
+    "empty": "No paper written down yet. Start with the insurance of each bus.",
+    "over": "{days, plural, one {ran out # day ago} other {ran out # days ago}}",
+    "lastDay": "last day today",
+    "left": "{days, plural, one {# day left} other {# days left}}",
+    "until": "Good until {date}",
+    "renew": "Renew",
+    "renewHint": "One year later is filled in. Change it to the day on the new paper.",
+    "expires": "Good until",
+    "number": "Number on the paper (optional)",
+    "save": "Save",
+    "saved": "Saved.",
+    "drop": "Not needed any more",
+    "missing": "Nothing written down yet for: {names}",
+    "add": "Write down a paper",
+    "needSetup": "Add a bus or a driver in Setup first.",
+    "holder": "Bus or driver",
+    "paper": "Paper",
+    "label": "Name of the paper, if it is another one",
+    "remindOver": "{count, plural, one {# paper has run out} other {# papers have run out}}",
+    "remindSoon": "{count, plural, one {# paper runs out within 30 days} other {# papers run out within 30 days}}",
+    "kind": {
+      "insurance": "Insurance",
+      "inspection": "Yearly inspection",
+      "permit": "Route permit",
+      "licence": "Driving licence",
+      "other": "Another paper"
+    }
   }
 }

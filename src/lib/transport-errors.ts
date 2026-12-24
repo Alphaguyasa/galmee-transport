@@ -9,6 +9,7 @@ const KNOWN = [
   "bus_too_small", "onboard_sold", "ticket_used", "fare_differs", "ticket_moved",
   "bus_hired", "bus_required", "place_required", "price_below_paid", "charter_closed", "charter_has_money", "charter_not_found", "overpayment", "payment_not_found", "bad_note",
   "note_required", "cost_not_found",
+  "paper_kind", "paper_name", "paper_exists",
   "out_of_window", "rate_limited",
 ] as const;
 

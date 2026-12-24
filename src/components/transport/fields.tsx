@@ -15,9 +15,9 @@ export const selectClass =
 /**
  * A day picked in the Ethiopian calendar (day, month, year selects from the shared kit), with the full Ethiopian
  * date under it; the form gets the matching Gregorian day in a hidden input named `name`.
- * Years run from next year back, so departures can cross the Ethiopian new year.
+ * Years run from next year back, so departures can cross the Ethiopian new year; `yearsAhead` starts them later.
  */
-export function DateField({ name, label, defaultValue, min }: { name: string; label: string; defaultValue: string; min?: string }) {
+export function DateField({ name, label, defaultValue, min, yearsAhead = 1 }: { name: string; label: string; defaultValue: string; min?: string; yearsAhead?: number }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
   const [value, setValue] = useState(/^\d{4}-\d{2}-\d{2}$/.test(defaultValue) ? defaultValue : (min ?? addisDay()));
@@ -25,7 +25,7 @@ export function DateField({ name, label, defaultValue, min }: { name: string; la
   return (
     <div className="grid gap-2">
       <input type="hidden" name={name} value={value} />
-      <EthDateFields legend={label} lang={locale} today={shiftDay(addisDay(), 366)} value={isoToEth(value)} onChange={(e) => setValue(fieldsToDay(e))} />
+      <EthDateFields legend={label} lang={locale} today={shiftDay(addisDay(), 366 * yearsAhead)} value={isoToEth(value)} onChange={(e) => setValue(fieldsToDay(e))} />
       <p className={`num text-sm ${early ? "font-semibold text-destructive" : "text-muted-foreground"}`} aria-live="polite">
         {early && min ? t("dayFrom", { date: formatEthiopianDate(min, locale) }) : formatEthiopianDate(value, locale)}
       </p>

@@ -129,7 +129,10 @@
     "payment_not_found": "Kaffaltiin hin argamne.",
     "bad_note": "Yaadannoon baay'ee dheeraadha.",
     "note_required": "Maaliif akka ta'e barreessi.",
-    "cost_not_found": "Baasiin sun hin argamne."
+    "cost_not_found": "Baasiin sun hin argamne.",
+    "paper_kind": "Hayyamni konkolaachisummaa kan konkolaachisaati; inshuraansiin, qorannoo fi hayyamni kan awtobisiiti.",
+    "paper_name": "Maqaa waraqichaa barreessi.",
+    "paper_exists": "Waraqaan kun duraan tarree keessa jira. Achuma keessatti haaromsi."
   },
   "board": {
     "title": "Ka'umsa",
@@ -1113,5 +1116,37 @@
   },
   "knownPerson": {
     "use": "Akka yeroo darbee: {name}"
+  },
+  "papers": {
+    "title": "Waraqaalee awtobisootaa fi konkolaachiftootaa",
+    "back": "Gara qindaa'inaatti deebi'i",
+    "hint": "Inshuraansii, qorannoo waggaa, hayyamaa fi hayyama konkolaachisummaa. Guyyaa 30 dura fuulli ka'umsaa isin yaadachiisa.",
+    "empty": "Waraqaan galmaa'e ammaaf hin jiru. Inshuraansii awtobisii tokkoon tokkoonii irraa jalqabaa.",
+    "over": "guyyaa {days} dura dhumate",
+    "lastDay": "har'a guyyaa dhumaa",
+    "left": "guyyaa {days} hafe",
+    "until": "Hanga {date} tajaajila",
+    "renew": "Haaromsi",
+    "renewHint": "Guyyaan waggaa tokko booda jiru guutameera. Gara guyyaa waraqaa haaraa irra jiruutti jijjiiraa.",
+    "expires": "Hanga guyyaa kanaa tajaajila",
+    "number": "Lakkoofsa waraqaa irraa (filannoo)",
+    "save": "Olkaa'i",
+    "saved": "Olkaa'ameera.",
+    "drop": "Kana booda hin barbaachisu",
+    "missing": "Kan ammaaf homtuu hin galmoofneef: {names}",
+    "add": "Waraqaa galmeessi",
+    "needSetup": "Dura Qindaa'ina keessatti awtobisii ykn konkolaachisaa galchi.",
+    "holder": "Awtobisii ykn konkolaachisaa",
+    "paper": "Waraqaa",
+    "label": "Maqaa waraqaa, kan biraa yoo ta'e",
+    "remindOver": "Waraqaan {count} yeroon isaa darbeera",
+    "remindSoon": "Waraqaan {count} guyyaa 30 keessatti dhumata",
+    "kind": {
+      "insurance": "Inshuraansii",
+      "inspection": "Qorannoo waggaa",
+      "permit": "Hayyama karaa",
+      "licence": "Hayyama konkolaachisummaa",
+      "other": "Waraqaa biraa"
+    }
   }
 }

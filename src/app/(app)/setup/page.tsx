@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, FileUp, Users } from "lucide-react";
+import { ChevronRight, FileCheck, FileUp, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { setSetupActiveAction, updateDriverAction, updateRouteAction, updateVehicleAction } from "@/actions/setup";
 import { addDriverAction, addRouteAction, addVehicleAction, type ActionState } from "@/actions/transport";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/config";
 import { formatBirr } from "@/lib/money";
+import { listPapers } from "@/server/dal/papers";
 import { listSetup } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
@@ -71,7 +72,7 @@ async function SetupRow({ id, kind, active, title, figure, action, hint, childre
 export default async function SetupPage() {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
-  const [t, tImport, { routes, vehicles, drivers }, locale] = await Promise.all([getTranslations("setup"), getTranslations("setupImport"), listSetup(), getLocale() as Promise<Locale>]);
+  const [t, tImport, { routes, vehicles, drivers }, locale, papers, tPapers] = await Promise.all([getTranslations("setup"), getTranslations("setupImport"), listSetup(), getLocale() as Promise<Locale>, listPapers().catch(() => null), getTranslations("papers")]);
 
   return (
     <div className="grid gap-8">
@@ -86,6 +87,13 @@ export default async function SetupPage() {
         <span className="flex-1">{tImport("link")}</span>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
       </Link>
+      {papers !== null ? (
+        <Link href="/papers" className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-semibold md:max-w-md">
+          <FileCheck className="size-5 text-muted-foreground" aria-hidden />
+          <span className="flex-1">{tPapers("title")}</span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+        </Link>
+      ) : null}
       <section className="grid gap-3">
         <h2 className="text-xl font-bold">{t("routes")}</h2>
         {routes.length === 0 ? <p className="text-muted-foreground">{t("noRoutes")}</p> : (

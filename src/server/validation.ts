@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_REPEAT_DAYS } from "@/lib/repeat-departure";
 import { plainTyped } from "@/lib/galmee/typed-number";
+import { PAPER_KINDS } from "@/lib/papers";
 import { COST_KINDS, PAID_FROM } from "@/lib/trip-costs";
 
 export const MIN_PASSWORD = 10;
@@ -154,3 +155,12 @@ export const fuelSchema = z.object({ bus: uuid, day: daySchema, ...fuelAmounts, 
 export const fixFuelSchema = z.object({ fill: uuid, ...fuelAmounts });
 
 export const reverseHandoverSchema = z.object({ handover: uuid, day: daySchema });
+
+/** "vehicle:<id>" or "driver:<id>", as the form's one list of buses and drivers sends it. */
+const holderSchema = z
+  .string()
+  .transform((v) => v.split(":"))
+  .pipe(z.tuple([z.enum(["vehicle", "driver"]), uuid]));
+export const paperSchema = z.object({ holder: holderSchema, kind: z.enum(PAPER_KINDS), label: optional(60), number: optional(60), day: daySchema });
+export const renewPaperSchema = z.object({ id: uuid, number: optional(60), day: daySchema });
+export const dropPaperSchema = z.object({ id: uuid });

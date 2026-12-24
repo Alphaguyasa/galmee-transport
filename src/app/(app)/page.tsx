@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/transport/action-form";
 import { DayNav } from "@/components/transport/day-nav";
 import { HolidayReminder } from "@/components/transport/holiday-reminder";
 import { LateCheckList } from "@/components/transport/late-check-list";
+import { PaperReminder } from "@/components/transport/paper-reminder";
 import { Roll } from "@/components/transport/roll";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -159,6 +160,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         </section>
       ) : null}
       {canManage && day === addisToday() ? <HolidayReminder today={day} locale={locale} label={tHoliday("remind")} /> : null}
+      {canManage && day === addisToday() ? <PaperReminder today={day} /> : null}
       {brief && brief.data.buses.length > 0 ? (
         <details className="rounded-md border bg-card p-3" open={brief.data.shortBuses > 0}>
           <summary className="flex min-h-10 cursor-pointer flex-wrap items-center gap-x-2 font-semibold">
