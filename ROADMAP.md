@@ -176,6 +176,8 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 - [x] Ticket, standby slip, waybill, hire paper and every message in the passenger's language, chosen beside the paper and kept on the phone, while the seller's screen stays in the seller's own
 - [x] The departure time on tickets, slips, hire papers and messages the way it is said ("ጠዋት 1:30 (07:30)", "ganama 1:30 (07:30)"), so nobody comes six hours early or late
+- [x] Tickets, waybills, slips and hire papers fill the 58 or 80 mm roll: the margins of the browser took a third of the width
+- [x] A proforma for schools, offices and NGOs that hire a bus: from a hire or empty, with seats of the own routes to pick, VAT, TIN and conditions, on A4 in the customer's language, or as a text
 
 ## M-drawer: money that leaves the office drawer without a sale
 

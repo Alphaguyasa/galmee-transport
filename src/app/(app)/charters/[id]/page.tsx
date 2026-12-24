@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Printer } from "lucide-react";
+import { FileText, Printer } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { payCharterAction, saveCharterAction, setCharterStatusAction, takeBackCharterPaymentAction } from "@/actions/charters";
@@ -18,6 +18,7 @@ import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { addisDay } from "@/lib/galmee/eth-calendar";
 import { saidTime } from "@/lib/galmee/phone-messages";
+import { proformaStrings } from "@/lib/galmee/proforma";
 import { formatBirr } from "@/lib/money";
 import { getPaperLocale } from "@/lib/paper-locale";
 import { cn } from "@/lib/utils";
@@ -169,6 +170,12 @@ export default async function CharterPage({ params }: { params: Promise<{ id: st
         <Printer aria-hidden />
         {t("paper")}
       </Link>
+      {open ? (
+        <Link href={`/charters/proforma?charter=${c.id}`} prefetch={false} className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+          <FileText aria-hidden />
+          {proformaStrings(locale).title}
+        </Link>
+      ) : null}
       <section aria-labelledby="tell-title" className="grid gap-2">
         <h2 id="tell-title" className="text-xl font-bold">{t("tell")}</h2>
         <PaperLang lang={paperLocale} />

@@ -994,7 +994,9 @@
     "cancel": "Cancel this charter",
     "cancelConfirm": "Yes, cancel it",
     "cancelMoney": "{amount} was paid. Give it back first and take the payment back above, then it can be cancelled.",
-    "clash": "{count, plural, one {1 trip is planned with a bus that is hired out then} other {# trips are planned with a bus that is hired out then}}"
+    "clash": "{count, plural, one {1 trip is planned with a bus that is hired out then} other {# trips are planned with a bus that is hired out then}}",
+    "proformaLine": "Hire of a whole bus, {from} → {to}",
+    "proformaSeat": "One seat, {from} → {to}"
   },
   "charterStatus": {
     "quote": "Quote",

@@ -994,7 +994,9 @@
     "cancel": "Kiraa kana haqi",
     "cancelConfirm": "Eeyyee, haqi",
     "cancelMoney": "{amount} kaffalameera. Dura maallaqa deebisiitii kaffaltii olii haqi, sana booda kiraan haqamuu danda'a.",
-    "clash": "Imalli {count} awtobusii yeroo sana kireeffameen karoorfame"
+    "clash": "Imalli {count} awtobusii yeroo sana kireeffameen karoorfame",
+    "proformaLine": "Kiraa awtobusii guutuu, {from} → {to}",
+    "proformaSeat": "Teessoo tokko, {from} → {to}"
   },
   "charterStatus": {
     "quote": "Gatii dhiheessii",

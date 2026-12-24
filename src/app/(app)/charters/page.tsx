@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BusFront, CirclePlus } from "lucide-react";
+import { BusFront, CirclePlus, FileText } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
@@ -11,6 +11,7 @@ import { sortCharters } from "@/lib/charters";
 import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { addisDay } from "@/lib/galmee/eth-calendar";
+import { proformaStrings } from "@/lib/galmee/proforma";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { listCharters, type CharterDTO } from "@/server/dal/charters";
@@ -61,6 +62,10 @@ export default async function ChartersPage() {
           {t("new")}
         </Link>
       </div>
+      <Link href="/charters/proforma" prefetch={false} className="inline-flex min-h-11 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
+        <FileText className="size-4" aria-hidden />
+        {proformaStrings(locale).title}
+      </Link>
       {charters.length === 0 ? <EmptyState icon={BusFront} message={t("empty")} /> : null}
       {lists.map(({ key, list }) =>
         list.length > 0 ? (

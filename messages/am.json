@@ -994,7 +994,9 @@
     "cancel": "ይህን ኪራይ ሰርዝ",
     "cancelConfirm": "አዎ፣ ሰርዝ",
     "cancelMoney": "{amount} ተከፍሏል። መጀመሪያ ገንዘቡን መልሰው ክፍያውን ከላይ ይሰርዙ፣ ከዚያ ኪራዩን መሰረዝ ይቻላል።",
-    "clash": "{count} ጉዞ በዚያ ሰዓት በተከራየ አውቶቡስ ታቅዷል"
+    "clash": "{count} ጉዞ በዚያ ሰዓት በተከራየ አውቶቡስ ታቅዷል",
+    "proformaLine": "የሙሉ አውቶቡስ ኪራይ፣ {from} → {to}",
+    "proformaSeat": "አንድ ወንበር፣ {from} → {to}"
   },
   "charterStatus": {
     "quote": "ዋጋ ማቅረቢያ",
