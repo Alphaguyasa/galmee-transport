@@ -359,7 +359,8 @@
     "csvPerKm": "Fuel per km (birr)",
     "afterCosts": "Left after fuel and costs",
     "ticketsAfterCosts": "Tickets less fuel and costs",
-    "more": "More reports"
+    "more": "More reports",
+    "hires": "{count, plural, one {# hire, at the agreed price} other {# hires, at the agreed price}}"
   },
   "tvBoard": {
     "title": "Departures",

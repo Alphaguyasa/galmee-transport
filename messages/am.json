@@ -359,7 +359,8 @@
     "csvPerKm": "ነዳጅ በኪ.ሜ (ብር)",
     "afterCosts": "ከነዳጅና ከወጪ በኋላ የቀረ",
     "ticketsAfterCosts": "ትኬት ከነዳጅና ከወጪ ተቀንሶ",
-    "more": "ተጨማሪ ሪፖርቶች"
+    "more": "ተጨማሪ ሪፖርቶች",
+    "hires": "{count} ኪራይ፣ በተስማሙበት ዋጋ"
   },
   "tvBoard": {
     "title": "መነሻዎች",

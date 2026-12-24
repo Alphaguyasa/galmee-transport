@@ -3,8 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { addDays, addisToday } from "@/lib/day";
 import { ethMonthOf, ethMonthRange, formatMonthParam, parseMonthParam, parseWeekEnd, toCsv } from "@/lib/report-month";
 import { fuelByBus } from "@/lib/fuel";
+import { withQuietBuses } from "@/lib/bus-rows";
+import { charterIncome } from "@/lib/charters";
+import { costsByBus } from "@/lib/trip-costs";
+import { listHiresRange } from "@/server/dal/charters";
+import { listCostsRange } from "@/server/dal/costs";
 import { listFillsRange } from "@/server/dal/fuel";
-import { busReportRange, routeReportRange } from "@/server/dal/transport";
+import { busReportRange, listSetup, routeReportRange } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
 /** CSV of the period report: ?kind=routes|buses and month=YYYY-MM (Ethiopian month) or end=YYYY-MM-DD (7 days). Owners and managers only. */
@@ -30,11 +35,16 @@ export async function GET(request: Request) {
 
   let rows: (string | number | null)[][];
   if (kind === "buses") {
-    const [buses, fills] = await Promise.all([busReportRange(from, to), listFillsRange(from, to)]);
+    const [busRows, fills, costs, hired, tCosts, tCharters, setup] = await Promise.all([
+      busReportRange(from, to), listFillsRange(from, to), listCostsRange(from, to), listHiresRange(from, to), getTranslations("costs"), getTranslations("charters"), listSetup(),
+    ]);
+    // Fuel paid by the crew is in the fuel book already.
+    const [spent, hires] = [costsByBus(costs), charterIncome(hired).byBus];
     const fuel = fuelByBus(fills);
+    const buses = withQuietBuses(busRows, setup.vehicles, fuel, spent, hires);
     rows = [
-      [t("csvPlate"), t("csvBus"), t("departures"), t("csvSeats"), t("csvTickets"), t("csvTicketTotal"), t("csvOnboard"), t("csvFuelLitres"), t("csvFuel"), t("csvPerKm")],
-      ...buses.map((b) => [b.plate, b.name, b.departures, b.seats, b.tickets, b.ticketTotal, b.onboardCash, fuel.get(b.vehicleId)?.litres ?? 0, fuel.get(b.vehicleId)?.cost ?? 0, fuel.get(b.vehicleId)?.birrPerKm ?? null]),
+      [t("csvPlate"), t("csvBus"), t("departures"), t("csvSeats"), t("csvTickets"), t("csvTicketTotal"), t("csvOnboard"), t("csvFuelLitres"), t("csvFuel"), t("csvPerKm"), tCosts("title"), tCharters("title")],
+      ...buses.map((b) => [b.plate, b.name, b.departures, b.seats, b.tickets, b.ticketTotal, b.onboardCash, fuel.get(b.vehicleId)?.litres ?? 0, fuel.get(b.vehicleId)?.cost ?? 0, fuel.get(b.vehicleId)?.birrPerKm ?? null, spent.get(b.vehicleId) ?? 0, hires.get(b.vehicleId) ?? 0]),
     ];
   } else {
     const routes = await routeReportRange(from, to);

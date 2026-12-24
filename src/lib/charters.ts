@@ -28,3 +28,15 @@ export function hiredTrips<T extends Trip>(departures: readonly T[], hired: read
 
 /** Instants from the database and from the form are written differently; compared as text they must look the same. */
 export const instant = (value: string) => new Date(value).toISOString();
+
+/** What hires brought in, per bus and together. The whole price counts on the day the hire starts, also while a part is still owed. */
+export function charterIncome(hires: readonly { vehicleId: string | null; price: number }[]): { count: number; total: number; byBus: Map<string, number> } {
+  const cents = new Map<string, number>();
+  let all = 0;
+  for (const h of hires) {
+    const c = Math.round(h.price * 100);
+    all += c;
+    if (h.vehicleId) cents.set(h.vehicleId, (cents.get(h.vehicleId) ?? 0) + c);
+  }
+  return { count: hires.length, total: all / 100, byBus: new Map([...cents].map(([id, c]) => [id, c / 100])) };
+}

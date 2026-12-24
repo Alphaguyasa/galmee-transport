@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hiredTrips, instant, sortCharters, type CharterStatus } from "./charters";
+import { charterIncome, hiredTrips, instant, sortCharters, type CharterStatus } from "./charters";
 
 const now = Date.parse("2026-12-23T06:00:00Z");
 const hire = (id: string, status: CharterStatus, startsAt: string, endsAt: string, balance = 0) => ({ id, status, startsAt, endsAt, balance });
@@ -33,4 +33,12 @@ describe("a trip planned with a hired bus", () => {
     expect(hiredTrips(list, hired).map((d) => d.id)).toEqual(["away"]);
   });
   it("compares instants written in different ways", () => expect(instant("2026-12-24T09:00:00+03:00")).toBe("2026-12-24T06:00:00.000Z"));
+});
+
+describe("charterIncome", () => {
+  it("adds up per bus and together", () => {
+    const { count, total, byBus } = charterIncome([{ vehicleId: "a", price: 18000.1 }, { vehicleId: "a", price: 2000.2 }, { vehicleId: "b", price: 500 }]);
+    expect([count, total, [...byBus]]).toEqual([3, 20500.3, [["a", 20000.3], ["b", 500]]]);
+    expect(charterIncome([])).toMatchObject({ count: 0, total: 0 });
+  });
 });

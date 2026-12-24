@@ -359,7 +359,8 @@
     "csvPerKm": "Boba'aa km tokkotti (birrii)",
     "afterCosts": "Boba'aa fi baasii booda kan hafe",
     "ticketsAfterCosts": "Tikeetii irraa boba'aa fi baasiin hir'atee",
-    "more": "Gabaasa dabalataa"
+    "more": "Gabaasa dabalataa",
+    "hires": "Kiraa {count}, gatii walii galameen"
   },
   "tvBoard": {
     "title": "Ka'umsa",

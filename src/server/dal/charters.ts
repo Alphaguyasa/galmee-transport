@@ -1,5 +1,6 @@
 import "server-only";
 import { instant, type CharterStatus, type HiredBus } from "@/lib/charters";
+import { readPages } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
 import { transportErrorKey } from "@/lib/transport-errors";
 import type { PayMethod, Result } from "@/server/dal/transport";
@@ -28,6 +29,18 @@ export async function listCharters(): Promise<CharterDTO[]> {
   const { data, error } = await (await createClient()).from("tr_charters").select(COLUMNS).order("starts_at", { ascending: false }).limit(300);
   if (error) throw new Error("read_failed");
   return (data as Row[]).map(toCharter);
+}
+
+/** Agreed hires that started between two days (inclusive) and have started by now, for the reports. Owner and manager only (RLS). */
+export async function listHiresRange(from: string, to: string): Promise<{ vehicleId: string | null; price: number }[]> {
+  const supabase = await createClient();
+  const start = new Date(`${from}T00:00:00+03:00`).toISOString();
+  const end = new Date(Math.min(Date.parse(`${to}T00:00:00+03:00`) + 86_400_000, Date.now())).toISOString();
+  const { rows } = await readPages(
+    (a, b) => supabase.from("tr_charters").select("vehicle_id, price").in("status", ["confirmed", "done"]).gte("starts_at", start).lt("starts_at", end).order("id").range(a, b),
+    20_000,
+  );
+  return rows.map((r) => ({ vehicleId: r.vehicle_id, price: Number(r.price) }));
 }
 
 export type CharterPaymentDTO = { id: string; amount: number; method: "cash" | "telebirr" | "cbe_birr" | "bank"; at: string; /** Why it was taken back, on a payment that was. */ takenBack: string | null; isReversal: boolean };

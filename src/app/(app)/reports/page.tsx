@@ -7,12 +7,15 @@ import { DayNav } from "@/components/transport/day-nav";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisToday } from "@/lib/day";
 import { ETHIOPIAN_MONTHS, formatEthiopianDate } from "@/lib/ethiopian-date";
+import { withQuietBuses } from "@/lib/bus-rows";
+import { charterIncome } from "@/lib/charters";
 import { fuelByBus, type BusFuel as BusFuelTotals } from "@/lib/fuel";
 import { formatBirr } from "@/lib/money";
 import { compareEthMonth, ethMonthOf, ethMonthRange, formatMonthParam, parseMonthParam, parseWeekEnd, shiftEthMonth, type EthMonth } from "@/lib/report-month";
-import { busReportRange, routeReport, routeReportRange, type RouteReportRow } from "@/server/dal/transport";
+import { busReportRange, listSetup, routeReport, routeReportRange, type RouteReportRow } from "@/server/dal/transport";
 import { costsByBus, costsByKind } from "@/lib/trip-costs";
 import { listCostsRange } from "@/server/dal/costs";
+import { listHiresRange } from "@/server/dal/charters";
 import { listFillsRange } from "@/server/dal/fuel";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
@@ -159,7 +162,7 @@ async function WeekReport({ raw }: { raw?: string }) {
 }
 
 async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: string; to: string; exportQuery: string; emptyText: string; nav: React.ReactNode }) {
-  const [t, routes, buses, fills, locale, costs, tCosts] = await Promise.all([
+  const [t, routes, busRows, fills, locale, costs, tCosts, hired, tCharters, setup] = await Promise.all([
     getTranslations("report"),
     routeReportRange(from, to),
     busReportRange(from, to),
@@ -167,12 +170,17 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
     getLocale() as Promise<Locale>,
     listCostsRange(from, to),
     getTranslations("costs"),
+    listHiresRange(from, to),
+    getTranslations("charters"),
+    listSetup(),
   ]);
-  const takings = routes.reduce((sum, r) => sum + r.ticketTotal + r.parcelTotal, 0);
+  const hires = charterIncome(hired);
+  const takings = routes.reduce((sum, r) => sum + r.ticketTotal + r.parcelTotal, 0) + hires.total;
   const fuel = fuelByBus(fills);
   const fuelCost = [...fuel.values()].reduce((sum, f) => sum + f.cost, 0);
   // Fuel is in the fuel book already.
   const busCosts = costsByBus(costs);
+  const buses = withQuietBuses(busRows, setup.vehicles, fuel, busCosts, hires.byBus);
   const costTotal = [...busCosts.values()].reduce((sum, n) => sum + n, 0);
   const kinds = costsByKind(costs).filter((k) => k.kind !== "fuel");
   const tickets = routes.reduce((sum, r) => sum + r.tickets, 0);
@@ -180,18 +188,21 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
   return (
     <>
       {nav}
-      {routes.length === 0 && buses.length === 0 ? (
+      {routes.length === 0 && buses.length === 0 && hires.count === 0 ? (
         <p className="text-muted-foreground">{emptyText}</p>
       ) : (
         <>
           <dl className="num grid grid-cols-2 gap-3 rounded-md border bg-card p-3">
             <div><dt className="text-sm text-muted-foreground">{t("takings")}</dt><dd className="text-xl font-bold">{formatBirr(takings, locale)}</dd></div>
             <div><dt className="text-sm text-muted-foreground">{t("csvTickets")}</dt><dd className="text-xl font-bold">{tickets}</dd></div>
-            {fuelCost > 0 ? (
-              <>
-                <div><dt className="text-sm text-muted-foreground">{t("fuel")}</dt><dd className="text-xl font-bold">{formatBirr(fuelCost, locale)}</dd></div>
-              </>
+            {hires.count > 0 ? (
+              <div>
+                <dt className="text-sm text-muted-foreground">{tCharters("title")}</dt>
+                <dd className="text-xl font-bold">{formatBirr(hires.total, locale)}</dd>
+                <dd className="text-sm text-muted-foreground">{t("hires", { count: hires.count })}</dd>
+              </div>
             ) : null}
+            {fuelCost > 0 ? <div><dt className="text-sm text-muted-foreground">{t("fuel")}</dt><dd className="text-xl font-bold">{formatBirr(fuelCost, locale)}</dd></div> : null}
             {costTotal > 0 ? (
               <div>
                 <dt className="text-sm text-muted-foreground">{tCosts("title")}</dt>
@@ -226,7 +237,7 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
                     <div><dt className="text-muted-foreground">{t("seats")}</dt><dd className="font-semibold">{t("seatsSold", { tickets: b.tickets, seats: b.seats })}</dd></div>
                     <div><dt className="text-muted-foreground">{t("ticketTotal")}</dt><dd className="font-semibold">{formatBirr(b.ticketTotal, locale)}</dd></div>
                     <div><dt className="text-muted-foreground">{t("onboardCash")}</dt><dd className="font-semibold">{formatBirr(b.onboardCash, locale)}</dd></div>
-                    <BusFuel fuel={fuel.get(b.vehicleId)} costs={busCosts.get(b.vehicleId) ?? 0} ticketTotal={b.ticketTotal} locale={locale} />
+                    <BusFuel fuel={fuel.get(b.vehicleId)} costs={busCosts.get(b.vehicleId) ?? 0} hires={hires.byBus.get(b.vehicleId) ?? 0} ticketTotal={b.ticketTotal} locale={locale} />
                   </dl>
                 </li>
               ))}
@@ -238,12 +249,13 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
   );
 }
 
-/** Fuel of one bus in the period: birr and litres, birr per km where the odometer was written, and what the tickets leave after it. */
-async function BusFuel({ fuel, costs, ticketTotal, locale }: { fuel?: BusFuelTotals; costs: number; ticketTotal: number; locale: Locale }) {
-  if (!fuel && costs === 0) return null;
-  const [t, tCosts] = await Promise.all([getTranslations("report"), getTranslations("costs")]);
+/** Fuel of one bus in the period: birr and litres, birr per km where the odometer was written, and what tickets and hires leave after fuel and trip costs. */
+async function BusFuel({ fuel, costs, hires, ticketTotal, locale }: { fuel?: BusFuelTotals; costs: number; hires: number; ticketTotal: number; locale: Locale }) {
+  if (!fuel && costs === 0 && hires === 0) return null;
+  const [t, tCosts, tCharters] = await Promise.all([getTranslations("report"), getTranslations("costs"), getTranslations("charters")]);
   return (
     <>
+      {hires > 0 ? <div><dt className="text-muted-foreground">{tCharters("title")}</dt><dd className="font-semibold">{formatBirr(hires, locale)}</dd></div> : null}
       {fuel ? <div>
         <dt className="text-muted-foreground">{t("fuel")}</dt>
         <dd className="font-semibold">{t("fuelLine", { amount: formatBirr(fuel.cost, locale), litres: fuel.litres })}</dd>
@@ -251,8 +263,8 @@ async function BusFuel({ fuel, costs, ticketTotal, locale }: { fuel?: BusFuelTot
       </div> : null}
       {costs > 0 ? <div><dt className="text-muted-foreground">{tCosts("title")}</dt><dd className="font-semibold">{formatBirr(costs, locale)}</dd></div> : null}
       <div>
-        <dt className="text-muted-foreground">{t(costs > 0 ? "ticketsAfterCosts" : "ticketsAfterFuel")}</dt>
-        <dd className="font-semibold">{formatBirr(ticketTotal - (fuel?.cost ?? 0) - costs, locale)}</dd>
+        <dt className="text-muted-foreground">{t(hires > 0 ? "afterCosts" : costs > 0 ? "ticketsAfterCosts" : "ticketsAfterFuel")}</dt>
+        <dd className="font-semibold">{formatBirr(ticketTotal + hires - (fuel?.cost ?? 0) - costs, locale)}</dd>
       </div>
     </>
   );

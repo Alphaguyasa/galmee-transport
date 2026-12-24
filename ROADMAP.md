@@ -164,6 +164,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] The report itself comes first on the report screen; the other reports are one list below it
 - [x] A phone that is known offers the name given with it last time, for a passenger, a standby place, a sender or a receiver: one tap instead of typing it again
 - [x] Charter payments by Telebirr or bank are in the same list; charters, their payments and every change of a departure or ticket are in the Excel export
+- [x] Charters in the week and month reports: what they brought in, together and per bus, next to fuel and trip costs, and what is left; trip costs and charters per bus in the CSV
 
 ## M-papers: papers of buses and drivers
 
