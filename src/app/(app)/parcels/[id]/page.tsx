@@ -4,8 +4,10 @@ import { ChevronLeft, MessageSquareText, Package, Printer, Tag } from "lucide-re
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { collectParcelAction, setParcelStatusAction } from "@/actions/transport";
+import { fixParcelAction } from "@/actions/corrections";
 import { ActionForm } from "@/components/transport/action-form";
 import { selectClass } from "@/components/transport/fields";
+import { CorrectionLog } from "@/components/transport/correction-log";
 import { ParcelPhoto } from "@/components/transport/parcel-photo";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +21,7 @@ import { mayTakePhoto } from "@/lib/parcel-photo";
 import { getPaperLocale } from "@/lib/paper-locale";
 import { smsHref } from "@/lib/share-links";
 import { cn } from "@/lib/utils";
+import { listCorrections } from "@/server/dal/corrections";
 import { getSession } from "@/server/dal/session";
 import { getParcel, listBoard, parcelPhotoUrl } from "@/server/dal/transport";
 
@@ -41,6 +44,9 @@ export default async function ParcelPage({ params, searchParams }: { params: Pro
     parcelPhotoUrl(p.photoPath),
     p.status === "received" ? Promise.all([listBoard(today), listBoard(addDays(today, 1))]) : Promise.resolve([]),
   ]);
+  // Null: this database cannot correct parcels yet.
+  const [corrections, tCorrect] = await Promise.all([listCorrections("parcel", [p.id]).catch(() => null), getTranslations("correct")]);
+  const mayFix = corrections !== null && (p.status === "received" || (canManage && (p.status === "loaded" || p.status === "arrived")));
   const departures = boards.flat().filter((d) => d.routeId === p.routeId && (d.status === "scheduled" || d.status === "boarding"));
   const when = (at: string) => `${formatEthiopianDate(addisDay(new Date(at)), locale, { withEra: false })}, ${addisTime(at)}`;
   const steps = [
@@ -99,6 +105,30 @@ export default async function ParcelPage({ params, searchParams }: { params: Pro
           </div>
         ))}
       </dl>
+      {mayFix ? (
+        <details className="rounded-md border bg-card px-4 md:max-w-md">
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{tCorrect("parcel")}</summary>
+          <ActionForm key={[p.senderName, p.senderPhone, p.receiverName, p.receiverPhone, p.description, p.weight].join("|")} action={fixParcelAction} submitLabel={tCorrect("save")} className="grid gap-3 pb-4">
+            <input type="hidden" name="parcel" value={p.id} />
+            {(
+              [
+                ["receiverPhone", "receiver_phone", p.receiverPhone, { type: "tel", inputMode: "tel", required: true }],
+                ["receiverName", "receiver_name", p.receiverName, { required: true, minLength: 2, maxLength: 120 }],
+                ["senderPhone", "sender_phone", p.senderPhone ?? "", { type: "tel", inputMode: "tel" }],
+                ["senderName", "sender_name", p.senderName, { required: true, minLength: 2, maxLength: 120 }],
+                ["description", "description", p.description, { required: true, minLength: 2, maxLength: 300 }],
+                ["weight", "weight_kg", p.weight ?? "", { inputMode: "decimal" }],
+              ] as const
+            ).map(([name, field, value, rules]) => (
+              <div key={name} className="grid gap-2">
+                <Label htmlFor={`fix-${name}`}>{tCorrect(`field.${field}`)}</Label>
+                <Input id={`fix-${name}`} name={name} defaultValue={value} autoComplete="off" {...rules} />
+              </div>
+            ))}
+            <p className="text-sm text-muted-foreground">{tCorrect("parcelHint")}</p>
+          </ActionForm>
+        </details>
+      ) : null}
 
       <ParcelPhoto parcelId={p.id} tenantId={tenant.id} waybillNo={p.waybillNo} hasPhoto={p.photoPath !== null} url={url} mayTake={mayTakePhoto(p, canManage)} />
 
@@ -187,6 +217,7 @@ export default async function ParcelPage({ params, searchParams }: { params: Pro
           ))}
         </ol>
       </section>
+      <CorrectionLog corrections={corrections ?? []} />
     </div>
   );
 }

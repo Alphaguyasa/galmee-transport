@@ -1159,5 +1159,29 @@
       "licence": "Driving licence",
       "other": "Another paper"
     }
+  },
+  "correct": {
+    "link": "Correct",
+    "title": "Name or phone typed wrong",
+    "back": "Back to the departure",
+    "save": "Save the correction",
+    "saved": "Corrected.",
+    "again": "Print or send the ticket again",
+    "managerOnly": "The bus has left. Only the owner or a manager can change this now.",
+    "log": "Corrected",
+    "was": "{field} was: {value}",
+    "nothing": "nothing",
+    "parcel": "Something is written wrong",
+    "parcelHint": "The number, the fee and the route stay. What stood here before is kept, with your name.",
+    "field": {
+      "name": "Name",
+      "phone": "Phone",
+      "sender_name": "Sender",
+      "sender_phone": "Sender's phone (optional)",
+      "receiver_name": "Receiver",
+      "receiver_phone": "Receiver's phone",
+      "description": "What is in it",
+      "weight_kg": "Weight in kg (optional)"
+    }
   }
 }

@@ -112,6 +112,9 @@ export const standbySchema = z.object({ departure: uuid, phone: optionalPhone, n
 export const seatStandbySchema = z.object({ departure: uuid, seat: z.coerce.number().int().min(1).max(80) });
 export const refundStandbySchema = z.object({ departure: uuid, standby: uuid, reason: z.string().trim().min(2).max(300) });
 export const checkSchema = z.object({ departure: uuid, code: z.string().regex(/^[2-9A-Y]{6}$/), clientRef: uuid });
+/** A ticket's passenger put right; an emptied field is taken off the ticket. */
+export const fixTicketSchema = z.object({ ticket: uuid, name: z.union([z.literal(""), z.string().trim().min(2).max(120)]), phone: optionalPhone });
+
 export const parcelSchema = z.object({
   route: uuid,
   senderName: z.string().trim().min(2).max(120),
@@ -124,6 +127,8 @@ export const parcelSchema = z.object({
   method: z.enum(METHODS),
   clientRef,
 });
+/** A parcel put right: everything but the route, the fee and how it was paid. */
+export const fixParcelSchema = parcelSchema.pick({ senderName: true, senderPhone: true, receiverName: true, receiverPhone: true, description: true, weight: true }).extend({ parcel: uuid });
 export const collectParcelSchema = z.object({ parcel: uuid, to: z.string().trim().min(2).max(120) });
 export const parcelStatusSchema = z.object({
   parcel: uuid,

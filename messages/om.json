@@ -876,7 +876,7 @@
   "parcelPage": {
     "tookGave": "{name}, kan kenne {by}",
     "new": "Fe'umsi galmeeffameera. Suuraa isaa kaasi, sana booda waraqaa ergaaf, maxxansa immoo fe'umsaaf maxxansi.",
-    "sender": "Ergaa",
+    "sender": "Kan ergu",
     "receiver": "Fudhataa",
     "next": "Tarkaanfii itti aanu",
     "handOver": "Kenni",
@@ -1158,6 +1158,30 @@
       "permit": "Hayyama karaa",
       "licence": "Hayyama konkolaachisummaa",
       "other": "Waraqaa biraa"
+    }
+  },
+  "correct": {
+    "link": "Sirreessi",
+    "title": "Maqaa ykn bilbila dogoggoraan barreeffame",
+    "back": "Gara imalaatti deebi'i",
+    "save": "Sirreeffama olkaa'i",
+    "saved": "Sirreeffameera.",
+    "again": "Tikeeticha ammas maxxansi ykn ergi",
+    "managerOnly": "Awtobisichi deemeera. Amma kana jijjiiruu kan danda'u abbaa qabeenyaa ykn hoggansa qofa.",
+    "log": "Kan sirreeffame",
+    "was": "{field} kan ture: {value}",
+    "nothing": "homaa",
+    "parcel": "Wanti dogoggoraan barreeffame jira",
+    "parcelHint": "Lakkoofsi, kaffaltii fi karaan hin jijjiiraman. Kan dura ture maqaa keessan waliin ni taa'a.",
+    "field": {
+      "name": "Maqaa",
+      "phone": "Bilbila",
+      "sender_name": "Kan ergu",
+      "sender_phone": "Bilbila kan erguu (filannoo)",
+      "receiver_name": "Fudhataa",
+      "receiver_phone": "Bilbila fudhataa",
+      "description": "Maaltu keessa jira",
+      "weight_kg": "Ulfaatina kg (filannoo)"
     }
   }
 }

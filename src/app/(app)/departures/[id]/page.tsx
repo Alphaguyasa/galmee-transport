@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { checkWindowOpen } from "@/lib/ticket-check";
 import { addisDay } from "@/lib/galmee/eth-calendar";
 import { listChanges } from "@/server/dal/changes";
+import { listCorrections } from "@/server/dal/corrections";
 import { listWaiting } from "@/server/dal/standby";
 import { getDeparture, listNextWithSeats, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
@@ -50,6 +51,8 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const canLoad = d.status === "scheduled" || d.status === "boarding";
   // Parcels for this route still at the office; a failed read only hides the section.
   const [toLoad, tLoad] = await Promise.all([canLoad ? listParcelsToLoad(d.routeId).catch(() => []) : Promise.resolve([]), getTranslations("loadParcels")]);
+  // Null: this database cannot correct tickets yet. A log that could not be read stays out of sight too.
+  const [corrected, tCorrect] = await Promise.all([tickets.length > 0 ? listCorrections("ticket", tickets.map((x) => x.id)).catch(() => null) : Promise.resolve(null), getTranslations("correct")]);
   const takenSeats = new Set(tickets.map((x) => x.seat));
   const freeSeats = Array.from({ length: d.seats }, (_, i) => i + 1).filter((s) => !takenSeats.has(s));
   // Nobody else fits, or this bus is gone: the next ones with a seat. A failed read only hides them.
@@ -211,7 +214,7 @@ export default async function DeparturePage({ params, searchParams }: { params: 
             {tickets.map((x) => (
               <li key={x.id} className="grid gap-2 border-b py-3">
                 <div className="num flex flex-wrap items-baseline justify-between gap-x-2">
-                  <span className="flex items-baseline gap-3 whitespace-nowrap">
+                  <span className="flex items-baseline flex-wrap gap-x-3 whitespace-nowrap">
                     <span className="font-semibold">{t("seatLabel", { seat: x.seat })}</span>
                     <Link href={`/departures/${d.id}/ticket?seat=${x.seat}`} className="text-sm text-primary underline underline-offset-4">
                       {tTicket("printLink")}
@@ -219,6 +222,11 @@ export default async function DeparturePage({ params, searchParams }: { params: 
                     {!x.checkedAt && x.channel === "office" && (canLoad || canManage) && d.status !== "cancelled" ? (
                       <Link href={`/departures/${d.id}/move?ticket=${x.id}`} className="text-sm text-primary underline underline-offset-4">
                         {tMove("link")}
+                      </Link>
+                    ) : null}
+                    {corrected && (canLoad || canManage) && d.status !== "cancelled" ? (
+                      <Link href={`/departures/${d.id}/passenger?ticket=${x.id}`} className="text-sm text-primary underline underline-offset-4">
+                        {tCorrect("link")}
                       </Link>
                     ) : null}
                   </span>
