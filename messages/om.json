@@ -355,7 +355,8 @@
     "csvFuel": "Boba'aa (birrii)",
     "csvPerKm": "Boba'aa km tokkotti (birrii)",
     "afterCosts": "Boba'aa fi baasii booda kan hafe",
-    "ticketsAfterCosts": "Tikeetii irraa boba'aa fi baasiin hir'atee"
+    "ticketsAfterCosts": "Tikeetii irraa boba'aa fi baasiin hir'atee",
+    "more": "Gabaasa dabalataa"
   },
   "tvBoard": {
     "title": "Ka'umsa",
@@ -1084,5 +1085,16 @@
     "allFound": "Hundi {count} argamaniiru",
     "soldBy": "Kan gurgure {name}",
     "ticksHint": "Mallattooleen keessan bilbila kana irra qofa turu, isin gargaaruuf qofa."
+  },
+  "sellers": {
+    "link": "Gurgurtoota: eenyutu hammam gurgure, akkamitti kaffalame",
+    "title": "Gurgurtaa nama gurguruun",
+    "hint": "Tikeetii fi fe'umsa, waajjiraa fi awtobisii irratti. Callaan galgala hunda lakkaa'ama, kaffaltiin Telebirr fi baankii garuu hin lakkaa'amu, kanaafuu herrega keessan waliin wal bira qabaa.",
+    "none": "Yeroo kana keessa homtuu hin gurguramne.",
+    "counts": "Tikeetii {tickets}, fe'umsa {parcels}",
+    "cash": "Callaa: {amount}",
+    "other": "Telebirr fi baankii: {amount} ({pct}%)",
+    "flag": "Kan biroo caalaa baay'ee Telebirr fi baankiin. Kaffaltii kana mirkaneessaa.",
+    "check": "Kaffaltii guyyaa tokkoo mirkaneessi"
   }
 }

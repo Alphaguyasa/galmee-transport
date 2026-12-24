@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Ban, CalendarDays, ChevronLeft, ChevronRight, Clock, Download, Timer, Users } from "lucide-react";
+import { Ban, CalendarDays, ChevronLeft, ChevronRight, Clock, Download, Timer, Users, Wallet } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { DayNav } from "@/components/transport/day-nav";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisToday } from "@/lib/day";
@@ -41,14 +42,23 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const params = await searchParams;
-  const [t, tHolidays, tTimes, tPass, tVoids, tDrivers] = await Promise.all([
+  const [t, tHolidays, tTimes, tPass, tVoids, tDrivers, tSellers] = await Promise.all([
     getTranslations("report"),
     getTranslations("holidays"),
     getTranslations("times"),
     getTranslations("passengers"),
     getTranslations("voids"),
     getTranslations("driverDays"),
+    getTranslations("sellers"),
   ]);
+  const more = [
+    { href: "/reports/sellers", icon: Wallet, label: tSellers("link") },
+    { href: "/reports/voids", icon: Ban, label: tVoids("link") },
+    { href: "/reports/times", icon: Clock, label: tTimes("link") },
+    { href: "/reports/holidays", icon: CalendarDays, label: tHolidays("link") },
+    { href: "/passengers", icon: Users, label: tPass("link") },
+    { href: "/reports/drivers", icon: Timer, label: tDrivers("link") },
+  ];
   const view = params.view === "month" || params.view === "week" ? params.view : "day";
 
   return (
@@ -59,27 +69,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <ViewLink href="/reports?view=week" active={view === "week"}>{t("viewWeek")}</ViewLink>
         <ViewLink href="/reports?view=month" active={view === "month"}>{t("viewMonth")}</ViewLink>
       </nav>
-      <Link href="/reports/holidays" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
-        <CalendarDays aria-hidden className="size-4 shrink-0" />
-        {tHolidays("link")}
-      </Link>
-      <Link href="/reports/times" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
-        <Clock aria-hidden className="size-4 shrink-0" />
-        {tTimes("link")}
-      </Link>
-      <Link href="/passengers" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
-        <Users aria-hidden className="size-4 shrink-0" />
-        {tPass("link")}
-      </Link>
-      <Link href="/reports/voids" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
-        <Ban aria-hidden className="size-4 shrink-0" />
-        {tVoids("link")}
-      </Link>
-      <Link href="/reports/drivers" className="inline-flex min-h-12 items-center gap-2 justify-self-start rounded-md border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted">
-        <Timer aria-hidden className="size-4 shrink-0" />
-        {tDrivers("link")}
-      </Link>
       {view === "month" ? <MonthReport raw={params.month} /> : view === "week" ? <WeekReport raw={params.end} /> : <DayReport raw={params.day} />}
+      <section aria-labelledby="more-reports" className="grid gap-2 border-t pt-5">
+        <h2 id="more-reports" className="text-lg font-bold">{t("more")}</h2>
+        <ListSheet>
+          {more.map(({ href, icon: Icon, label }) => (
+            <ListRow key={href} href={href} mark={<Icon aria-hidden className="size-5 text-muted-foreground" />} title={label} right={<ChevronRight aria-hidden className="size-5 text-muted-foreground" />} />
+          ))}
+        </ListSheet>
+      </section>
       {profile.role === "owner" ? <ExportAll /> : null}
     </div>
   );

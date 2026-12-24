@@ -160,3 +160,5 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] A full bus, or one that has left, names the next buses of its route with seats
 - [x] My sales, for everyone who sells: the cash that should be in the drawer, counted the way the office counts it, what was paid by phone or bank, and every sale of the day; says so when entries on the phone are not sent yet
 - [x] Telebirr, CBE Birr and bank payments of a day (owner and manager), in time order with seller and phone, to tick off against the company's own account; the evening cash count never sees this money
+- [x] Sales per seller over 7 or 30 days: tickets, parcels, cash against Telebirr and bank; a share far above the other sellers' is marked
+- [x] The report itself comes first on the report screen; the other reports are one list below it

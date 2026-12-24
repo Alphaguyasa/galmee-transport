@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { SaleLine } from "@/lib/day-sales";
 import { readPages } from "@/lib/read-pages";
+import type { SoldLine } from "@/lib/seller-totals";
 
 export type DaySaleDTO = SaleLine & {
   seller: string;
@@ -74,4 +75,22 @@ export async function listDaySales(day: string, seller?: string): Promise<DaySal
     }),
   ];
   return lines.sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || a.id.localeCompare(b.id));
+}
+
+/** Tickets and parcels sold between two days (inclusive; voided and cancelled ones left out) with who sold them, and everybody's name. */
+export async function listSoldRange(from: string, to: string): Promise<{ lines: SoldLine[]; names: Map<string, string> }> {
+  const supabase = await createClient();
+  const cap = 200_000;
+  const [tickets, parcels, people] = await Promise.all([
+    readPages((a, b) => supabase.from("tr_tickets").select("sold_by, fare, method").gte("sold_day", from).lte("sold_day", to).is("voided_at", null).order("id").range(a, b), cap),
+    readPages((a, b) => supabase.from("tr_parcels").select("received_by, fee, method").gte("sold_day", from).lte("sold_day", to).neq("status", "cancelled").order("id").range(a, b), cap),
+    supabase.from("profiles").select("user_id, full_name"),
+  ]);
+  return {
+    lines: [
+      ...tickets.rows.map((r): SoldLine => ({ sellerId: r.sold_by, kind: "ticket", amount: Number(r.fare), method: r.method })),
+      ...parcels.rows.map((r): SoldLine => ({ sellerId: r.received_by, kind: "parcel", amount: Number(r.fee), method: r.method })),
+    ],
+    names: new Map((people.data ?? []).map((p) => [p.user_id, p.full_name])),
+  };
 }
