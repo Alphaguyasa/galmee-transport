@@ -5,11 +5,13 @@ import { ChevronLeft, UsersRound } from "lucide-react";
 import { z } from "zod";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { PhoneMessages } from "@/components/galmee/phone-messages";
+import { PaperLang } from "@/components/transport/paper-lang";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { saidTime } from "@/lib/galmee/phone-messages";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { minutesLate, onePerPhone, SITUATIONS, situationOf } from "@/lib/tell-passengers";
 import { cn } from "@/lib/utils";
 import { getSession } from "@/server/dal/session";
@@ -19,20 +21,21 @@ import { getDeparture } from "@/server/dal/transport";
 export default async function TellPassengersPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ what?: string }> }) {
   const [{ id }, { what }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
-  const [found, { tenant, userId }, t, tSale, locale] = await Promise.all([getDeparture(id), getSession(), getTranslations("tell"), getTranslations("sale"), getLocale() as Promise<Locale>]);
+  const paperLocale = await getPaperLocale();
+  const [found, { tenant, userId }, t, tSale, locale, tText] = await Promise.all([getDeparture(id), getSession(), getTranslations("tell"), getTranslations("sale"), getLocale() as Promise<Locale>, getTranslations({ locale: paperLocale, namespace: "tell" })]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
   const situation = situationOf(what);
   const late = minutesLate(situation);
   const planned = addisTime(d.departsAt);
   const time = late === null ? planned : addisTime(new Date(Date.parse(d.departsAt) + late * 60_000).toISOString());
-  const text = t(`text.${late === null ? situation : "late"}`, {
+  const text = tText(`text.${late === null ? situation : "late"}`, {
     office: tenant.name,
     from: d.origin,
     to: d.destination,
-    date: formatEthiopianDate(d.departsAt, locale, { withEra: false }),
-    planned: saidTime(planned, locale),
-    time: saidTime(time, locale),
+    date: formatEthiopianDate(d.departsAt, paperLocale, { withEra: false }),
+    planned: saidTime(planned, paperLocale),
+    time: saidTime(time, paperLocale),
     bus: d.vehicle,
   });
   const rows = onePerPhone(tickets).map((p) => {
@@ -65,6 +68,7 @@ export default async function TellPassengersPage({ params, searchParams }: { par
           </Link>
         ))}
       </nav>
+      {rows.length > 0 ? <PaperLang lang={paperLocale} /> : null}
       {rows.length === 0 ? <EmptyState icon={UsersRound} message={tSale("noTickets")} /> : <PhoneMessages groups={[{ title: t("passengers"), rows }]} scope={`transport:${tenant.id}:${userId}`} today={addisToday()} lang={locale} />}
     </div>
   );

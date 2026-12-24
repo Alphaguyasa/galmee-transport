@@ -16,6 +16,7 @@ import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { addisDay } from "@/lib/galmee/eth-calendar";
 import { formatBirr } from "@/lib/money";
 import { mayTakePhoto } from "@/lib/parcel-photo";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { smsHref } from "@/lib/share-links";
 import { cn } from "@/lib/utils";
 import { getSession } from "@/server/dal/session";
@@ -28,9 +29,10 @@ import { getParcel, listBoard, parcelPhotoUrl } from "@/server/dal/transport";
 export default async function ParcelPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
   const [{ id }, { new: isNew }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
+  const paperLocale = await getPaperLocale();
   const [p, { profile, tenant }, t, tList, tStatus, tMethods, tWaybill, tArrive, locale] = await Promise.all([
     getParcel(id), getSession(), getTranslations("parcelPage"), getTranslations("parcels"), getTranslations("parcelStatus"), getTranslations("methods"),
-    getTranslations("waybill"), getTranslations("parcelArrived"), getLocale() as Promise<Locale>,
+    getTranslations("waybill"), getTranslations({ locale: paperLocale, namespace: "parcelArrived" }), getLocale() as Promise<Locale>,
   ]);
   if (!p) notFound();
   const canManage = profile.role !== "staff";

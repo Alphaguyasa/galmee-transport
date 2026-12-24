@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { ReceiptQr } from "@/components/galmee/receipt-qr";
 import { ReceiptPreview, type ReceiptLine } from "@/components/galmee/receipt-preview";
 import { MessageShare } from "@/components/transport/message-share";
+import { PaperLang } from "@/components/transport/paper-lang";
 import { PrintButton } from "@/components/transport/print-button";
-import type { Locale } from "@/i18n/config";
 import { addisTime } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { saidTime } from "@/lib/galmee/phone-messages";
 import { formatBirr } from "@/lib/money";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { parseSeats } from "@/lib/seats";
 import { spacedCode } from "@/lib/ticket-check";
 import { getSession } from "@/server/dal/session";
@@ -25,12 +27,15 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
   if (!z.string().uuid().safeParse(id).success) notFound();
   const seats = parseSeats(seat);
   if (seats.length === 0) notFound();
-  const [found, t, tMethods, { tenant }, locale, tShare] = await Promise.all([
+  const locale = await getPaperLocale();
+  // `t` and `tText` are what the passenger reads, `tScreen` and `tShare` what the seller reads.
+  const [found, t, tMethods, { tenant }, tText, tScreen, tShare] = await Promise.all([
     getDeparture(id),
-    getTranslations("ticket"),
-    getTranslations("methods"),
+    getTranslations({ locale, namespace: "ticket" }),
+    getTranslations({ locale, namespace: "methods" }),
     getSession(),
-    getLocale() as Promise<Locale>,
+    getTranslations({ locale, namespace: "share" }),
+    getTranslations("ticket"),
     getTranslations("share"),
   ]);
   if (!found) notFound();
@@ -39,9 +44,10 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
   if (chosen.length === 0) notFound();
   const [ticket] = chosen;
 
+  const time = saidTime(addisTime(d.departsAt), locale);
   const linesOf = (ticket: (typeof chosen)[number]): ReceiptLine[] => [
     { name: `${d.origin} → ${d.destination}`, qty: "", amount: "" },
-    { name: t("departs", { time: addisTime(d.departsAt) }), qty: "", amount: "" },
+    { name: t("departs", { time }), qty: "", amount: "" },
     { name: t("bus", { bus: d.vehicle }), qty: "", amount: "" },
     { name: t("seat", { seat: ticket.seat }), qty: "", amount: "" },
     ...(ticket.name || ticket.phone ? [{ name: [ticket.name, ticket.phone].filter(Boolean).join(" · "), qty: "", amount: "" }] : []),
@@ -49,6 +55,7 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
 
   return (
     <div className="grid max-w-md gap-4">
+      <PaperLang lang={locale} />
       {/* One slip per passenger: the printer cuts after each. */}
       {chosen.map((ticket) => (
       <ReceiptPreview
@@ -71,7 +78,7 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
         footer={t("footer")}
       />
       ))}
-      <PrintButton label={chosen.length > 1 ? t("printMany", { count: chosen.length }) : t("print")} />
+      <PrintButton label={chosen.length > 1 ? tScreen("printMany", { count: chosen.length }) : tScreen("print")} />
       <section aria-labelledby="ticket-share-title" className="grid gap-2 border-t border-border pt-4 print:hidden">
         <h2 id="ticket-share-title" className="text-base font-semibold">
           {tShare("ticketTitle")}
@@ -79,14 +86,14 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
         <p className="text-sm text-muted-foreground">{tShare("hint")}</p>
         <MessageShare
           phone={ticket.phone}
-          text={tShare(chosen.length > 1 ? "ticketTextMany" : ticket.code ? "ticketTextCode" : "ticketText", {
+          text={tText(chosen.length > 1 ? "ticketTextMany" : ticket.code ? "ticketTextCode" : "ticketText", {
             code: ticket.code ? spacedCode(ticket.code) : "",
             seats: chosen.map((x) => `${t("seat", { seat: x.seat })}${x.code ? `: ${spacedCode(x.code)}` : ""}`).join("\n"),
             office: tenant.name,
             from: d.origin,
             to: d.destination,
             date: formatEthiopianDate(d.departsAt, locale),
-            time: addisTime(d.departsAt),
+            time,
             bus: d.vehicle,
             seat: ticket.seat,
             fare: formatBirr(chosen.reduce((sum, x) => sum + Math.round(x.fare * 100), 0) / 100, locale),
@@ -94,7 +101,7 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
         />
       </section>
       <Link href={`/departures/${d.id}`} className="flex h-12 items-center justify-center text-sm text-primary print:hidden">
-        {t("back")}
+        {tScreen("back")}
       </Link>
     </div>
   );

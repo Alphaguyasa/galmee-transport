@@ -9,6 +9,7 @@ import { CharterBadge } from "@/components/transport/charter-badge";
 import { CharterFields } from "@/components/transport/charter-fields";
 import { SelectField } from "@/components/transport/fields";
 import { MessageShare } from "@/components/transport/message-share";
+import { PaperLang } from "@/components/transport/paper-lang";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,7 +17,9 @@ import type { Locale } from "@/i18n/config";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { addisDay } from "@/lib/galmee/eth-calendar";
+import { saidTime } from "@/lib/galmee/phone-messages";
 import { formatBirr } from "@/lib/money";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { cn } from "@/lib/utils";
 import { getCharter } from "@/server/dal/charters";
 import { getSession } from "@/server/dal/session";
@@ -32,22 +35,27 @@ export default async function CharterPage({ params }: { params: Promise<{ id: st
   if (!z.string().uuid().safeParse(id).success) notFound();
   const { profile, tenant } = await getSession();
   if (profile.role === "staff") redirect("/");
-  const [found, setup, t, tMethods, tStatus, locale] = await Promise.all([
-    getCharter(id), listSetup(), getTranslations("charters"), getTranslations("methods"), getTranslations("charterStatus"), getLocale() as Promise<Locale>,
+  const paperLocale = await getPaperLocale();
+  const [found, setup, t, tMethods, locale, tText, tTextStatus] = await Promise.all([
+    getCharter(id), listSetup(), getTranslations("charters"), getTranslations("methods"), getLocale() as Promise<Locale>,
+    getTranslations({ locale: paperLocale, namespace: "charters" }), getTranslations({ locale: paperLocale, namespace: "charterStatus" }),
   ]);
   if (!found) notFound();
   const { charter: c, payments } = found;
   const birr = (n: number) => formatBirr(n, locale);
   const when = (at: string) => `${formatEthiopianDate(addisDay(new Date(at)), locale, { withEra: false })}, ${addisTime(at)}`;
   const open = c.status === "quote" || c.status === "confirmed";
+  // What the customer reads, in the customer's language.
+  const textBirr = (n: number) => formatBirr(n, paperLocale);
+  const textWhen = (at: string) => `${formatEthiopianDate(addisDay(new Date(at)), paperLocale, { withEra: false })}, ${saidTime(addisTime(at), paperLocale)}`;
   const message = [
-    `${tenant.name} · ${t("paperTitle", { no: c.number })} (${tStatus(c.status)})`,
+    `${tenant.name} · ${tText("paperTitle", { no: c.number })} (${tTextStatus(c.status)})`,
     `${c.pickup} → ${c.destination}`,
-    `${t("from")}: ${when(c.startsAt)}`,
-    `${t("until")}: ${when(c.endsAt)}`,
-    ...(c.vehicle ? [`${t("bus")}: ${c.vehicle}`] : []),
-    `${t("price")}: ${birr(c.price)}`,
-    ...(c.paid > 0 ? [`${t("paid")}: ${birr(c.paid)}`, `${t("balance")}: ${birr(c.balance)}`] : []),
+    `${tText("from")}: ${textWhen(c.startsAt)}`,
+    `${tText("until")}: ${textWhen(c.endsAt)}`,
+    ...(c.vehicle ? [`${tText("bus")}: ${c.vehicle}`] : []),
+    `${tText("price")}: ${textBirr(c.price)}`,
+    ...(c.paid > 0 ? [`${tText("paid")}: ${textBirr(c.paid)}`, `${tText("balance")}: ${textBirr(c.balance)}`] : []),
   ].join("\n");
   return (
     <div className="grid gap-5 md:max-w-md">
@@ -163,6 +171,7 @@ export default async function CharterPage({ params }: { params: Promise<{ id: st
       </Link>
       <section aria-labelledby="tell-title" className="grid gap-2">
         <h2 id="tell-title" className="text-xl font-bold">{t("tell")}</h2>
+        <PaperLang lang={paperLocale} />
         <MessageShare text={message} phone={c.phone} />
       </section>
 

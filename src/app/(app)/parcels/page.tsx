@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/config";
 import { addDays, addisTime, addisToday, wholeDaysSince } from "@/lib/day";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { smsHref } from "@/lib/share-links";
 import { listBoard, listParcels, listSetup } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
@@ -29,7 +30,7 @@ export default async function ParcelsPage({ searchParams }: { searchParams: Prom
   const today = addisToday();
   const [t, tMethods, tStatus, tWaybill, { routes }, { parcels, more }, todayBoard, tomorrowBoard, { profile, tenant }, locale, tArrive, tWait, tMsg] = await Promise.all([
     getTranslations("parcels"), getTranslations("methods"), getTranslations("parcelStatus"), getTranslations("waybill"),
-    listSetup(), listParcels(query, { waitingOnly, all: all === "1" }), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations("parcelArrived"), getTranslations("parcelWaiting"), getTranslations("parcelMessages"),
+    listSetup(), listParcels(query, { waitingOnly, all: all === "1" }), listBoard(today), listBoard(addDays(today, 1)), getSession(), getLocale() as Promise<Locale>, getTranslations({ locale: await getPaperLocale(), namespace: "parcelArrived" }), getTranslations("parcelWaiting"), getTranslations("parcelMessages"),
   ]);
   const open = [...todayBoard, ...tomorrowBoard].filter((d) => d.status === "scheduled" || d.status === "boarding");
   const canManage = profile.role !== "staff";

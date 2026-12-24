@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { CircleAlert, CircleCheck, Clock, FileCheck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { addPaperAction, dropPaperAction, renewPaperAction } from "@/actions/papers";
@@ -26,7 +26,6 @@ export default async function PapersPage() {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const [papers, setup, t, tSetup, locale] = await Promise.all([listPapers(), listSetup(), getTranslations("papers"), getTranslations("setup"), getLocale() as Promise<Locale>]);
-  if (papers === null) notFound();
   const today = addisToday();
   const buses = setup.vehicles.filter((v) => v.active).map((v) => ({ ...v, label: v.name ? `${v.name} · ${v.plate}` : v.plate }));
   const drivers = setup.drivers.filter((d) => d.active).map((d) => ({ ...d, label: d.name }));

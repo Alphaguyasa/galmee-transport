@@ -3,9 +3,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronLeft, PackageCheck } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { PhoneMessages } from "@/components/galmee/phone-messages";
+import { PaperLang } from "@/components/transport/paper-lang";
 import type { Locale } from "@/i18n/config";
 import { addisToday, wholeDaysSince } from "@/lib/day";
 import type { PhoneMessage } from "@/lib/galmee/phone-messages";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { getSession } from "@/server/dal/session";
 import { listParcels, type ParcelDTO } from "@/server/dal/transport";
 
@@ -14,13 +16,15 @@ const REMIND_AFTER_DAYS = 3;
 
 /** Every parcel that arrived and was not fetched yet: the receivers get a message from the office phone. */
 export default async function ParcelMessagesPage() {
-  const [{ parcels }, { tenant, userId }, t, tArrive, tParcels, locale] = await Promise.all([
+  const paperLocale = await getPaperLocale();
+  const [{ parcels }, { tenant, userId }, t, tArrive, tParcels, locale, tText] = await Promise.all([
     listParcels("", { waitingOnly: true }),
     getSession(),
     getTranslations("parcelMessages"),
-    getTranslations("parcelArrived"),
+    getTranslations({ locale: paperLocale, namespace: "parcelArrived" }),
     getTranslations("parcels"),
     getLocale() as Promise<Locale>,
+    getTranslations({ locale: paperLocale, namespace: "parcelMessages" }),
   ]);
   const days = (p: ParcelDTO) => wholeDaysSince(p.arrivedAt) ?? 0;
   const row = (p: ParcelDTO, again: boolean): PhoneMessage => ({
@@ -29,7 +33,7 @@ export default async function ParcelMessagesPage() {
     detail: [t("waybill", { no: p.waybillNo }), p.description, again ? t("days", { count: days(p) }) : null].filter(Boolean).join(" · "),
     phone: p.receiverPhone,
     text: again
-      ? t("againText", { office: tenant.name, name: p.receiverName, no: p.waybillNo, days: days(p) })
+      ? tText("againText", { office: tenant.name, name: p.receiverName, no: p.waybillNo, days: days(p) })
       : tArrive("text", { office: tenant.name, name: p.receiverName, no: p.waybillNo, from: p.origin, to: p.destination }),
   });
   const groups = [
@@ -46,6 +50,7 @@ export default async function ParcelMessagesPage() {
         </Link>
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
       </div>
+      {groups.length > 0 ? <PaperLang lang={paperLocale} /> : null}
       {groups.length === 0 ? <EmptyState icon={PackageCheck} message={t("empty")} /> : <PhoneMessages groups={groups} scope={`transport:${tenant.id}:${userId}`} today={addisToday()} lang={locale} />}
     </div>
   );

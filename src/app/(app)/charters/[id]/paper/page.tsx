@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { ReceiptPreview } from "@/components/galmee/receipt-preview";
+import { PaperLang } from "@/components/transport/paper-lang";
 import { PrintButton } from "@/components/transport/print-button";
-import type { Locale } from "@/i18n/config";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { addisDay } from "@/lib/galmee/eth-calendar";
+import { saidTime } from "@/lib/galmee/phone-messages";
 import { formatBirr } from "@/lib/money";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { getCharter } from "@/server/dal/charters";
 import { getSession } from "@/server/dal/session";
 
@@ -18,14 +20,16 @@ export default async function CharterPaperPage({ params }: { params: Promise<{ i
   if (!z.string().uuid().safeParse(id).success) notFound();
   const { profile, tenant } = await getSession();
   if (profile.role === "staff") redirect("/");
-  const [found, t, tStatus, locale] = await Promise.all([getCharter(id), getTranslations("charters"), getTranslations("charterStatus"), getLocale() as Promise<Locale>]);
+  const locale = await getPaperLocale();
+  const [found, t, tStatus, tScreen] = await Promise.all([getCharter(id), getTranslations({ locale, namespace: "charters" }), getTranslations({ locale, namespace: "charterStatus" }), getTranslations("charters")]);
   if (!found) notFound();
   const c = found.charter;
   const birr = (n: number) => formatBirr(n, locale);
-  const when = (at: string) => `${formatEthiopianDate(addisDay(new Date(at)), locale, { withEra: false })}, ${addisTime(at)}`;
+  const when = (at: string) => `${formatEthiopianDate(addisDay(new Date(at)), locale, { withEra: false })}, ${saidTime(addisTime(at), locale)}`;
   const line = (name: string) => ({ name, qty: "", amount: "" });
   return (
     <div className="grid max-w-md gap-4">
+      <PaperLang lang={locale} />
       <ReceiptPreview
         className="mx-0"
         paper={80}
@@ -53,9 +57,9 @@ export default async function CharterPaperPage({ params }: { params: Promise<{ i
           </div>
         }
       />
-      <PrintButton label={t("print")} />
+      <PrintButton label={tScreen("print")} />
       <Link href={`/charters/${c.id}`} className="flex h-12 items-center justify-center text-sm text-primary print:hidden">
-        {t("backToCharter")}
+        {tScreen("backToCharter")}
       </Link>
     </div>
   );

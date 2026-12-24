@@ -25,7 +25,8 @@
     "previousDay": "Guyyaa darbe",
     "nextDay": "Guyyaa itti aanu",
     "savedOffline": "Bilbila kana irratti olkaa'ameera. Yeroo neetworkiin deebi'u ni ergama.",
-    "dayFrom": "{date} ykn sana booda filadhu."
+    "dayFrom": "{date} ykn sana booda filadhu.",
+    "customerLanguage": "Afaan maamilaa"
   },
   "auth": {
     "loginTitle": "Seeni",
@@ -394,7 +395,7 @@
   },
   "export": {
     "title": "Waan hundaa garagalcha qabadhaa",
-    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, eegattoota, meeshaa, boba'aa, baasii imalaa, kiraa awtobusii, jijjiirama fi kenniinsa maallaqaa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
+    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, eegattoota, meeshaa, boba'aa, baasii imalaa, kiraa awtobusii, jijjiirama, waraqaa, kenniinsa maallaqaa fi sochii saanduqa waajjiraa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
     "button": "Odeeffannoo hunda buusi (Excel)",
     "error": "Faayilii hojjechuun hin danda'amne. Walqunnamtii keessan mirkaneessaatii irra deebi'aa yaalaa.",
     "yes": "Eeyyee",
@@ -413,7 +414,9 @@
       "costs": "Baasii imalaa",
       "charters": "Kiraa awtobusii",
       "charterPayments": "Kaffaltii kiraa",
-      "changes": "Jijjiirama"
+      "changes": "Jijjiirama",
+      "papers": "Waraqaalee",
+      "cashMoves": "Saanduqa waajjiraa"
     },
     "col": {
       "id": "Eenyummaa",
@@ -492,7 +495,9 @@
       "cancelReason": "Sababa haqame",
       "takesBack": "Kaffaltii deebisu",
       "before": "Dura",
-      "after": "Booda"
+      "after": "Booda",
+      "goodUntil": "Hanga guyyaa kanaa tajaajila",
+      "category": "Maaliif"
     },
     "about": {
       "field": "Mata duree",

@@ -168,7 +168,14 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 ## M-papers: papers of buses and drivers
 
-- [ ] Insurance, yearly inspection, route permits and driving licences with the day they run out, the soonest first; reminder on the home screen from 30 days before; renew in place; buses and drivers with nothing written down are named (built; appears when the database update is live)
+- [x] Insurance, yearly inspection, route permits and driving licences with the day they run out, the soonest first; reminder on the home screen from 30 days before; renew in place; buses and drivers with nothing written down are named
+
+- [x] The papers and the moves of the office drawer are in the full Excel export
+
+## M-reader: papers and texts the way the passenger reads them
+
+- [x] Ticket, standby slip, waybill, hire paper and every message in the passenger's language, chosen beside the paper and kept on the phone, while the seller's screen stays in the seller's own
+- [x] The departure time on tickets, slips, hire papers and messages the way it is said ("ጠዋት 1:30 (07:30)", "ganama 1:30 (07:30)"), so nobody comes six hours early or late
 
 ## M-drawer: money that leaves the office drawer without a sale
 

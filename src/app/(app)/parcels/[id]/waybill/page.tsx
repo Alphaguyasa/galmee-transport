@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Tag } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { ReceiptPreview, type ReceiptLine } from "@/components/galmee/receipt-preview";
 import { ReceiptQr } from "@/components/galmee/receipt-qr";
+import { PaperLang } from "@/components/transport/paper-lang";
 import { PrintButton } from "@/components/transport/print-button";
 import { buttonVariants } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
+import { getPaperLocale } from "@/lib/paper-locale";
 import { waybillCode } from "@/lib/parcel-search";
 import { cn } from "@/lib/utils";
 import { getSession } from "@/server/dal/session";
@@ -22,12 +23,13 @@ import { getParcel } from "@/server/dal/transport";
 export default async function WaybillPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
-  const [p, t, tMethods, { tenant }, locale] = await Promise.all([
+  const locale = await getPaperLocale();
+  const [p, t, tMethods, { tenant }, tScreen] = await Promise.all([
     getParcel(id),
-    getTranslations("waybill"),
-    getTranslations("methods"),
+    getTranslations({ locale, namespace: "waybill" }),
+    getTranslations({ locale, namespace: "methods" }),
     getSession(),
-    getLocale() as Promise<Locale>,
+    getTranslations("waybill"),
   ]);
   if (!p) notFound();
 
@@ -40,6 +42,7 @@ export default async function WaybillPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="grid max-w-md gap-4">
+      <PaperLang lang={locale} />
       <ReceiptPreview
         className="mx-0 print:border-0 print:p-0"
         tenantName={tenant.name}
@@ -55,13 +58,13 @@ export default async function WaybillPage({ params }: { params: Promise<{ id: st
         }
         footer={t("footer", { no: p.waybillNo })}
       />
-      <PrintButton label={t("print")} />
+      <PrintButton label={tScreen("print")} />
       <Link href={`/parcels/${p.id}/label`} className={cn(buttonVariants({ variant: "outline" }), "bg-card print:hidden")}>
         <Tag aria-hidden />
-        {t("labelLink")}
+        {tScreen("labelLink")}
       </Link>
       <Link href="/parcels" className="flex h-12 items-center justify-center text-sm text-primary print:hidden">
-        {t("back")}
+        {tScreen("back")}
       </Link>
     </div>
   );

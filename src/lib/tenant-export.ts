@@ -19,6 +19,8 @@ export type TenantExportInput = {
   charters: Table;
   charterPayments: Table;
   changes: Table;
+  papers: Table;
+  cashMoves: Table;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, yes, no). */
@@ -201,6 +203,27 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       rows: [
         head("id", "created", "kind", "departureId", "ticketId", "before", "after", "note", "writtenBy"),
         ...data.changes.rows.map((r) => [text(r.id), text(r.created_at), text(r.kind), text(r.departure_id), text(r.ticket_id), json(r.was), json(r.became), text(r.reason), person(r.created_by)]),
+      ],
+    },
+    {
+      key: "papers",
+      table: data.papers,
+      rows: [
+        head("id", "bus", "driver", "kind", "name", "number", "goodUntil", "active", "writtenBy", "created", "correctedAt"),
+        ...data.papers.rows.map((r) => [
+          text(r.id), bus(r.vehicle_id), r.driver_id ? text(drivers.get(String(r.driver_id))?.name) : null, text(r.kind), text(r.label), text(r.number), text(r.expires_on), yesNo(r.active),
+          person(r.created_by), text(r.created_at), text(r.updated_at),
+        ]),
+      ],
+    },
+    {
+      key: "cashMoves",
+      table: data.cashMoves,
+      rows: [
+        head("id", "day", "kind", "category", "amount", "method", "note", "writtenBy", "created", "voidedAt", "voidReason", "clientRef"),
+        ...data.cashMoves.rows.map((r) => [
+          text(r.id), text(r.business_date), text(r.kind), text(r.category), money(r.amount), text(r.method), text(r.note), text(r.created_by_name) ?? person(r.created_by), text(r.created_at), text(r.voided_at), text(r.void_reason), text(r.client_ref),
+        ]),
       ],
     },
   ];
