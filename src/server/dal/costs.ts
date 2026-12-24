@@ -16,7 +16,7 @@ const db = async () => (await createClient()) as unknown as Db;
 
 export type CostDTO = {
   id: string; vehicleId: string; bus: string; departureId: string | null; day: string; kind: CostKind; amount: number; paidFrom: PaidFrom;
-  note: string | null; by: string | null; at: string; struckOut: boolean; why: string | null;
+  note: string | null; byId: string; by: string | null; at: string; struckOut: boolean; why: string | null;
 };
 type Row = {
   id: string; vehicle_id: string; departure_id: string | null; day: string; kind: CostKind; amount: number; paid_from: PaidFrom;
@@ -41,7 +41,7 @@ async function read(narrow: (q: Query) => Query): Promise<CostDTO[] | null> {
   const names = new Map((people ?? []).map((p) => [p.user_id, p.full_name]));
   return rows.map((r) => ({
     id: r.id, vehicleId: r.vehicle_id, bus: r.tr_vehicles ? (r.tr_vehicles.name ?? r.tr_vehicles.plate) : "", departureId: r.departure_id, day: r.day, kind: r.kind, amount: Number(r.amount),
-    paidFrom: r.paid_from, note: r.note, by: names.get(r.created_by) ?? null, at: r.created_at, struckOut: r.voided_at !== null, why: r.void_reason,
+    paidFrom: r.paid_from, note: r.note, byId: r.created_by, by: names.get(r.created_by) ?? null, at: r.created_at, struckOut: r.voided_at !== null, why: r.void_reason,
   }));
 }
 

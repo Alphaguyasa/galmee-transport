@@ -1057,5 +1057,32 @@
     "voidedWhy": "Voided on {date}: {reason}",
     "again": "Print or send again",
     "more": "Only the {count} newest are shown. Type more of the name or phone."
+  },
+  "myDay": {
+    "link": "My sales",
+    "title": "My sales",
+    "empty": "You sold nothing on this day.",
+    "toHandIn": "Cash to hand in",
+    "owed": "Paid out more than you took: owed to you",
+    "counts": "{tickets, plural, one {# ticket} other {# tickets}}, {parcels, plural, one {# parcel} other {# parcels}}{standby, plural, =0 {} one {, # standby place} other {, # standby places}}",
+    "hint": "The whole day, also what you have already handed in. The office counts it the same way.",
+    "cash": "Taken in cash",
+    "costs": "Trip costs paid from your drawer",
+    "paidBy": "Paid by {method}, not in the drawer",
+    "onboard": "Sold on the bus, handed in with the bus",
+    "onBus": "on the bus",
+    "list": "Sold, newest first ({count})",
+    "unsent": "{count, plural, one {# entry on this phone is not sent yet and not in this figure.} other {# entries on this phone are not sent yet and not in this figure.}}"
+  },
+  "payments": {
+    "link": "Check Telebirr and bank payments",
+    "title": "Telebirr and bank payments",
+    "back": "Back to cash",
+    "hint": "This money is not in the evening cash count. Compare each line with the messages of your own account and tick what you find.",
+    "empty": "No sale was paid by Telebirr or bank on this day.",
+    "progress": "{found} of {count} found, {missing} still to find",
+    "allFound": "All {count} found",
+    "soldBy": "Sold by {name}",
+    "ticksHint": "Your ticks stay on this phone and are only a help for you."
   }
 }

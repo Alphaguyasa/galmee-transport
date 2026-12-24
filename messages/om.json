@@ -1057,5 +1057,32 @@
     "voidedWhy": "{date} haqame: {reason}",
     "again": "Irra deebi'ii maxxansi ykn ergi",
     "more": "Haaraa {count} qofatu mul'ata. Maqaa ykn bilbila irraa dabalataan barreessi."
+  },
+  "myDay": {
+    "link": "Gurgurtaa koo",
+    "title": "Gurgurtaa koo",
+    "empty": "Guyyaa kana homaa hin gurgurre.",
+    "toHandIn": "Callaa galchuu qabdan",
+    "owed": "Kan fudhattan caalaa kaffaltaniittu: kan isiniif kaffalamu",
+    "counts": "Tikeetii {tickets}, fe'umsa {parcels}{standby, plural, =0 {} other {, eegataa #}}",
+    "hint": "Kan guyyaa guutuu ti, kan duraan galchitanis ni dabalata. Waajjirris akkuma kana lakkaa'a.",
+    "cash": "Callaan kan fudhattan",
+    "costs": "Baasii imalaa saanduqa keessan irraa kaffalame",
+    "paidBy": "Kaffaltii {method}, saanduqa keessa hin jiru",
+    "onboard": "Awtobisii irratti kan gurgurame, awtobisii waliin kan galu",
+    "onBus": "awtobisii irratti",
+    "list": "Kan gurguraman, haaraan dura ({count})",
+    "unsent": "Bilbila kana irra galmeewwan {count} ammaaf hin ergamne, ida'ama kana keessa hin jiran."
+  },
+  "payments": {
+    "link": "Kaffaltii Telebirr fi baankii mirkaneessi",
+    "title": "Kaffaltii Telebirr fi baankii",
+    "back": "Gara maallaqaatti deebi'i",
+    "hint": "Maallaqni kun lakkoofsa callaa galgalaa keessa hin jiru. Tokkoon tokkoon isaa ergaa herrega keessanii waliin wal bira qabaa, kan argattan mallattoo itti godhaa.",
+    "empty": "Guyyaa kana gurgurtaan Telebirr ykn baankiin kaffalame hin jiru.",
+    "progress": "{count} keessaa {found} argameera, {missing} ammaaf hin argamne",
+    "allFound": "Hundi {count} argamaniiru",
+    "soldBy": "Kan gurgure {name}",
+    "ticksHint": "Mallattooleen keessan bilbila kana irra qofa turu, isin gargaaruuf qofa."
   }
 }

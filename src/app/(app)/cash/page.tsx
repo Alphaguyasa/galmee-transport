@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { recordHandoverAction, reverseHandoverAction } from "@/actions/transport";
-import { CheckCircle2, CircleAlert, CirclePlus, Wallet } from "lucide-react";
+import { CheckCircle2, CircleAlert, CirclePlus, Smartphone, Wallet } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
@@ -11,6 +11,7 @@ import { ActionForm } from "@/components/transport/action-form";
 import { CostSection } from "@/components/transport/cost-section";
 import { DayNav } from "@/components/transport/day-nav";
 import { MessageShare } from "@/components/transport/message-share";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
 import { cashDaySummary } from "@/lib/cash-day-summary";
@@ -18,6 +19,7 @@ import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
 import { costTotals } from "@/lib/trip-costs";
+import { cn } from "@/lib/utils";
 import { listDayCosts } from "@/server/dal/costs";
 import { listHandovers, listSetup, reconcile } from "@/server/dal/transport";
 import { listStandbyDue } from "@/server/dal/standby";
@@ -30,7 +32,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const { day: dayRaw } = await searchParams;
   const today = addisToday();
   const day = daySchema.safeParse(dayRaw).data && dayRaw! <= today ? dayRaw! : today;
-  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts] = await Promise.all([
+  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts, tPayments] = await Promise.all([
     getTranslations("cash"),
     reconcile(day),
     listHandovers(day),
@@ -40,6 +42,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
     listStandbyDue(),
     listDayCosts(day),
     getTranslations("costs"),
+    getTranslations("payments"),
   ]);
   // Only asked for once the costs are known to exist: the buses for the form.
   const buses = costs === null ? [] : (await listSetup()).vehicles.filter((v) => v.active).map((v) => ({ value: v.id, label: v.name ? `${v.name} (${v.plate})` : v.plate }));
@@ -64,6 +67,10 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         </Link>
       </div>
       <DayNav path="/cash" day={day} maxToday />
+      <Link href={`/cash/digital?day=${day}`} className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-11 justify-self-start bg-card whitespace-normal")}>
+        <Smartphone aria-hidden />
+        {tPayments("link")}
+      </Link>
       {due.length > 0 ? (
         <section aria-labelledby="standby-due" className="grid gap-2 rounded-md border border-urgent/40 bg-urgent/10 p-3">
           <h2 id="standby-due" className="font-semibold">
