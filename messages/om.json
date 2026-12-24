@@ -364,7 +364,9 @@
     "afterCosts": "Boba'aa fi baasii booda kan hafe",
     "ticketsAfterCosts": "Tikeetii irraa boba'aa fi baasiin hir'atee",
     "more": "Gabaasa dabalataa",
-    "hires": "Kiraa {count}, gatii walii galameen"
+    "hires": "Kiraa {count}, gatii walii galameen",
+    "perTrip": "Imalli tokko giddu-galeessaan kan hambisu",
+    "perTripHint": "Galii tikeetii fi meeshaa irraa baasiin imala irratti barreeffame hir'ifamee baay'ina imalaatiif hirameera. Boba'aan awtobisii tokkoon tokkoof gadi jira."
   },
   "tvBoard": {
     "title": "Ka'umsa",

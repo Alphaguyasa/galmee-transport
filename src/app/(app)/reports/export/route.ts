@@ -5,7 +5,7 @@ import { ethMonthOf, ethMonthRange, formatMonthParam, parseMonthParam, parseWeek
 import { fuelByBus } from "@/lib/fuel";
 import { withQuietBuses } from "@/lib/bus-rows";
 import { charterIncome } from "@/lib/charters";
-import { costsByBus } from "@/lib/trip-costs";
+import { costsByBus, costsByRoute, perTrip } from "@/lib/trip-costs";
 import { listHiresRange } from "@/server/dal/charters";
 import { listCostsRange } from "@/server/dal/costs";
 import { listFillsRange } from "@/server/dal/fuel";
@@ -47,10 +47,11 @@ export async function GET(request: Request) {
       ...buses.map((b) => [b.plate, b.name, b.departures, b.seats, b.tickets, b.ticketTotal, b.onboardCash, fuel.get(b.vehicleId)?.litres ?? 0, fuel.get(b.vehicleId)?.cost ?? 0, fuel.get(b.vehicleId)?.birrPerKm ?? null, spent.get(b.vehicleId) ?? 0, hires.get(b.vehicleId) ?? 0]),
     ];
   } else {
-    const routes = await routeReportRange(from, to);
+    const [routes, costs, tCosts] = await Promise.all([routeReportRange(from, to), listCostsRange(from, to), getTranslations("costs")]);
+    const spent = costsByRoute(costs);
     rows = [
-      [t("csvFrom"), t("csvTo"), t("departures"), t("csvSeats"), t("csvTickets"), t("csvTicketTotal"), t("csvParcels"), t("csvParcelTotal")],
-      ...routes.map((r) => [r.origin, r.destination, r.departures, r.seats, r.tickets, r.ticketTotal, r.parcels, r.parcelTotal]),
+      [t("csvFrom"), t("csvTo"), t("departures"), t("csvSeats"), t("csvTickets"), t("csvTicketTotal"), t("csvParcels"), t("csvParcelTotal"), tCosts("title"), t("perTrip")],
+      ...routes.map((r) => [r.origin, r.destination, r.departures, r.seats, r.tickets, r.ticketTotal, r.parcels, r.parcelTotal, spent.get(r.routeId) ?? 0, perTrip(r, spent.get(r.routeId) ?? 0)]),
     ];
   }
 

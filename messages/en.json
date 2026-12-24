@@ -364,7 +364,9 @@
     "afterCosts": "Left after fuel and costs",
     "ticketsAfterCosts": "Tickets less fuel and costs",
     "more": "More reports",
-    "hires": "{count, plural, one {# hire, at the agreed price} other {# hires, at the agreed price}}"
+    "hires": "{count, plural, one {# hire, at the agreed price} other {# hires, at the agreed price}}",
+    "perTrip": "One trip leaves on average",
+    "perTripHint": "Tickets and parcels less the trip costs written on a departure, divided by the trips. Fuel is per bus, below."
   },
   "tvBoard": {
     "title": "Departures",

@@ -32,3 +32,13 @@ export function costsByBus(costs: readonly (TripCost & { vehicleId: string })[])
   for (const c of costs) if (!c.struckOut && c.kind !== "fuel") buses.set(c.vehicleId, (buses.get(c.vehicleId) ?? 0) + cents(c.amount));
   return new Map([...buses].map(([id, n]) => [id, n / 100]));
 }
+
+/** The same per route, for costs written down on a departure; what belongs to no departure is in the total of the period only. */
+export function costsByRoute(costs: readonly (TripCost & { routeId: string | null })[]): Map<string, number> {
+  return costsByBus(costs.filter((c) => c.routeId !== null).map((c) => ({ ...c, vehicleId: c.routeId! })));
+}
+
+/** What one trip on a route leaves on average (tickets and parcels less the costs of the trips), or null without a trip. */
+export function perTrip(route: { departures: number; ticketTotal: number; parcelTotal: number }, costs: number): number | null {
+  return route.departures > 0 ? Math.round((cents(route.ticketTotal) + cents(route.parcelTotal) - cents(costs)) / route.departures) / 100 : null;
+}

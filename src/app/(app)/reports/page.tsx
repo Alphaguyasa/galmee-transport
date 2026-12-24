@@ -13,7 +13,7 @@ import { fuelByBus, type BusFuel as BusFuelTotals } from "@/lib/fuel";
 import { formatBirr } from "@/lib/money";
 import { compareEthMonth, ethMonthOf, ethMonthRange, formatMonthParam, parseMonthParam, parseWeekEnd, shiftEthMonth, type EthMonth } from "@/lib/report-month";
 import { busReportRange, listSetup, routeReport, routeReportRange, type RouteReportRow } from "@/server/dal/transport";
-import { costsByBus, costsByKind } from "@/lib/trip-costs";
+import { costsByBus, costsByKind, costsByRoute, perTrip } from "@/lib/trip-costs";
 import { listCostsRange } from "@/server/dal/costs";
 import { listHiresRange } from "@/server/dal/charters";
 import { listFillsRange } from "@/server/dal/fuel";
@@ -220,7 +220,8 @@ async function PeriodReport({ from, to, exportQuery, emptyText, nav }: { from: s
               <h2 id="by-route" className="text-lg font-bold">{t("byRoute")}</h2>
               <CsvLink href={`/reports/export?kind=routes&${exportQuery}`}>{t("downloadRoutes")}</CsvLink>
             </div>
-            <RouteCards rows={routes} locale={locale} />
+            <RouteCards rows={routes} locale={locale} costs={costsByRoute(costs)} />
+            <p className="text-sm text-muted-foreground">{t("perTripHint")}</p>
           </section>
 
           <section aria-labelledby="by-bus" className="grid gap-3">
@@ -304,8 +305,9 @@ function CsvLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
-async function RouteCards({ rows, locale }: { rows: RouteReportRow[]; locale: Locale }) {
-  const t = await getTranslations("report");
+/** `costs`: trip costs per route, for a longer period; then the average of a trip stands there too. */
+async function RouteCards({ rows, locale, costs }: { rows: RouteReportRow[]; locale: Locale; costs?: Map<string, number> }) {
+  const [t, tCosts] = await Promise.all([getTranslations("report"), getTranslations("costs")]);
   return (
     <ul className="grid gap-3 md:grid-cols-2">
       {rows.map((r) => (
@@ -316,6 +318,8 @@ async function RouteCards({ rows, locale }: { rows: RouteReportRow[]; locale: Lo
             <div><dt className="text-muted-foreground">{t("seats")}</dt><dd className="font-semibold">{t("seatsSold", { tickets: r.tickets, seats: r.seats })}</dd></div>
             <div><dt className="text-muted-foreground">{t("ticketTotal")}</dt><dd className="font-semibold">{formatBirr(r.ticketTotal, locale)}</dd></div>
             <div><dt className="text-muted-foreground">{t("parcels")}</dt><dd className="font-semibold">{r.parcels} · {formatBirr(r.parcelTotal, locale)}</dd></div>
+            {costs?.has(r.routeId) ? <div><dt className="text-muted-foreground">{tCosts("title")}</dt><dd className="font-semibold">− {formatBirr(costs.get(r.routeId)!, locale)}</dd></div> : null}
+            {costs && r.departures > 0 ? <div><dt className="text-muted-foreground">{t("perTrip")}</dt><dd className="font-semibold">{formatBirr(perTrip(r, costs.get(r.routeId) ?? 0)!, locale)}</dd></div> : null}
           </dl>
         </li>
       ))}

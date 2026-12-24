@@ -179,6 +179,10 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 - [x] Tickets, waybills, slips and hire papers fill the 58 or 80 mm roll: the margins of the browser took a third of the width
 - [x] A proforma for schools, offices and NGOs that hire a bus: from a hire or empty, with seats of the own routes to pick, VAT, TIN and conditions, on A4 in the customer's language, or as a text
 
+## M-route: which route is worth it
+
+- [x] Week and month report: trip costs per route and what one trip leaves on average, so a full bus on a dear route can be compared with a half full one on a cheap route; both in the CSV
+
 ## M-correct: written wrong, put right
 
 - [ ] A wrong name or phone on a ticket, and names, phones, description or weight of a parcel, can be corrected without a new ticket or waybill; what stood there before stays readable with who and when; after the bus has left only owner and manager. The screens are ready and appear once the change is in the database
