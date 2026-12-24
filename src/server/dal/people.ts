@@ -13,8 +13,11 @@ export async function knownName(phone: string): Promise<string | null> {
     supabase.from("tr_parcels").select("receiver_name, sold_at").in("receiver_phone", forms).order("sold_at", { ascending: false }).limit(1),
   ]);
   return latestName([
+    // read-ok: a help while typing.
     ...(ticket.data ?? []).map((r) => ({ name: r.passenger_name, at: r.sold_at })),
+    // read-ok: a help while typing.
     ...(sent.data ?? []).map((r) => ({ name: r.sender_name, at: r.sold_at })),
+    // read-ok: a help while typing.
     ...(received.data ?? []).map((r) => ({ name: r.receiver_name, at: r.sold_at })),
   ]);
 }

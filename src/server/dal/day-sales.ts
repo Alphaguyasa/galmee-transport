@@ -52,6 +52,7 @@ export async function listDaySales(day: string, seller?: string): Promise<DaySal
       return (seller ? q.eq("sold_by", seller) : q).order("id").range(a, b);
     }, CAP),
   ]);
+  // read-ok: only the names beside the figures; a line without one stays right.
   const { data: people } = await supabase.from("profiles").select("user_id, full_name");
   const names = new Map((people ?? []).map((p) => [p.user_id, p.full_name]));
   const lines: DaySaleDTO[] = [
@@ -97,6 +98,7 @@ export async function listCharterPayments(day: string): Promise<DaySaleDTO[]> {
   ]);
   if (back.error) throw new Error("read_failed");
   const gone = new Set(back.data.map((r) => r.reverses_id));
+  // read-ok: only the names beside the figures; a line without one stays right.
   const names = new Map((people.data ?? []).map((p) => [p.user_id, p.full_name]));
   return data
     .filter((r) => !gone.has(r.id))
@@ -121,6 +123,7 @@ export async function listSoldRange(from: string, to: string): Promise<{ lines: 
       ...tickets.rows.map((r): SoldLine => ({ sellerId: r.sold_by, kind: "ticket", amount: Number(r.fare), method: r.method })),
       ...parcels.rows.map((r): SoldLine => ({ sellerId: r.received_by, kind: "parcel", amount: Number(r.fee), method: r.method })),
     ],
+    // read-ok: only the names beside the figures; a line without one stays right.
     names: new Map((people.data ?? []).map((p) => [p.user_id, p.full_name])),
   };
 }

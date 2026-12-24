@@ -75,6 +75,7 @@ export async function listBusFills(busId: string, limit = 200): Promise<FuelFill
     supabase.from("tr_fuel_logs").select("id, note").eq("bus_id", busId).not("note", "is", null).order("filled_on", { ascending: false }).limit(limit),
   ]);
   if (fills.error) throw new Error(fills.error.message);
+  // read-ok: the fill is right without its note.
   const noteOf = new Map((notes.data ?? []).map((x) => [x.id, x.note]));
   return (fills.data as FillRow[]).map((r) => toFill(r, noteOf.get(r.id ?? "") ?? null));
 }
@@ -82,6 +83,7 @@ export async function listBusFills(busId: string, limit = 200): Promise<FuelFill
 /** Stations written lately, most used first, to pick from while typing. */
 export async function listStations(): Promise<string[]> {
   const supabase = await createClient();
+  // read-ok: only suggestions while typing.
   const { data } = await supabase.from("tr_fuel_logs").select("station").not("station", "is", null).order("created_at", { ascending: false }).limit(300);
   const count = new Map<string, number>();
   for (const r of data ?? []) if (r.station) count.set(r.station, (count.get(r.station) ?? 0) + 1);

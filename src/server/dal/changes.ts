@@ -18,6 +18,7 @@ export async function listChanges(departure: string): Promise<ChangeDTO[]> {
   if (error) throw new Error("read_failed");
   const rows = data as { id: string; kind: "departure" | "ticket"; reason: string | null; was: Before; became: Before; created_by: string | null; created_at: string }[];
   if (rows.length === 0) return [];
+  // read-ok: only the names beside the figures; a line without one stays right.
   const { data: people } = await supabase.from("profiles").select("user_id, full_name");
   const names = new Map((people ?? []).map((p) => [p.user_id, p.full_name]));
   return rows.map((r) => ({ id: r.id, kind: r.kind, reason: r.reason, was: r.was, became: r.became, at: r.created_at, byName: r.created_by ? (names.get(r.created_by) ?? null) : null }));

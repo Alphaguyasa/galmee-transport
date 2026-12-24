@@ -28,18 +28,20 @@ export type StaffOverviewDTO = { members: StaffMember[]; invites: StaffInvite[] 
 export async function getStaffOverview(): Promise<StaffOverviewDTO> {
   const session = await getSession();
   const supabase = await createClient();
-  const { data: members } = await supabase
+  const { data: members, error: membersError } = await supabase
     .from("profiles")
     .select("user_id, full_name, phone, role, active")
     .order("created_at");
+  if (membersError) throw new Error("staff_failed");
 
   let invites: StaffInvite[] = [];
   if (session.profile.role === "owner" || session.profile.role === "manager") {
-    const { data } = await (await db())
+    const { data, error } = await (await db())
       .from("staff_invites")
       .select("id, code, role, display_name, phone, expires_at, used_at")
       .order("created_at", { ascending: false })
       .limit(50);
+    if (error) throw new Error("staff_invites_failed");
     invites = (data ?? []) as StaffInvite[];
   }
   return { members: (members ?? []) as StaffMember[], invites };

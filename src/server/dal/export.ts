@@ -60,7 +60,8 @@ export async function exportTenantData(): Promise<ExportResult> {
       if (page.length < to - from + 1) return { rows, truncated: false };
     }
     // Exactly at the cap: one more read tells whether anything was left out.
-    const { data } = await sorted(db.from(table).select(order)).range(EXPORT_ROW_CAP, EXPORT_ROW_CAP);
+    const { data, error } = await sorted(db.from(table).select(order)).range(EXPORT_ROW_CAP, EXPORT_ROW_CAP);
+    if (error) throw new Error(`export_${table}`);
     return { rows, truncated: (data ?? []).length > 0 };
   }
 

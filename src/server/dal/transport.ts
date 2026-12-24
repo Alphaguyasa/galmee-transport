@@ -465,6 +465,7 @@ export async function getParcel(id: string): Promise<ParcelSlipDTO | null> {
     supabase.from("profiles").select("user_id, full_name").in("user_id", [r.received_by, r.collected_by].filter((v): v is string => v !== null)),
     r.departure_id ? supabase.from("tr_departures").select("tr_vehicles(plate)").eq("id", r.departure_id).maybeSingle() : null,
   ]);
+  // read-ok: only the names beside the figures; a line without one stays right.
   const names = new Map((people.data ?? []).map((p) => [p.user_id, p.full_name]));
   return {
     id: r.id, waybillNo: r.waybill_no, routeId: r.route_id, origin: r.tr_routes?.origin ?? "", destination: r.tr_routes?.destination ?? "",
@@ -480,6 +481,7 @@ export async function getParcel(id: string): Promise<ParcelSlipDTO | null> {
 export async function parcelPhotoUrl(path: string | null): Promise<string | null> {
   if (!path) return null;
   const supabase = await db();
+  // read-ok: without a link the parcel shows no photo, and says so.
   const { data } = await supabase.storage.from(PARCEL_BUCKET).createSignedUrl(path, 3600);
   return data?.signedUrl ?? null;
 }
