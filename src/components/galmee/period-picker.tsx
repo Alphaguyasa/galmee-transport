@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ETH_MONTHS, isoToEth, type EthDate, type EthLang, type PeriodDef } from "@/lib/galmee/eth-calendar";
@@ -196,10 +196,28 @@ export function EthDateFields({
     onChange({ ...next, day: Math.min(next.day, dayOptions(next.year, next.month).length) });
   };
 
+  // A form that is emptied after a save puts these lists on their first line without telling React: they would show the first
+  // day of the year while the form sends the day picked before. They are made anew with the day that counts.
+  const field = useRef<HTMLFieldSetElement>(null);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    const form = field.current?.form;
+    if (!form) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const emptied = () => {
+      timer = setTimeout(() => setRound((n) => n + 1));
+    };
+    form.addEventListener("reset", emptied);
+    return () => {
+      clearTimeout(timer);
+      form.removeEventListener("reset", emptied);
+    };
+  }, []);
+
   return (
-    <fieldset className="space-y-1">
+    <fieldset ref={field} className="space-y-1">
       <legend className="mb-1 text-sm font-bold">{legend}</legend>
-      <div className="grid grid-cols-[4.5rem_1fr_5.5rem] gap-2">
+      <div key={round} className="grid grid-cols-[4.5rem_1fr_5.5rem] gap-2">
         <select aria-label={`${legend} ${s.day}`} className={SELECT} value={value.day} onChange={(e) => set({ day: +e.target.value })}>
           {days.map((d) => (
             <option key={d} value={d}>
