@@ -418,8 +418,7 @@
       "charters": "Kiraa awtobusii",
       "charterPayments": "Kaffaltii kiraa",
       "changes": "Jijjiirama",
-      "papers": "Waraqaalee",
-      "cashMoves": "Saanduqa waajjiraa"
+      "papers": "Waraqaalee"
     },
     "col": {
       "id": "Eenyummaa",
@@ -499,8 +498,7 @@
       "takesBack": "Kaffaltii deebisu",
       "before": "Dura",
       "after": "Booda",
-      "goodUntil": "Hanga guyyaa kanaa tajaajila",
-      "category": "Maaliif"
+      "goodUntil": "Hanga guyyaa kanaa tajaajila"
     },
     "about": {
       "field": "Mata duree",

@@ -20,7 +20,6 @@ export type TenantExportInput = {
   charterPayments: Table;
   changes: Table;
   papers: Table;
-  cashMoves: Table;
 };
 
 /** Translator for keys under `export` (sheet.*, col.*, about.*, yes, no). */
@@ -213,16 +212,6 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
         ...data.papers.rows.map((r) => [
           text(r.id), bus(r.vehicle_id), r.driver_id ? text(drivers.get(String(r.driver_id))?.name) : null, text(r.kind), text(r.label), text(r.number), text(r.expires_on), yesNo(r.active),
           person(r.created_by), text(r.created_at), text(r.updated_at),
-        ]),
-      ],
-    },
-    {
-      key: "cashMoves",
-      table: data.cashMoves,
-      rows: [
-        head("id", "day", "kind", "category", "amount", "method", "note", "writtenBy", "created", "voidedAt", "voidReason", "clientRef"),
-        ...data.cashMoves.rows.map((r) => [
-          text(r.id), text(r.business_date), text(r.kind), text(r.category), money(r.amount), text(r.method), text(r.note), text(r.created_by_name) ?? person(r.created_by), text(r.created_at), text(r.voided_at), text(r.void_reason), text(r.client_ref),
         ]),
       ],
     },

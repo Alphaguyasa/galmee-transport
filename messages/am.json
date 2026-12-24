@@ -418,8 +418,7 @@
       "charters": "የአውቶቡስ ኪራይ",
       "charterPayments": "የኪራይ ክፍያዎች",
       "changes": "ለውጦች",
-      "papers": "ሰነዶች",
-      "cashMoves": "የቢሮ ሣጥን"
+      "papers": "ሰነዶች"
     },
     "col": {
       "id": "መለያ",
@@ -499,8 +498,7 @@
       "takesBack": "የሚመልሰው ክፍያ",
       "before": "ከለውጡ በፊት",
       "after": "ከለውጡ በኋላ",
-      "goodUntil": "የሚያገለግለው እስከ",
-      "category": "ለምን"
+      "goodUntil": "የሚያገለግለው እስከ"
     },
     "about": {
       "field": "ርዕስ",

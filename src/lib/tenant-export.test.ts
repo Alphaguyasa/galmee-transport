@@ -27,7 +27,6 @@ const data: TenantExportInput = {
   charterPayments: table([{ id: "p1", charter_id: "c1", amount: 8000, method: "telebirr", created_by: "u1" }]),
   changes: table([{ id: "l1", kind: "ticket", departure_id: "d1", ticket_id: "t1", was: { seat: 7 }, became: { seat: 8 }, created_by: "u1", created_at: "2026-12-01T05:00:00Z" }]),
   papers: table([{ id: "w1", vehicle_id: "v1", kind: "insurance", number: "EIC-9", expires_on: "2027-03-01", active: true, created_by: "u1" }]),
-  cashMoves: table([{ id: "m1", business_date: "2026-12-01", kind: "expense", category: "fuel", amount: "350", method: "cash", created_by: "u9", created_by_name: "Abdi" }]),
 };
 
 describe("transport tenant export", () => {
@@ -35,7 +34,7 @@ describe("transport tenant export", () => {
   const byName = new Map(sheets.map((s) => [s.name, s.rows]));
 
   it("has an About sheet first and one sheet per record kind, every heading translated", () => {
-    expect(sheets.map((s) => s.name)).toEqual(["About", "Routes", "Buses", "Drivers", "Departures", "Tickets", "Parcels", "Cash handovers", "Standby places", "Fuel", "Trip costs", "Charters", "Charter payments", "Changes", "Papers", "Office drawer"]);
+    expect(sheets.map((s) => s.name)).toEqual(["About", "Routes", "Buses", "Drivers", "Departures", "Tickets", "Parcels", "Cash handovers", "Standby places", "Fuel", "Trip costs", "Charters", "Charter payments", "Changes", "Papers"]);
     expect(byName.get("About")).toContainEqual(["Tickets", 1, "Only the first 50000 rows; ask for a full copy"]);
     expect(byName.get("About")).toContainEqual(["Parcels", 0, null]);
   });
@@ -54,7 +53,6 @@ describe("transport tenant export", () => {
     expect(byName.get("Charters")?.[1].slice(8, 13)).toEqual(["3-A12345 · Bus 4", "Lemma", 18000, 8000, 10000]);
     expect(byName.get("Charter payments")?.[1].slice(1, 4)).toEqual([4, 8000, "telebirr"]);
     expect(byName.get("Papers")?.[1].slice(1, 8)).toEqual(["3-A12345 · Bus 4", null, "insurance", null, "EIC-9", "2027-03-01", "Yes"]);
-    expect(byName.get("Office drawer")?.[1].slice(1, 8)).toEqual(["2026-12-01", "expense", "fuel", 350, "cash", null, "Abdi"]);
     expect(byName.get("Changes")?.[1].slice(5, 7)).toEqual(['{"seat":7}', '{"seat":8}']);
   });
 

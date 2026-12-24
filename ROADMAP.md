@@ -170,7 +170,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 - [x] Insurance, yearly inspection, route permits and driving licences with the day they run out, the soonest first; reminder on the home screen from 30 days before; renew in place; buses and drivers with nothing written down are named
 
-- [x] The papers and the moves of the office drawer are in the full Excel export
+- [x] The papers are in the full Excel export
 
 ## M-reader: papers and texts the way the passenger reads them
 

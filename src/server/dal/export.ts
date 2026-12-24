@@ -6,7 +6,7 @@ import { getSession } from "./session";
 const PAGE = 1000;
 export const EXPORT_ROW_CAP = 50_000;
 
-type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers" | "tr_standby" | "tr_fuel_logs" | "tr_trip_costs" | "tr_charters" | "tr_charter_payments" | "tr_changes_log" | "tr_papers" | "cash_moves";
+type Table = "profiles" | "tr_routes" | "tr_vehicles" | "tr_drivers" | "tr_departures" | "tr_tickets" | "tr_parcels" | "tr_cash_handovers" | "tr_standby" | "tr_fuel_logs" | "tr_trip_costs" | "tr_charters" | "tr_charter_payments" | "tr_changes_log" | "tr_papers";
 
 type Query = {
   order(column: string): Query;
@@ -32,7 +32,6 @@ export type TenantExportDTO = {
   charterPayments: ExportTable;
   changes: ExportTable;
   papers: ExportTable;
-  cashMoves: ExportTable;
 };
 
 export type ExportResult = { ok: true; data: TenantExportDTO } | { ok: false; code: "forbidden" | "generic" };
@@ -68,7 +67,7 @@ export async function exportTenantData(): Promise<ExportResult> {
   }
 
   try {
-    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs, charters, charterPayments, changes, papers, cashMoves] = await Promise.all([
+    const [staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs, charters, charterPayments, changes, papers] = await Promise.all([
       readAll("profiles", "user_id, full_name", "user_id"),
       readAll("tr_routes", "id, origin, destination, fare, active, created_at", "created_at"),
       readAll("tr_vehicles", "id, plate, name, seats, active, created_at", "created_at"),
@@ -88,9 +87,8 @@ export async function exportTenantData(): Promise<ExportResult> {
       readAll("tr_charter_payments", "id, charter_id, amount, method, reverses_id, reason, created_by, created_at, client_ref", "created_at"),
       readAll("tr_changes_log", "id, kind, departure_id, ticket_id, reason, was, became, created_by, created_at", "created_at"),
       readAll("tr_papers", "id, vehicle_id, driver_id, kind, label, number, expires_on, active, created_by, created_at, updated_at", "created_at"),
-      readAll("cash_moves", "id, business_date, kind, category, amount, method, note, created_by, created_by_name, created_at, voided_at, void_reason, client_ref", "created_at"),
     ]);
-    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs, charters, charterPayments, changes, papers, cashMoves } };
+    return { ok: true, data: { tenantName: session.tenant.name, staff, routes, vehicles, drivers, departures, tickets, parcels, handovers, standby, fuel, costs, charters, charterPayments, changes, papers } };
   } catch {
     return { ok: false, code: "generic" };
   }

@@ -418,8 +418,7 @@
       "charters": "Charters",
       "charterPayments": "Charter payments",
       "changes": "Changes",
-      "papers": "Papers",
-      "cashMoves": "Office drawer"
+      "papers": "Papers"
     },
     "col": {
       "id": "ID",
@@ -499,8 +498,7 @@
       "takesBack": "Takes back payment",
       "before": "Before",
       "after": "After",
-      "goodUntil": "Good until",
-      "category": "For what"
+      "goodUntil": "Good until"
     },
     "about": {
       "field": "Item",
