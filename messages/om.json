@@ -1033,5 +1033,22 @@
     "bus": "Awtobisii",
     "summary": "Baasii imalaa: {amount}",
     "owed": "Kan isaaniif kaffalamu"
+  },
+  "findTicket": {
+    "link": "Tikeetii barbaadi",
+    "title": "Tikeetii barbaadi",
+    "hint": "Imaltuu tikeetiin jalaa bade ykn awtobisii hin yaadanneef. Imala guyyoota {days} darbanii fi kan fuulduraa hunda.",
+    "search": "Bilbila, maqaa ykn koodii tikeetii",
+    "searchAction": "Barbaadi",
+    "scan": "Tikeetii dubbisi",
+    "scanWrong": "Kun tikeetii Galmee Transport miti.",
+    "tooShort": "Yoo xiqqaate qubee maqaa lama, lakkoofsa bilbilaa afur, ykn koodii qubee 6 guutuu barreessi.",
+    "none": "Tikeetiin hin argamne. Tikeetiin bilbila ykn maqaa malee gurgurame koodii isaa qofaan argama.",
+    "ahead": "Imala fuulduraa ({count})",
+    "gone": "Kan ka'an ({count})",
+    "voided": "Haqame",
+    "voidedWhy": "{date} haqame: {reason}",
+    "again": "Irra deebi'ii maxxansi ykn ergi",
+    "more": "Haaraa {count} qofatu mul'ata. Maqaa ykn bilbila irraa dabalataan barreessi."
   }
 }

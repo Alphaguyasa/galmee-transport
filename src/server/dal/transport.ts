@@ -6,6 +6,7 @@ import { addDays } from "@/lib/day";
 import { PARCEL_BUCKET } from "@/lib/parcel-photo";
 import { parseParcelSearch } from "@/lib/parcel-search";
 import { readByIds, readPages } from "@/lib/read-pages";
+import { parseTicketSearch, ticketFilter } from "@/lib/ticket-search";
 import { shortHistory, type DayLine, type ShortHistoryRow } from "@/lib/short-history";
 
 export type PayMethod = Database["public"]["Enums"]["pay_method"];
@@ -217,13 +218,54 @@ export async function getDeparture(id: string): Promise<{ departure: DepartureDT
   const { data, error } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("id", id).maybeSingle();
   if (error) throw new Error("read_failed");
   if (!data) return null;
-  const { data: rows } = await supabase
+  const { data: rows, error: ticketsError } = await supabase
     .from("tr_tickets").select("id, seat, passenger_phone, passenger_name, method, channel, fare, check_code, checked_in_at")
     .eq("departure_id", id).is("voided_at", null).order("seat");
+  // Without its tickets a bus would look empty and every sold seat free.
+  if (ticketsError) throw new Error("read_failed");
   const tickets = ((rows ?? []) as { id: string; seat: number; passenger_phone: string | null; passenger_name: string | null; method: string; channel: "office" | "onboard"; fare: number; check_code: string | null; checked_in_at: string | null }[]).map((t) => ({
     id: t.id, seat: t.seat, phone: t.passenger_phone, name: t.passenger_name, method: t.method, channel: t.channel, fare: t.fare, code: t.check_code, checkedAt: t.checked_in_at,
   }));
   return { departure: toDeparture(data as unknown as DepartureRow, tickets.length, tickets.filter((t) => t.checkedAt).length), tickets };
+}
+
+export type FoundTicketDTO = {
+  id: string; departureId: string; seat: number; name: string | null; phone: string | null; fare: number; method: string; code: string | null; checkedAt: string | null;
+  voidedAt: string | null; voidReason: string | null; origin: string; destination: string; departsAt: string; bus: string; status: DepartureStatus;
+};
+
+const FOUND_SHOWN = 60;
+
+/** Tickets for trips from `fromDay` on, by code, phone or name; voided ones too, so the window can explain them. Null when there is nothing to look for. */
+export async function findTickets(query: string, fromDay: string): Promise<{ tickets: FoundTicketDTO[]; more: boolean } | null> {
+  const search = parseTicketSearch(query);
+  if (!search) return null;
+  const supabase = await db();
+  const { rows, capped } = await readPages(
+    (from, to) =>
+      supabase
+        .from("tr_tickets")
+        .select(
+          "id, departure_id, seat, passenger_name, passenger_phone, fare, method, check_code, checked_in_at, voided_at, void_reason, tr_departures!inner(departs_at, departs_day, status, tr_routes(origin, destination), tr_vehicles(plate, name))",
+        )
+        .gte("tr_departures.departs_day", fromDay)
+        .or(ticketFilter(search))
+        .order("sold_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    FOUND_SHOWN,
+  );
+  type Row = {
+    id: string; departure_id: string; seat: number; passenger_name: string | null; passenger_phone: string | null; fare: number; method: string; check_code: string | null;
+    checked_in_at: string | null; voided_at: string | null; void_reason: string | null;
+    tr_departures: { departs_at: string; status: DepartureStatus; tr_routes: { origin: string; destination: string } | null; tr_vehicles: { plate: string; name: string | null } | null };
+  };
+  const tickets = (rows as unknown as Row[]).map((r): FoundTicketDTO => ({
+    id: r.id, departureId: r.departure_id, seat: r.seat, name: r.passenger_name, phone: r.passenger_phone, fare: Number(r.fare), method: r.method, code: r.check_code,
+    checkedAt: r.checked_in_at, voidedAt: r.voided_at, voidReason: r.void_reason, origin: r.tr_departures.tr_routes?.origin ?? "", destination: r.tr_departures.tr_routes?.destination ?? "",
+    departsAt: r.tr_departures.departs_at, bus: r.tr_departures.tr_vehicles?.name ?? r.tr_departures.tr_vehicles?.plate ?? "", status: r.tr_departures.status,
+  }));
+  return { tickets, more: capped };
 }
 
 /** Parcels loaded on a departure (cancelled ones left out): fee and how it was paid. */

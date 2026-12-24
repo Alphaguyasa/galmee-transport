@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Bus, BusFront, CheckCircle2, Clock, DoorOpen, Fuel, Navigation, TriangleAlert, Tv, XCircle } from "lucide-react";
+import { Bus, BusFront, CheckCircle2, Clock, DoorOpen, Fuel, Navigation, Search, TriangleAlert, Tv, XCircle } from "lucide-react";
 import { copyDeparturesAction } from "@/actions/transport";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListSheet } from "@/components/galmee/list-row";
@@ -40,10 +40,11 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const [t, tStatus, tTv, tFuel, tHoliday, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), getTranslations("holidays"), listBoard(day), getSession()]);
   const canManage = profile.role !== "staff";
   // Hires of whole buses; both answer "none" while the database does not know them.
-  const [charters, hired, tCharters] = await Promise.all([
+  const [charters, hired, tCharters, tFind] = await Promise.all([
     canManage ? listCharters().catch(() => null) : Promise.resolve(null),
     hiredBuses(day).catch(() => []),
     getTranslations("charters"),
+    getTranslations("findTicket"),
   ]);
   const hiredTripsHere = hiredTrips(departures.map((d) => ({ ...d, departsAt: instant(d.departsAt) })), hired);
   // Owner and manager, on today's board: yesterday per bus. A failing report leaves the section out, never the page.
@@ -89,6 +90,10 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
       ) : null}
       <DayNav path="/" day={day} />
       <div className="flex flex-wrap gap-2">
+        <Link href="/tickets" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 bg-card")}>
+          <Search aria-hidden />
+          {tFind("link")}
+        </Link>
         <Link href="/fuel" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 bg-card")}>
           <Fuel aria-hidden />
           {tFuel("link")}

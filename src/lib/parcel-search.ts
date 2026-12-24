@@ -12,6 +12,15 @@ export function readWaybillCode(raw: string): number | null {
 }
 
 /**
+ * A typed name with only what may reach the database filter; the rest would be filter syntax or wildcards. Afaan Oromo
+ * names carry a '. Null when fewer than two letters are left.
+ */
+export function searchName(text: string): string | null {
+  const name = text.normalize("NFC").replace(/[^\p{L}\p{M}\p{N} '’-]/gu, " ").replace(/\s+/g, " ").trim();
+  return name.replace(/[^\p{L}]/gu, "").length >= 2 ? name : null;
+}
+
+/**
  * Reads what was typed. Up to six digits are a waybill number; a longer number is a phone, compared without its
  * leading 0 or +251 so 0911..., 911... and +251911... all find the same person. Anything with letters is a name.
  * Null when nothing is left to look for.
@@ -21,9 +30,8 @@ export function parseParcelSearch(raw: string): ParcelSearch {
   const scanned = readWaybillCode(text);
   if (scanned !== null) return { by: "waybill", no: scanned };
   if (/\p{L}/u.test(text)) {
-    // Only these reach the database filter; the rest would be filter syntax or wildcards. Afaan Oromo names carry a '.
-    const name = text.replace(/[^\p{L}\p{M}\p{N} '’-]/gu, " ").replace(/\s+/g, " ").trim();
-    return name.replace(/[^\p{L}]/gu, "").length >= 2 ? { by: "name", name } : null;
+    const name = searchName(text);
+    return name ? { by: "name", name } : null;
   }
   const digits = text.replace(/\D/g, "");
   if (!digits) return null;

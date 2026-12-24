@@ -1033,5 +1033,22 @@
     "bus": "Bus",
     "summary": "Trip costs: {amount}",
     "owed": "Owed to them"
+  },
+  "findTicket": {
+    "link": "Find a ticket",
+    "title": "Find a ticket",
+    "hint": "For a passenger who lost the ticket or does not remember the bus. Trips of the last {days} days and all trips ahead.",
+    "search": "Phone, name or ticket code",
+    "searchAction": "Find",
+    "scan": "Scan ticket",
+    "scanWrong": "That is not a ticket of Galmee Transport.",
+    "tooShort": "Type at least two letters of the name, four digits of the phone, or the whole 6-character code.",
+    "none": "No ticket found. A ticket sold without a phone or a name can only be found by its code.",
+    "ahead": "Trips ahead ({count})",
+    "gone": "Already left ({count})",
+    "voided": "Voided",
+    "voidedWhy": "Voided on {date}: {reason}",
+    "again": "Print or send again",
+    "more": "Only the {count} newest are shown. Type more of the name or phone."
   }
 }
