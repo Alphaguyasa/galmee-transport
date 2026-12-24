@@ -142,7 +142,12 @@
     "copyFrom": "እንደ {date}",
     "checked": "{checked} ተረጋግጧል",
     "added": "በ{count} ቀን ታቅዷል።",
-    "addedBusy": "በ{count} ቀን ይህ አውቶቡስ በዚያ ሰዓት አስቀድሞ መነሻ አለው።"
+    "addedBusy": "በ{count} ቀን ይህ አውቶቡስ በዚያ ሰዓት አስቀድሞ መነሻ አለው።",
+    "routes": "አንድ መስመር አሳይ",
+    "allRoutes": "ሁሉም መስመሮች",
+    "noneOnRoute": "በዚህ ቀን በዚህ መስመር መነሻ የለም።",
+    "onRoad": "በጉዞ ላይ ({count})",
+    "done": "የደረሱና የተሰረዙ ({count})"
   },
   "departureStatus": {
     "scheduled": "ታቅዷል",
@@ -196,7 +201,9 @@
     "chooseSeats": "አንድ ወይም ከዚያ በላይ ወንበር ይምረጡ",
     "sellMany": "{count} ወንበሮች ሽጥ · {amount}",
     "soldMany": "ወንበሮች {seats} ተሽጠዋል።",
-    "manyHint": "ለእያንዳንዱ ወንበር አንድ ትኬት፣ ሁሉም በዚህ ስምና ስልክ። ስልክ ካለ ለእያንዳንዱ ወንበር አንድ ኤስኤምኤስ ይደርሰዋል።"
+    "manyHint": "ለእያንዳንዱ ወንበር አንድ ትኬት፣ ሁሉም በዚህ ስምና ስልክ። ስልክ ካለ ለእያንዳንዱ ወንበር አንድ ኤስኤምኤስ ይደርሰዋል።",
+    "nextBuses": "ወደ {to} ቀጣይ ወንበር ያላቸው አውቶቡሶች",
+    "seatsLeft": "{count} ወንበር ቀርቷል"
   },
   "schedule": {
     "title": "አዲስ መነሻ",

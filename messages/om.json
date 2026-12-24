@@ -142,7 +142,12 @@
     "copyFrom": "Akka {date}",
     "checked": "{checked} mirkanaa'e",
     "added": "Guyyaa {count} irratti karoorfameera.",
-    "addedBusy": "Guyyaa {count} irratti awtobisiin kun sa'aa sana duraan ka'umsa qaba."
+    "addedBusy": "Guyyaa {count} irratti awtobisiin kun sa'aa sana duraan ka'umsa qaba.",
+    "routes": "Karaa tokko agarsiisi",
+    "allRoutes": "Karaa hunda",
+    "noneOnRoute": "Guyyaa kana karaa kana irra ka'umsi hin jiru.",
+    "onRoad": "Karaa irra ({count})",
+    "done": "Kan ga'anii fi haqaman ({count})"
   },
   "departureStatus": {
     "scheduled": "Karoorfameera",
@@ -196,7 +201,9 @@
     "chooseSeats": "Teessoo tokko ykn isaa ol filadhu",
     "sellMany": "Teessoo {count} gurguri · {amount}",
     "soldMany": "Teessoowwan {seats} gurguramaniiru.",
-    "manyHint": "Teessoo tokkoon tokkoof tikeetii tokko, hundi maqaa fi bilbila kanaan. Bilbilli yoo jiraate teessoo tokkoon tokkoof SMS tokko argata."
+    "manyHint": "Teessoo tokkoon tokkoof tikeetii tokko, hundi maqaa fi bilbila kanaan. Bilbilli yoo jiraate teessoo tokkoon tokkoof SMS tokko argata.",
+    "nextBuses": "Awtobisoota itti aanan gara {to} teessoo qaban",
+    "seatsLeft": "Teessoo {count} hafe"
   },
   "schedule": {
     "title": "Ka'umsa haaraa",

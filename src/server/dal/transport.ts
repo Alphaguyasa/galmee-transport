@@ -64,12 +64,8 @@ function toDeparture(r: DepartureRow, sold: number, checked: number): DepartureD
 /** The most tickets one report reads: far more than a big company sells in a report period. */
 const REPORT_CAP = 200_000;
 
-/** Departures leaving on a day (Addis time), earliest first, with seats sold. */
-export async function listBoard(day: string): Promise<DepartureDTO[]> {
-  const supabase = await db();
-  const { data, error } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("departs_day", day).order("departs_at");
-  if (error) throw new Error("read_failed");
-  const rows = (data ?? []) as unknown as DepartureRow[];
+/** The same departures with the seats sold and checked on each. */
+async function withSold(supabase: Awaited<ReturnType<typeof db>>, rows: DepartureRow[]): Promise<DepartureDTO[]> {
   if (rows.length === 0) return [];
   const tickets = await readByIds(
     rows.map((r) => r.id),
@@ -82,6 +78,23 @@ export async function listBoard(day: string): Promise<DepartureDTO[]> {
     if (t.checked_in_at) checked.set(t.departure_id, (checked.get(t.departure_id) ?? 0) + 1);
   }
   return rows.map((r) => toDeparture(r, sold.get(r.id) ?? 0, checked.get(r.id) ?? 0));
+}
+
+/** Departures leaving on a day (Addis time), earliest first, with seats sold. */
+export async function listBoard(day: string): Promise<DepartureDTO[]> {
+  const supabase = await db();
+  const { data, error } = await supabase.from("tr_departures").select(DEPARTURE_COLUMNS).eq("departs_day", day).order("departs_at");
+  if (error) throw new Error("read_failed");
+  return withSold(supabase, (data ?? []) as unknown as DepartureRow[]);
+}
+
+/** The next buses of a route that still have a seat, soonest first: where to send the passengers a full bus cannot take. */
+export async function listNextWithSeats(routeId: string, now: string, exceptId: string, show = 3): Promise<DepartureDTO[]> {
+  const supabase = await db();
+  const { data, error } = await supabase
+    .from("tr_departures").select(DEPARTURE_COLUMNS).eq("route_id", routeId).in("status", ["scheduled", "boarding"]).neq("id", exceptId).gte("departs_at", now).order("departs_at").limit(20);
+  if (error) throw new Error("read_failed");
+  return (await withSold(supabase, (data ?? []) as unknown as DepartureRow[])).filter((d) => d.sold < d.seats).slice(0, show);
 }
 
 /** Departures leaving between two days (Addis days, inclusive) with seats sold, for the departure-times report. */

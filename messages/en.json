@@ -142,7 +142,12 @@
     "copyFrom": "Same as {date}",
     "checked": "{checked} checked",
     "added": "{count, plural, one {Scheduled on # day.} other {Scheduled on # days.}}",
-    "addedBusy": "{count, plural, one {On # day this bus already leaves at that time.} other {On # days this bus already leaves at that time.}}"
+    "addedBusy": "{count, plural, one {On # day this bus already leaves at that time.} other {On # days this bus already leaves at that time.}}",
+    "routes": "Show one route",
+    "allRoutes": "All routes",
+    "noneOnRoute": "No departure on this route on this day.",
+    "onRoad": "On the road ({count})",
+    "done": "Arrived and cancelled ({count})"
   },
   "departureStatus": {
     "scheduled": "Scheduled",
@@ -196,7 +201,9 @@
     "chooseSeats": "Choose one or more seats",
     "sellMany": "Sell {count} seats · {amount}",
     "soldMany": "Seats {seats} sold.",
-    "manyHint": "One ticket for each seat, all with this name and phone. A phone number gets one SMS per seat."
+    "manyHint": "One ticket for each seat, all with this name and phone. A phone number gets one SMS per seat.",
+    "nextBuses": "Next buses to {to} with seats",
+    "seatsLeft": "{count, plural, one {# seat left} other {# seats left}}"
   },
   "schedule": {
     "title": "New departure",

@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeftRight, CircleCheck, Coins, ClipboardList, MessageSquareText, Printer, ReceiptText, ScanLine } from "lucide-react";
 import { z } from "zod";
 import { loadAllParcelsAction, setDepartureStatusAction, setParcelStatusAction, voidTicketAction } from "@/actions/transport";
+import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { ActionForm } from "@/components/transport/action-form";
 import { Roll } from "@/components/transport/roll";
 import { StandbySection } from "@/components/transport/standby-section";
@@ -11,7 +12,7 @@ import { SaleForm } from "@/components/transport/sale-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
-import { addisTime } from "@/lib/day";
+import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { formatBirr } from "@/lib/money";
 import { parseSeats } from "@/lib/seats";
@@ -21,7 +22,7 @@ import { addisDay } from "@/lib/galmee/eth-calendar";
 import { listChanges } from "@/server/dal/changes";
 import { listTripCosts } from "@/server/dal/costs";
 import { listWaiting } from "@/server/dal/standby";
-import { getDeparture, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
+import { getDeparture, listNextWithSeats, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
 const NEXT: Record<DepartureStatus, ("boarding" | "departed" | "arrived")[]> = {
@@ -52,6 +53,8 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const [toLoad, tLoad] = await Promise.all([canLoad ? listParcelsToLoad(d.routeId).catch(() => []) : Promise.resolve([]), getTranslations("loadParcels")]);
   const takenSeats = new Set(tickets.map((x) => x.seat));
   const freeSeats = Array.from({ length: d.seats }, (_, i) => i + 1).filter((s) => !takenSeats.has(s));
+  // Nobody else fits, or this bus is gone: the next ones with a seat. A failed read only hides them.
+  const nextBuses = freeSeats.length === 0 || !canLoad ? await listNextWithSeats(d.routeId, new Date().toISOString(), d.id).catch(() => []) : [];
   const canCheck = tickets.length > 0 && d.status !== "cancelled" && checkWindowOpen(d.departsAt);
   const canCancel = canManage && (d.status === "scheduled" || d.status === "boarding") && tickets.length === 0 && waiting.length === 0;
 
@@ -162,6 +165,23 @@ export default async function DeparturePage({ params, searchParams }: { params: 
       ) : (
         <p className="text-muted-foreground">{t("closed")}</p>
       )}
+
+      {nextBuses.length > 0 ? (
+        <section aria-labelledby="next-title" className="grid gap-2">
+          <h2 id="next-title" className="text-lg font-bold">{t("nextBuses", { to: d.destination })}</h2>
+          <ListSheet>
+            {nextBuses.map((n) => (
+              <ListRow
+                key={n.id}
+                href={`/departures/${n.id}`}
+                title={<span className="num">{addisDay(new Date(n.departsAt)) === addisToday() ? addisTime(n.departsAt) : `${formatEthiopianDate(n.departsAt, locale, { withEra: false })}, ${addisTime(n.departsAt)}`}</span>}
+                sub={<span className="break-words">{n.vehicle} · {formatBirr(n.fare, locale)}</span>}
+                right={<span className="num font-semibold">{t("seatsLeft", { count: n.seats - n.sold })}</span>}
+              />
+            ))}
+          </ListSheet>
+        </section>
+      ) : null}
 
       <section className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

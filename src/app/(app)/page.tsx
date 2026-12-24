@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Bus, BusFront, CheckCircle2, Clock, DoorOpen, Fuel, Navigation, Search, TriangleAlert, Tv, XCircle } from "lucide-react";
+import { z } from "zod";
 import { copyDeparturesAction } from "@/actions/transport";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListSheet } from "@/components/galmee/list-row";
@@ -15,12 +16,13 @@ import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import { addDays, addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import { boardGroups, boardRoutes } from "@/lib/board-groups";
 import { hiredTrips, instant } from "@/lib/charters";
 import { formatBirr } from "@/lib/money";
 import { tripClashes, usualMinutes } from "@/lib/trip-clashes";
 import { yesterdayBrief } from "@/lib/yesterday-buses";
 import { hiredBuses, listCharters } from "@/server/dal/charters";
-import { busReportRange, listBoard, listTimedTrips, reconcile } from "@/server/dal/transport";
+import { busReportRange, listBoard, listTimedTrips, reconcile, type DepartureDTO } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 import { ThemeSetting } from "@/components/galmee/theme-setting";
@@ -33,8 +35,10 @@ const STATUS = {
   cancelled: { tone: "urgent", icon: XCircle },
 } as const;
 
-export default async function BoardPage({ searchParams }: { searchParams: Promise<{ day?: string; added?: string; busy?: string }> }) {
-  const { day: dayRaw, added: addedRaw, busy: busyRaw } = await searchParams;
+export default async function BoardPage({ searchParams }: { searchParams: Promise<{ day?: string; route?: string; added?: string; busy?: string }> }) {
+  const { day: dayRaw, route: routeParam, added: addedRaw, busy: busyRaw } = await searchParams;
+  // One route only, kept while going from day to day.
+  const routeRaw = z.string().uuid().safeParse(routeParam).data ?? null;
   const day = daySchema.safeParse(dayRaw).data ?? addisToday();
   const locale = (await getLocale()) as Locale;
   const [t, tStatus, tTv, tFuel, tHoliday, departures, { profile }] = await Promise.all([getTranslations("board"), getTranslations("departureStatus"), getTranslations("tvBoard"), getTranslations("fuel"), getTranslations("holidays"), listBoard(day), getSession()]);
@@ -67,6 +71,34 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           .catch(() => null)
       : null;
 
+  const routes = boardRoutes(departures);
+  const shown = routeRaw ? departures.filter((d) => d.routeId === routeRaw) : departures;
+  const groups = boardGroups(shown);
+
+  const row = (d: DepartureDTO) => {
+    const closed = d.status === "arrived" || d.status === "cancelled";
+    const status = STATUS[d.status];
+    return (
+      <li key={d.id}>
+        <Link
+          href={`/departures/${d.id}`}
+          className={`grid gap-2 p-3 focus-visible:bg-band focus-visible:outline-none active:bg-band ${closed ? "bg-muted/50" : ""}`}
+        >
+          <Roll origin={d.origin} destination={d.destination} />
+          <div className="flex items-center justify-between gap-2">
+            <span className="num text-[1.5625rem] leading-tight font-bold">{addisTime(d.departsAt)}</span>
+            <StatusBadge tone={status.tone} icon={status.icon}>{tStatus(d.status)}</StatusBadge>
+          </div>
+          <div className="num flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted-foreground">
+            <span className="min-w-0 break-words">{d.vehicle}{d.driver ? ` · ${d.driver}` : ""}</span>
+            <span>{t("seatsSold", { sold: d.sold, seats: d.seats })}{d.checked > 0 ? ` · ${t("checked", { checked: d.checked })}` : ""}</span>
+          </div>
+          <span className="num text-sm font-semibold">{formatBirr(d.fare, locale)}</span>
+        </Link>
+      </li>
+    );
+  };
+
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-2">
@@ -88,7 +120,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           {busy > 0 ? ` ${t("addedBusy", { count: busy })}` : ""}
         </p>
       ) : null}
-      <DayNav path="/" day={day} />
+      <DayNav path="/" day={day} keep={routeRaw ? { route: routeRaw } : undefined} />
       <div className="flex flex-wrap gap-2">
         <Link href="/tickets" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 bg-card")}>
           <Search aria-hidden />
@@ -197,31 +229,37 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           ) : null}
         </>
       ) : (
-        <ListSheet>
-          {departures.map((d) => {
-            const closed = d.status === "arrived" || d.status === "cancelled";
-            const status = STATUS[d.status];
-            return (
-              <li key={d.id}>
+        <>
+          {routes.length > 1 || (routeRaw && shown.length === 0) ? (
+            <nav aria-label={t("routes")} className="flex flex-wrap gap-2">
+              {[{ id: null, label: t("allRoutes") }, ...routes].map((r) => (
                 <Link
-                  href={`/departures/${d.id}`}
-                  className={`grid gap-2 p-3 focus-visible:bg-band focus-visible:outline-none active:bg-band ${closed ? "bg-muted/50" : ""}`}
+                  key={r.id ?? "all"}
+                  href={`/?${new URLSearchParams({ day, ...(r.id ? { route: r.id } : {}) })}`}
+                  scroll={false}
+                  aria-current={r.id === routeRaw ? "page" : undefined}
+                  className={cn(buttonVariants({ variant: r.id === routeRaw ? "default" : "outline" }), "h-auto min-h-11 whitespace-normal", r.id !== routeRaw && "bg-card")}
                 >
-                  <Roll origin={d.origin} destination={d.destination} />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="num text-[1.5625rem] leading-tight font-bold">{addisTime(d.departsAt)}</span>
-                    <StatusBadge tone={status.tone} icon={status.icon}>{tStatus(d.status)}</StatusBadge>
-                  </div>
-                  <div className="num flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted-foreground">
-                    <span className="min-w-0 break-words">{d.vehicle}{d.driver ? ` · ${d.driver}` : ""}</span>
-                    <span>{t("seatsSold", { sold: d.sold, seats: d.seats })}{d.checked > 0 ? ` · ${t("checked", { checked: d.checked })}` : ""}</span>
-                  </div>
-                  <span className="num text-sm font-semibold">{formatBirr(d.fare, locale)}</span>
+                  {r.label}
                 </Link>
-              </li>
-            );
-          })}
-        </ListSheet>
+              ))}
+            </nav>
+          ) : null}
+          {shown.length === 0 ? <p className="rounded-md border bg-card p-4 text-muted-foreground">{t("noneOnRoute")}</p> : null}
+          {groups.open.length > 0 ? <ListSheet>{groups.open.map(row)}</ListSheet> : null}
+          {groups.road.length > 0 ? (
+            <section aria-labelledby="road-title" className="grid gap-2">
+              <h2 id="road-title" className="text-lg font-bold">{t("onRoad", { count: groups.road.length })}</h2>
+              <ListSheet>{groups.road.map(row)}</ListSheet>
+            </section>
+          ) : null}
+          {groups.done.length > 0 ? (
+            <details>
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{t("done", { count: groups.done.length })}</summary>
+              <ListSheet className="mt-2">{groups.done.map(row)}</ListSheet>
+            </details>
+          ) : null}
+        </>
       )}
       {/* On a phone the header has no room: the screen theme sits at the end of home (the side bar has it on wide screens). */}
       <ThemeSetting className="md:hidden" />
