@@ -33,7 +33,7 @@ function TenantBadge({
       ) : (
         <Logo inverse={inverse} />
       )}
-      <span className="truncate font-bold">{tenantName}</span>
+      <span className="truncate font-bold md:line-clamp-2 md:whitespace-normal">{tenantName}</span>
     </div>
   );
 }
@@ -49,12 +49,10 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
         {tCommon("skipToContent")}
       </a>
       <aside className="hidden print:!hidden border-r bg-card md:flex md:flex-col md:gap-6 md:p-4">
-        <div className="flex items-center justify-between gap-2">
-          <TenantBadge tenantName={tenantName} logoUrl={logoUrl} />
-          <OfflineSync role={role} replays={false} />
-        </div>
+        <TenantBadge tenantName={tenantName} logoUrl={logoUrl} />
         <AppNav variant="side" canManage={canManage} />
-        <div className="mt-auto grid gap-3">
+        <div className="mt-auto grid grid-cols-1 gap-3">
+          <OfflineSync role={role} replays={false} />
           <div className="text-sm">
             <div className="truncate font-medium">{userName}</div>
             <div className="text-muted-foreground">{roleLabel}</div>
