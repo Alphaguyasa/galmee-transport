@@ -8,6 +8,7 @@ import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { tvBoardRows } from "@/lib/tv-board";
 import { getSession } from "@/server/dal/session";
 import { listBoard } from "@/server/dal/transport";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("tvBoard");
@@ -53,7 +54,7 @@ export default async function TvBoardPage() {
             <tr>
               <th scope="col" className="py-2 pr-3 font-semibold">{t("time")}</th>
               <th scope="col" className="py-2 pr-3 font-semibold">{t("destination")}</th>
-              <th scope="col" className="py-2 pr-3 text-right font-semibold">{t("seatsLeft")}</th>
+              <th scope="col" className="py-2 text-right font-semibold md:pr-3">{t("seatsLeft")}</th>
               <th scope="col" className="hidden py-2 text-right font-semibold md:table-cell">{t("status")}</th>
             </tr>
           </thead>
@@ -67,7 +68,7 @@ export default async function TvBoardPage() {
                     <span className={cancelled ? "line-through" : undefined}>{r.destination}</span>
                     <span className="block text-sm font-semibold text-white/80 md:hidden">{tStatus(r.status)}</span>
                   </td>
-                  <td className="num py-3 pr-3 text-right text-2xl font-bold md:text-5xl">
+                  <td className={cn("num py-3 text-right font-bold md:pr-3 md:text-5xl", !cancelled && r.seatsLeft === 0 ? "text-base" : "text-2xl")}>
                     {cancelled ? "–" : r.seatsLeft === 0 ? t("full") : r.seatsLeft}
                   </td>
                   <td className="hidden py-3 text-right text-xl font-semibold md:table-cell md:text-4xl">{tStatus(r.status)}</td>
