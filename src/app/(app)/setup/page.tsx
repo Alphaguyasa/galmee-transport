@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, CreditCard, FileCheck, FileUp, Users } from "lucide-react";
+import { ChevronRight, CreditCard, FileCheck, FileUp, Send, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { setSetupActiveAction, updateDriverAction, updateRouteAction, updateVehicleAction } from "@/actions/setup";
 import { addDriverAction, addRouteAction, addVehicleAction, type ActionState } from "@/actions/transport";
@@ -73,6 +73,7 @@ export default async function SetupPage() {
   const { profile } = await getSession();
   if (profile.role === "staff") redirect("/");
   const [t, tImport, { routes, vehicles, drivers }, locale, tPapers] = await Promise.all([getTranslations("setup"), getTranslations("setupImport"), listSetup(), getLocale() as Promise<Locale>, getTranslations("papers")]);
+  const tTelegram = await getTranslations("telegram");
 
   return (
     <div className="grid gap-8">
@@ -80,6 +81,11 @@ export default async function SetupPage() {
       <Link href="/staff" className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-semibold md:max-w-md">
         <Users className="size-5 text-muted-foreground" aria-hidden />
         <span className="flex-1">{t("staffLink")}</span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
+      <Link href="/telegram" prefetch={false} className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-semibold md:max-w-md">
+        <Send className="size-5 text-muted-foreground" aria-hidden />
+        <span className="flex-1">{tTelegram("link")}</span>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
       </Link>
       <Link href="/setup/import" className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-semibold md:max-w-md">

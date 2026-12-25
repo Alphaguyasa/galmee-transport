@@ -1183,5 +1183,38 @@
       "description": "Maaltu keessa jira",
       "weight_kg": "Ulfaatina kg (filannoo)"
     }
+  },
+  "telegram": {
+    "title": "Telegiraamii",
+    "link": "Ergaa Telegiraamiin",
+    "introOwner": "Cuunfaa galgala hundaa (maallaqa guyyaa, liqii hafe, waan xiyyeeffannaa barbaadu) argachuu fi yeroo kamiyyuu bootii /today ykn /owed gaafachuuf Telegiraamii kee walqabsiisi.",
+    "connected": "Telegiraamiin walqabateera",
+    "notConnected": "Telegiraamiin hin walqabanne",
+    "notConnectedHint": "Hanga walqabsiiftutti Telegiraamiitti wanti ergamu hin jiru.",
+    "since": "{date} walqabate",
+    "disconnect": "Addaan kuti",
+    "connect": "Telegiraamii walqabsiisi",
+    "connectAnother": "Bilbila biraa walqabsiisi",
+    "making": "Liinkiin qophaa'aa jira…",
+    "linkTitle": "Bilbila Telegiraamii qabu irratti bani",
+    "qrLabel": "Liinkii Telegiraamii walqabsiisuuf",
+    "steps": "Kana iskaan godhi ykn liinkii bani, achii Telegiraamii keessatti Start tuqi. Deebi'ii fuula kana haaromsiitii bilbila haaraa hayyami.",
+    "open": "Telegiraamii keessatti bani",
+    "expiry": "Liinkiin al tokkoo fi daqiiqaa 10 qofaaf hojjeta.",
+    "errors": {
+      "too_many": "Liinkiiwwan banaa baay'eetu jira. Daqiiqaa 15 eegii irra deebi'ii yaali.",
+      "not_ready": "Telegiraamiin Galmeef ammaaf hin qophoofne.",
+      "generic": "Rakkoon uumame. Irra deebi'ii yaali.",
+      "offline": "Walqunnamtiin hin jiru. Yeroo interneetiin jiru irra deebi'ii yaali."
+    },
+    "teamTitle": "Gareen kee Telegram irratti",
+    "teamIntro": "Bilbilota namoota biroo kanneen bootii irraa ergaa argatan. Bilbila ergaa argachuu hin qabne kamiyyuu addaan kuti, fakkeenyaaf namni tokko yeroo hojii gadhiisu.",
+    "teamEmpty": "Namni biraa Telegram ammaaf hin walqabsiisne.",
+    "formerMember": "Hojjetaa duraanii",
+    "left": "Asitti hin hojjetu",
+    "asOwner": "Gabaasa galgalaa argata",
+    "asStaff": "Bu'aa laaboraatorii argata",
+    "disconnectFor": "Bilbila {name} kan {date} walqabate addaan kuti",
+    "ownerOnly": "Telegiraamiin ergaa kan argatu abbaa qabeenyaa fi hoggantoota qofa."
   }
 }

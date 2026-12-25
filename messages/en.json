@@ -1183,5 +1183,38 @@
       "description": "What is in it",
       "weight_kg": "Weight in kg (optional)"
     }
+  },
+  "telegram": {
+    "title": "Telegram",
+    "link": "Messages on Telegram",
+    "introOwner": "Connect your Telegram to get a summary every evening (the money of the day, what is owed, what needs your attention) and to ask the bot /today or /owed any time.",
+    "connected": "Telegram connected",
+    "notConnected": "Telegram not connected",
+    "notConnectedHint": "Nothing is sent to Telegram until you connect.",
+    "since": "Connected on {date}",
+    "disconnect": "Disconnect",
+    "connect": "Connect Telegram",
+    "connectAnother": "Connect another phone",
+    "making": "Making the link…",
+    "linkTitle": "Open on the phone with Telegram",
+    "qrLabel": "Telegram link to connect",
+    "steps": "Scan this or open the link, then tap Start in Telegram. Come back, refresh this page and say yes to the new phone.",
+    "open": "Open in Telegram",
+    "expiry": "The link works once and for 10 minutes.",
+    "errors": {
+      "too_many": "Too many open links. Wait 15 minutes and try again.",
+      "not_ready": "Telegram is not set up for Galmee yet.",
+      "generic": "Something went wrong. Try again.",
+      "offline": "No connection. Try again when you are online."
+    },
+    "teamTitle": "Your team on Telegram",
+    "teamIntro": "Phones of other people here that get messages from the bot. Disconnect any phone that should not, for example when someone leaves.",
+    "teamEmpty": "No one else has connected Telegram yet.",
+    "formerMember": "Former staff member",
+    "left": "No longer active here",
+    "asOwner": "Gets the evening summary",
+    "asStaff": "Gets lab results",
+    "disconnectFor": "Disconnect {name}'s phone connected on {date}",
+    "ownerOnly": "Only the owner and managers get messages on Telegram."
   }
 }
