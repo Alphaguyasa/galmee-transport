@@ -10,8 +10,8 @@
  * Real errors still go to the error page and its report. Self-contained: other Galmee apps copy src/lib/galmee unchanged.
  */
 
-/** "offline": it never left the phone. "unsure": the connection broke on the way, it may have been saved. */
-export type Lost = "offline" | "unsure";
+/** "offline": it never left the phone. "unsure": the connection broke on the way, it may have been saved. "old": the page is older than the app. */
+export type Lost = "offline" | "unsure" | "old";
 export const LOST_EVENT = "galmee:not-sent";
 
 /** The request failed on its way, or something between (a proxy, a captive portal) answered instead of the app. */
@@ -21,6 +21,11 @@ export function isConnectionLoss(e: unknown): boolean {
   if ("digest" in e && e.digest) return false;
   if (e instanceof TypeError) return /fetch|network|load failed|connection|cancell?ed/i.test(e.message);
   return /unexpected response was received/i.test(e.message);
+}
+
+/** The app was put online anew since this page was opened and no longer knows its actions: nothing ran, and nothing will until it is reloaded. */
+export function isOldPage(e: unknown): boolean {
+  return e instanceof Error && e.name === "UnrecognizedActionError";
 }
 
 const isOnline = () => typeof navigator === "undefined" || navigator.onLine;
@@ -46,7 +51,8 @@ function keepTyped(form: Pick<HTMLFormElement, "addEventListener" | "removeEvent
   setTimeout(() => form.removeEventListener("reset", keep), forMs);
 }
 
-function announce(lost: Lost): void {
+/** Has <NotSent> say it. */
+export function announce(lost: Lost): void {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<Lost>(LOST_EVENT, { detail: lost }));
 }
 
@@ -57,9 +63,10 @@ export function steady<S>(action: (prev: S, data: FormData) => Promise<S>): (pre
     try {
       return await action(prev, data);
     } catch (e) {
-      if (!isConnectionLoss(e)) throw e;
+      const old = isOldPage(e);
+      if (!old && !isConnectionLoss(e)) throw e;
       keepTyped(lastForm);
-      announce(wasOnline ? "unsure" : "offline");
+      announce(old ? "old" : wasOnline ? "unsure" : "offline");
       return prev;
     }
   };
@@ -72,26 +79,33 @@ export function steadily(body: () => Promise<void>): () => Promise<void> {
     try {
       await body();
     } catch (e) {
-      if (!isConnectionLoss(e)) throw e;
-      announce(wasOnline ? "unsure" : "offline");
+      const old = isOldPage(e);
+      if (!old && !isConnectionLoss(e)) throw e;
+      announce(old ? "old" : wasOnline ? "unsure" : "offline");
     }
   };
 }
 
-const STRINGS: Record<string, Record<Lost | "close", string>> = {
+const STRINGS: Record<string, Record<Lost | "reload" | "close", string>> = {
   en: {
     offline: "No internet. Nothing was sent, and what you typed is still here. Try again when the connection is back.",
     unsure: "The connection broke before an answer came. What you typed is still here, but it may already be saved: look at the list before you send it again.",
+    old: "There is a new version of the app since this page was opened. This was not saved. Reload the page, then enter it again.",
+    reload: "Reload the page",
     close: "Close",
   },
   am: {
     offline: "ኢንተርኔት የለም። ምንም አልተላከም፤ የጻፉት እዚሁ አለ። ግንኙነቱ ሲመለስ እንደገና ይሞክሩ።",
     unsure: "መልስ ሳይመጣ ግንኙነቱ ተቋርጧል። የጻፉት እዚሁ አለ፤ ነገር ግን ተቀምጦ ሊሆን ይችላል። እንደገና ከመላክዎ በፊት ዝርዝሩን ይመልከቱ።",
+    old: "ይህ ገጽ ከተከፈተ በኋላ መተግበሪያው ታድሷል። ይህ አልተቀመጠም። ገጹን ያድሱና እንደገና ያስገቡ።",
+    reload: "ገጹን አድስ",
     close: "ዝጋ",
   },
   om: {
     offline: "Interneetiin hin jiru. Wanti ergame hin jiru; kan barreessitan asuma jira. Yeroo walitti hidhamni deebi'u irra deebi'aa yaalaa.",
     unsure: "Deebiin osoo hin dhufin walitti hidhamni cite. Kan barreessitan asuma jira, garuu olkaa'amee ta'uu danda'a: osoo irra deebitanii hin ergin tarree ilaalaa.",
+    old: "Erga fuulli kun banamee booda appichi haaromeera. Kun hin olkaa'amne. Fuula haaromsaatii irra deebi'aa galchaa.",
+    reload: "Fuula haaromsi",
     close: "Cufi",
   },
 };

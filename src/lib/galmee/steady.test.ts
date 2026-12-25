@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isConnectionLoss, LOST_EVENT, lostStrings, steadily, steady, watchForms, type Lost } from "./steady";
+import { isConnectionLoss, isOldPage, LOST_EVENT, lostStrings, steadily, steady, watchForms, type Lost } from "./steady";
 
 const failed = () => new TypeError("Failed to fetch");
 let heard: Lost[] = [];
@@ -59,6 +59,16 @@ describe("a form on a bad connection", () => {
     await expect(steady(async (): Promise<undefined> => Promise.reject(new Error("boom")))(undefined, new FormData())).rejects.toThrow("boom");
     expect(heard).toEqual([]);
   });
+});
+
+it("a page older than the app keeps what was typed and says to reload", async () => {
+  const gone = () => Object.assign(new Error('Server Action "7f00" was not found on the server.'), { name: "UnrecognizedActionError" });
+  expect(isOldPage(gone())).toBe(true);
+  expect(isOldPage(failed())).toBe(false);
+  expect(await steady(async (prev: { error: string }): Promise<{ error: string }> => (void prev, Promise.reject(gone())))({ error: "before" }, new FormData())).toEqual({ error: "before" });
+  await steadily(() => Promise.reject(gone()))();
+  expect(heard).toEqual(["old", "old"]);
+  for (const lang of ["en", "am", "om"]) expect(lostStrings(lang).old).not.toBe("");
 });
 
 it("a button on a bad connection ends quietly", async () => {
