@@ -30,7 +30,18 @@ export function NewDay() {
     const type = (e: Event) => {
       if (isText(e.target)) typed.add(e.target);
     };
+    // Somebody is on the way to another page, which comes fresh anyway: loading this one anew would win over it.
+    const leave = () => {
+      going = true;
+    };
+    // Brought back by "back" exactly as it was left.
+    const back = () => {
+      going = false;
+      look();
+    };
     const timer = setInterval(look, 60_000);
+    window.addEventListener("beforeunload", leave);
+    window.addEventListener("pageshow", back);
     document.addEventListener("visibilitychange", look);
     window.addEventListener("online", look);
     document.addEventListener("pointerdown", use, true);
@@ -38,6 +49,8 @@ export function NewDay() {
     document.addEventListener("input", type, true);
     return () => {
       clearInterval(timer);
+      window.removeEventListener("beforeunload", leave);
+      window.removeEventListener("pageshow", back);
       document.removeEventListener("visibilitychange", look);
       window.removeEventListener("online", look);
       document.removeEventListener("pointerdown", use, true);
