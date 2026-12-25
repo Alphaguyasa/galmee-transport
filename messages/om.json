@@ -398,7 +398,7 @@
   },
   "export": {
     "title": "Waan hundaa garagalcha qabadhaa",
-    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, eegattoota, meeshaa, boba'aa, baasii imalaa, kiraa awtobusii, jijjiirama, waraqaa, kenniinsa maallaqaa fi sochii saanduqa waajjiraa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
+    "hint": "Faayilii Excel tokko karaa, awtobisii, konkolaachisaa, imala, tikeetii, eegattoota, meeshaa, boba'aa, baasii imalaa, kiraa awtobusii, jijjiirama, sirreeffama, waraqaa, kenniinsa maallaqaa fi sochii saanduqa waajjiraa hunda qabu. Abbaan qabeenyaa qofatu buusuu danda'a.",
     "button": "Odeeffannoo hunda buusi (Excel)",
     "error": "Faayilii hojjechuun hin danda'amne. Walqunnamtii keessan mirkaneessaatii irra deebi'aa yaalaa.",
     "yes": "Eeyyee",
@@ -418,7 +418,8 @@
       "charters": "Kiraa awtobusii",
       "charterPayments": "Kaffaltii kiraa",
       "changes": "Jijjiirama",
-      "papers": "Waraqaalee"
+      "papers": "Waraqaalee",
+      "corrections": "Sirreeffama"
     },
     "col": {
       "id": "Eenyummaa",
@@ -498,7 +499,8 @@
       "takesBack": "Kaffaltii deebisu",
       "before": "Dura",
       "after": "Booda",
-      "goodUntil": "Hanga guyyaa kanaa tajaajila"
+      "goodUntil": "Hanga guyyaa kanaa tajaajila",
+      "parcelId": "ID meeshaa"
     },
     "about": {
       "field": "Mata duree",

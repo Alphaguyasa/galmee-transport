@@ -19,6 +19,7 @@ export type TenantExportInput = {
   charters: Table;
   charterPayments: Table;
   changes: Table;
+  corrections: Table;
   papers: Table;
 };
 
@@ -202,6 +203,14 @@ export function tenantExportSheets(data: TenantExportInput, t: ExportT, exported
       rows: [
         head("id", "created", "kind", "departureId", "ticketId", "before", "after", "note", "writtenBy"),
         ...data.changes.rows.map((r) => [text(r.id), text(r.created_at), text(r.kind), text(r.departure_id), text(r.ticket_id), json(r.was), json(r.became), text(r.reason), person(r.created_by)]),
+      ],
+    },
+    {
+      key: "corrections",
+      table: data.corrections,
+      rows: [
+        head("id", "created", "ticketId", "parcelId", "before", "after", "writtenBy"),
+        ...data.corrections.rows.map((r) => [text(r.id), text(r.created_at), text(r.ticket_id), text(r.parcel_id), json(r.was), json(r.became), person(r.created_by)]),
       ],
     },
     {

@@ -398,7 +398,7 @@
   },
   "export": {
     "title": "Keep a copy of everything",
-    "hint": "One Excel file with every route, bus, driver, departure, ticket, standby place, parcel, fuel fill, trip cost, charter, change, paper, cash handover and move of the office drawer. Only the owner can download it.",
+    "hint": "One Excel file with every route, bus, driver, departure, ticket, standby place, parcel, fuel fill, trip cost, charter, change, correction, paper, cash handover and move of the office drawer. Only the owner can download it.",
     "button": "Download all data (Excel)",
     "error": "Could not make the file. Check your connection and try again.",
     "yes": "Yes",
@@ -418,7 +418,8 @@
       "charters": "Charters",
       "charterPayments": "Charter payments",
       "changes": "Changes",
-      "papers": "Papers"
+      "papers": "Papers",
+      "corrections": "Corrections"
     },
     "col": {
       "id": "ID",
@@ -498,7 +499,8 @@
       "takesBack": "Takes back payment",
       "before": "Before",
       "after": "After",
-      "goodUntil": "Good until"
+      "goodUntil": "Good until",
+      "parcelId": "Parcel ID"
     },
     "about": {
       "field": "Item",
