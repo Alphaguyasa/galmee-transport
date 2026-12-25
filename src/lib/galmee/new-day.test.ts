@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasTyped, isStale } from "./new-day";
+import { hasTyped, isLeaving, isStale } from "./new-day";
 
 const at = (iso: string) => Date.parse(iso);
 
@@ -16,6 +16,17 @@ describe("isStale", () => {
   });
   it("leaves a long pause within one day alone", () => {
     expect(isStale(at("2026-12-25T08:00:00+03:00"), at("2026-12-25T17:00:00+03:00"))).toBe(false);
+  });
+});
+
+describe("isLeaving", () => {
+  const now = at("2026-12-26T07:30:00+03:00");
+  it("is a page on its way to another one", () => {
+    expect(isLeaving(null, now)).toBe(false);
+    expect(isLeaving(now - 5_000, now)).toBe(true);
+  });
+  it("is over when the page is still there, after a text message or a download", () => {
+    expect(isLeaving(at("2026-12-25T20:10:00+03:00"), now)).toBe(false);
   });
 });
 

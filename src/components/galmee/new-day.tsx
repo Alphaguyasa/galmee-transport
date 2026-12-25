@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { hasTyped, isStale } from "@/lib/galmee/new-day";
+import { hasTyped, isLeaving, isStale } from "@/lib/galmee/new-day";
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 const isText = (el: EventTarget | null): el is Field =>
@@ -15,9 +15,10 @@ export function NewDay() {
   useEffect(() => {
     let lastUsed = Date.now();
     let going = false;
+    let leftAt: number | null = null;
     const typed = new Set<Field>();
     const look = () => {
-      if (going || document.visibilityState !== "visible" || !navigator.onLine || document.fullscreenElement) return;
+      if (going || isLeaving(leftAt, Date.now()) || document.visibilityState !== "visible" || !navigator.onLine || document.fullscreenElement) return;
       if (!isStale(lastUsed, Date.now()) || hasTyped(typed)) return;
       going = true;
       window.location.reload();
@@ -31,12 +32,14 @@ export function NewDay() {
       if (isText(e.target)) typed.add(e.target);
     };
     // Somebody is on the way to another page, which comes fresh anyway: loading this one anew would win over it.
+    // Only for a while: a text message, a call or a download says "leaving" too, and the page stays.
     const leave = () => {
-      going = true;
+      leftAt = Date.now();
     };
     // Brought back by "back" exactly as it was left.
     const back = () => {
       going = false;
+      leftAt = null;
       look();
     };
     const timer = setInterval(look, 60_000);

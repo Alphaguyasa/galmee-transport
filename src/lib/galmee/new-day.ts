@@ -13,6 +13,14 @@ export function isStale(lastUsed: number, now: number): boolean {
   return now - lastUsed >= IDLE_MS && addisDay(new Date(lastUsed)) !== addisDay(new Date(now));
 }
 
+/** A page that was really left is gone long before this, even on a slow network. */
+export const LEAVE_MS = 2 * 60 * 1000;
+
+/** The page said "leaving" a moment ago. Still here after that, it was only a text message, a call or a download. */
+export function isLeaving(leftAt: number | null, now: number): boolean {
+  return leftAt !== null && now - leftAt < LEAVE_MS;
+}
+
 type Typed = { isConnected: boolean; value: string };
 
 /** Something typed is still standing in a form. A field that was saved and emptied, or is gone from the page, is not. */
