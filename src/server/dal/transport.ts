@@ -292,16 +292,21 @@ export async function listDepartureParcels(departureId: string): Promise<{ fee: 
 /** Parcels received for a route and not yet loaded on a bus, oldest first, for loading at boarding. */
 export async function listParcelsToLoad(routeId: string): Promise<{ id: string; waybillNo: number; receiverName: string; description: string; weight: number | null }[]> {
   const supabase = await db();
-  const { data, error } = await supabase
-    .from("tr_parcels")
-    .select("id, waybill_no, receiver_name, description, weight_kg")
-    .eq("route_id", routeId)
-    .eq("status", "received")
-    .order("sold_at")
-    .limit(100);
-  if (error) throw new Error("read_failed");
+  // Never cut: old parcels nobody loaded stay on top, and today's must still be on the list.
+  const { rows } = await readPages(
+    (from, to) =>
+      supabase
+        .from("tr_parcels")
+        .select("id, waybill_no, receiver_name, description, weight_kg")
+        .eq("route_id", routeId)
+        .eq("status", "received")
+        .order("sold_at")
+        .order("id")
+        .range(from, to),
+    10_000,
+  );
   type Row = { id: string; waybill_no: number; receiver_name: string; description: string; weight_kg: number | null };
-  return ((data ?? []) as Row[]).map((r) => ({ id: r.id, waybillNo: r.waybill_no, receiverName: r.receiver_name, description: r.description, weight: r.weight_kg }));
+  return (rows as Row[]).map((r) => ({ id: r.id, waybillNo: r.waybill_no, receiverName: r.receiver_name, description: r.description, weight: r.weight_kg }));
 }
 
 export async function sellTicket(input: {
