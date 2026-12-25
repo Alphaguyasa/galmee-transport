@@ -7,18 +7,21 @@
  *   start(steadily(async () => { const r = await saveNotes(values); ... }));
  *
  * The screen stays as it is with everything typed, and <NotSent> (mounted once in the signed-in frame) says what happened.
- * Real errors still go to the error page and its report. Self-contained: other Galmee apps copy src/lib/galmee unchanged.
+ * Mistakes in the page itself still go to the error page and its report. Self-contained: other Galmee apps copy src/lib/galmee unchanged.
  */
 
 /** "offline": it never left the phone. "unsure": the connection broke on the way, it may have been saved. "old": the page is older than the app. */
 export type Lost = "offline" | "unsure" | "old";
 export const LOST_EVENT = "galmee:not-sent";
 
-/** The request failed on its way, or something between (a proxy, a captive portal) answered instead of the app. */
+/**
+ * The request failed on its way, something between (a proxy, a captive portal) answered instead of the app, or the app
+ * could not reach its database. The last one arrives as an error with a digest and is reported on the server already.
+ */
 export function isConnectionLoss(e: unknown): boolean {
   if (!(e instanceof Error)) return false;
-  // Redirects and "not found" travel as errors with a digest; so do errors of the app itself on the server.
-  if ("digest" in e && e.digest) return false;
+  // Redirects and "not found" travel as errors with a digest too; those are answers.
+  if ("digest" in e && e.digest) return !String(e.digest).startsWith("NEXT_");
   if (e instanceof TypeError) return /fetch|network|load failed|connection|cancell?ed/i.test(e.message);
   return /unexpected response was received/i.test(e.message);
 }

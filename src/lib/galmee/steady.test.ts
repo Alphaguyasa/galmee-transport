@@ -20,10 +20,13 @@ describe("what counts as a lost connection", () => {
     for (const m of ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource.", "The network connection was lost."]) expect(isConnectionLoss(new TypeError(m)), m).toBe(true);
     expect(isConnectionLoss(new Error("An unexpected response was received from the server."))).toBe(true);
   });
-  it("leaves mistakes in the app, redirects and server errors alone", () => {
+  it("counts a server that could not do it, for example because its database did not answer", () => {
+    expect(isConnectionLoss(Object.assign(new Error("An error occurred in the Server Components render."), { digest: "2338480215" }))).toBe(true);
+    expect(isConnectionLoss(Object.assign(new Error("NEXT_HTTP_ERROR_FALLBACK;404"), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" }))).toBe(false);
+  });
+  it("leaves mistakes in the page and redirects alone", () => {
     expect(isConnectionLoss(new TypeError("Cannot read properties of undefined (reading 'ok')"))).toBe(false);
     expect(isConnectionLoss(Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;push;/x;307;" }))).toBe(false);
-    expect(isConnectionLoss(Object.assign(new TypeError("Failed to fetch"), { digest: "123" }))).toBe(false);
     expect(isConnectionLoss("Failed to fetch")).toBe(false);
   });
 });
