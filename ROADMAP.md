@@ -185,7 +185,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 ## M-correct: written wrong, put right
 
-- [ ] A wrong name or phone on a ticket, and names, phones, description or weight of a parcel, can be corrected without a new ticket or waybill; what stood there before stays readable with who and when; after the bus has left only owner and manager. The screens are ready and appear once the change is in the database
+- [x] A wrong name or phone on a ticket, and names, phones, description or weight of a parcel, can be corrected without a new ticket or waybill; what stood there before stays readable with who and when; after the bus has left only owner and manager.
 
 ## M-pay: the company's own subscription
 

@@ -1614,6 +1614,69 @@ export type Database = {
           },
         ]
       }
+      tr_corrections: {
+        Row: {
+          became: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          id: string
+          parcel_id: string | null
+          tenant_id: string
+          ticket_id: string | null
+          was: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          became: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          parcel_id?: string | null
+          tenant_id?: string
+          ticket_id?: string | null
+          was: NonNullable<Json>
+        }
+        Update: {
+          became?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          parcel_id?: string | null
+          tenant_id?: string
+          ticket_id?: string | null
+          was?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tr_corrections_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tr_corrections_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "tr_corrections_tenant_id_parcel_id_fkey"
+            columns: ["tenant_id", "parcel_id"]
+            isOneToOne: false
+            referencedRelation: "tr_parcels"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "tr_corrections_tenant_id_ticket_id_fkey"
+            columns: ["tenant_id", "ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tr_tickets"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       tr_departures: {
         Row: {
           arrived_at: string | null
@@ -2837,6 +2900,22 @@ export type Database = {
           p_odo?: number
           p_station?: string
         }
+        Returns: undefined
+      }
+      tr_fix_parcel: {
+        Args: {
+          p_description: string
+          p_parcel: string
+          p_receiver_name: string
+          p_receiver_phone: string
+          p_sender_name: string
+          p_sender_phone?: string
+          p_weight?: number
+        }
+        Returns: undefined
+      }
+      tr_fix_ticket: {
+        Args: { p_name?: string; p_phone?: string; p_ticket: string }
         Returns: undefined
       }
       tr_log_fuel: {
