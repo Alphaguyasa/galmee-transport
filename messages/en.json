@@ -195,6 +195,7 @@
     "action_departed": "Mark departed",
     "action_arrived": "Mark arrived",
     "action_cancelled": "Cancel departure",
+    "parcelsOnBus": "{count, plural, one {1 parcel is} other {# parcels are}} loaded on this bus. If another bus goes instead, do not cancel: choose “{change}” and the parcels go with it.",
     "queuedTicket": "Ticket, seat {seat}",
     "queuedOther": "Waiting entry",
     "savedOffline": "Seat {seat} is saved on this phone. It will be sent when the network is back.",

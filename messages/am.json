@@ -195,6 +195,7 @@
     "action_departed": "ተነስቷል",
     "action_arrived": "ደርሷል",
     "action_cancelled": "መነሻውን ሰርዝ",
+    "parcelsOnBus": "በዚህ አውቶቡስ ላይ {count} ጭነት ተጭኗል። በምትኩ ሌላ አውቶቡስ የሚሄድ ከሆነ አይሰርዙ፤ “{change}” የሚለውን ይምረጡ፣ ጭነቱ አብሮ ይሄዳል።",
     "queuedTicket": "ትኬት፣ ወንበር {seat}",
     "queuedOther": "የሚጠብቅ መዝገብ",
     "savedOffline": "ወንበር {seat} በዚህ ስልክ ተቀምጧል። ኔትወርክ ሲመለስ ይላካል።",

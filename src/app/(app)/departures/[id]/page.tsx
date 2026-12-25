@@ -22,7 +22,7 @@ import { addisDay } from "@/lib/galmee/eth-calendar";
 import { listChanges } from "@/server/dal/changes";
 import { listCorrections } from "@/server/dal/corrections";
 import { listWaiting } from "@/server/dal/standby";
-import { getDeparture, listNextWithSeats, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
+import { getDeparture, listDepartureParcels, listNextWithSeats, listParcelsToLoad, type DepartureStatus } from "@/server/dal/transport";
 import { getSession } from "@/server/dal/session";
 
 const NEXT: Record<DepartureStatus, ("boarding" | "departed" | "arrived")[]> = {
@@ -59,6 +59,8 @@ export default async function DeparturePage({ params, searchParams }: { params: 
   const nextBuses = freeSeats.length === 0 || !canLoad ? await listNextWithSeats(d.routeId, new Date().toISOString(), d.id).catch(() => []) : [];
   const canCheck = tickets.length > 0 && d.status !== "cancelled" && checkWindowOpen(d.departsAt);
   const canCancel = canManage && (d.status === "scheduled" || d.status === "boarding") && tickets.length === 0 && waiting.length === 0;
+  // Parcels already on a bus that may be cancelled: said beside the button. A failed read only hides the line.
+  const onBus = canCancel ? (await listDepartureParcels(d.id).catch(() => [])).length : 0;
 
   return (
     <div className="grid grid-cols-1 gap-4">
@@ -126,6 +128,7 @@ export default async function DeparturePage({ params, searchParams }: { params: 
           </ActionForm>
         ) : null}
       </div>
+      {onBus > 0 ? <p className="rounded-md bg-band p-3 text-sm">{t("parcelsOnBus", { count: onBus, change: tChange("title") })}</p> : null}
 
       {toLoad.length > 0 ? (
         <details className="rounded-md border bg-card p-3">
