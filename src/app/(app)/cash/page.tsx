@@ -136,7 +136,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                     <div><dt className="text-muted-foreground">{r.expected < 0 ? tCosts("owed") : t("expected")}</dt><dd className="font-semibold">{formatBirr(Math.abs(r.expected), locale)}</dd></div>
                     <div><dt className="text-muted-foreground">{t("handed")}</dt><dd className="font-semibold">{formatBirr(r.handed, locale)}</dd></div>
                   </dl>
-                  <ActionForm key={r.handed} action={recordHandoverAction} offline="handover" submitLabel={t("record")} doneLabel={t("recorded")} variant="outline" className="grid grid-cols-[1fr_auto] items-center gap-2">
+                  <ActionForm key={r.handed} action={recordHandoverAction} offline="handover" submitLabel={t("record")} doneLabel={t("recorded")} variant="outline" className="grid grid-cols-[minmax(5rem,1fr)_auto] items-center gap-2">
                     <input type="hidden" name="day" value={day} />
                     <input type="hidden" name="kind" value={r.kind} />
                     <input type="hidden" name="subject" value={r.sellerId ?? r.vehicleId ?? ""} />
