@@ -91,7 +91,7 @@ export function PhotoCapture({
             <CheckCircle2 className="size-5" aria-hidden />
             {t.use}
           </Button>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
             <Button type="button" variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={open} disabled={phase.at === "keeping"}>
               <RotateCcw className="size-5" aria-hidden />
               {t.again}

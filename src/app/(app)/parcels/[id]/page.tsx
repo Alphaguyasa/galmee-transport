@@ -176,7 +176,7 @@ export default async function ParcelPage({ params, searchParams }: { params: Pro
             </a>
           </>
         ) : null}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
           <Link href={`/parcels/${p.id}/waybill`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 whitespace-normal")}>
             <Printer aria-hidden />
             {tWaybill("printLink")}

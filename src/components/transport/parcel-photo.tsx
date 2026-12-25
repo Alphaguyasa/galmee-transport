@@ -64,7 +64,7 @@ export function ParcelPhoto({
       {refused.map((p) => (
         <div key={p.id} role="alert" className="grid gap-2 rounded-md border border-destructive/50 p-3 text-sm">
           <p>{t(`refused.${photoRefusal(p.error)}`)}</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
             <Button type="button" variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={() => void queue.retry(p.id).then(send)}>
               {t("sendAgain")}
             </Button>

@@ -182,7 +182,7 @@ export function StaffList({
         {confirming && (
           <div className="grid gap-4">
             <p>{s.deactivateConfirm(confirming.full_name)}</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
               <Button variant="outline" onClick={() => setConfirming(null)}>
                 {s.cancel}
               </Button>
@@ -203,7 +203,7 @@ export function StaffList({
         {signingOut && (
           <div className="grid gap-4">
             <p>{s.signOutAllConfirm(signingOut.full_name, signingOut.user_id === myUserId)}</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
               <Button variant="outline" onClick={() => setSigningOut(null)}>
                 {s.cancel}
               </Button>
