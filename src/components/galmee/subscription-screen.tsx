@@ -47,8 +47,10 @@ export type SubmitResult = { ok: true } | { ok: false; error: SubmitErrorKey };
 export type SubscriptionViewProps = {
   lang: string;
   status: BillingStatus | null;
-  /** Monthly price per plan in birr, from the app's config. */
+  /** Price per plan in birr for one period, from the app's config. */
   prices: Partial<Record<BillingPlan, number>>;
+  /** Months one price covers: 1, or a whole harvest season (6) where the app is sold by the season. */
+  periodMonths?: number;
   /** The Telebirr name and number owners pay to, from the app's config; null while there is none, then no payment steps show. */
   payTo: string | null;
   role: string | null;
@@ -60,12 +62,12 @@ export type SubscriptionViewProps = {
  * The subscription screen without data loading: current state, price, the
  * Telebirr steps, the "I have paid" form and the payment history.
  */
-export function SubscriptionView({ lang, status, prices, payTo, role, payments, onSubmit }: SubscriptionViewProps) {
+export function SubscriptionView({ lang, status, prices, periodMonths = 1, payTo, role, payments, onSubmit }: SubscriptionViewProps) {
   const t = subscriptionStrings(lang);
   const b = billingStrings(lang);
   const el = ethLang(lang);
   const plan = status?.plan ?? "basic";
-  const monthly = expectedAmount(prices, plan, 1);
+  const price = expectedAmount(prices, plan, periodMonths, periodMonths);
   const stateLook = status ? STATE_TONE[status.status] : null;
 
   return (
@@ -84,7 +86,11 @@ export function SubscriptionView({ lang, status, prices, payTo, role, payments, 
         ) : status?.paidUntil ? (
           <p className="text-sm">{t.paidUntil(formatEthDay(status.paidUntil, el))}</p>
         ) : null}
-        {monthly !== null ? <p className="text-sm text-muted-foreground tabular-nums">{t.perMonth(formatMoney(monthly, lang))}</p> : null}
+        {price !== null ? (
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {periodMonths > 1 ? t.perSeason(formatMoney(price, lang), periodMonths) : t.perMonth(formatMoney(price, lang))}
+          </p>
+        ) : null}
         {status?.status === "locked" ? <p className="text-sm">{b.lockedHelp}</p> : null}
       </section>
 
@@ -102,7 +108,7 @@ export function SubscriptionView({ lang, status, prices, payTo, role, payments, 
           </section>
 
           {canSubmitPayment(role) ? (
-            <PaymentFormCard lang={lang} prices={prices} plan={plan} payments={payments} onSubmit={onSubmit} />
+            <PaymentFormCard lang={lang} prices={prices} periodMonths={periodMonths} plan={plan} payments={payments} onSubmit={onSubmit} />
           ) : (
             <p className="text-sm text-muted-foreground">{t.ownerOnly}</p>
           )}
@@ -152,20 +158,22 @@ export function SubscriptionView({ lang, status, prices, payTo, role, payments, 
 function PaymentFormCard({
   lang,
   prices,
+  periodMonths,
   plan,
   payments,
   onSubmit,
 }: {
   lang: string;
   prices: Partial<Record<BillingPlan, number>>;
+  periodMonths: number;
   plan: BillingPlan;
   payments: BillingPayment[];
   onSubmit: (args: PaymentArgs) => Promise<SubmitResult>;
 }) {
   const t = subscriptionStrings(lang);
   const id = useId();
-  const [months, setMonths] = useState(1);
-  const expected = expectedAmount(prices, plan, months);
+  const [months, setMonths] = useState(periodMonths);
+  const expected = expectedAmount(prices, plan, months, periodMonths);
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
   const [errors, setErrors] = useState<PaymentFormErrors>({});
@@ -210,16 +218,16 @@ function PaymentFormCard({
         {t.formTitle}
       </h2>
       <div className="grid gap-1.5">
-        <Label htmlFor={`${id}-months`}>{t.months}</Label>
+        <Label htmlFor={`${id}-months`}>{periodMonths > 1 ? t.seasons : t.months}</Label>
         <select
           id={`${id}-months`}
           value={months}
           onChange={(e) => setMonths(Number(e.target.value))}
           className="h-12 rounded-md border bg-background px-3 text-base"
         >
-          {[1, 2, 3, 6, 12].map((n) => (
-            <option key={n} value={n}>
-              {t.monthsOption(n)}
+          {[1, 2, 3, 6, 12].filter((n) => n * periodMonths <= 12).map((n) => (
+            <option key={n} value={n * periodMonths}>
+              {periodMonths > 1 ? t.seasonsOption(n, n * periodMonths) : t.monthsOption(n)}
             </option>
           ))}
         </select>
@@ -295,6 +303,7 @@ export function pendingPayment(args: PaymentArgs, now: Date, id: string): Billin
 export function SubscriptionScreen({
   lang,
   prices,
+  periodMonths,
   payTo,
   role,
   loadPayments,
@@ -302,6 +311,7 @@ export function SubscriptionScreen({
 }: {
   lang: string;
   prices: Partial<Record<BillingPlan, number>>;
+  periodMonths?: number;
   payTo: string | null;
   role: string | null;
   loadPayments: () => Promise<{ data: unknown; error: unknown }>;
@@ -346,6 +356,7 @@ export function SubscriptionScreen({
       lang={lang}
       status={billing.current}
       prices={prices}
+      periodMonths={periodMonths}
       payTo={payTo}
       role={role}
       payments={payments}

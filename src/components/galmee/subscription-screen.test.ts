@@ -57,6 +57,10 @@ describe("checkPaymentForm", () => {
 });
 
 describe("helpers", () => {
+  it("prices harvest seasons of six months", () => {
+    expect(expectedAmount({ basic: 4000 }, "basic", 6, 6)).toBe(4000);
+    expect(expectedAmount({ basic: 4000 }, "basic", 12, 6)).toBe(8000);
+  });
   it("prices a period from the monthly price", () => {
     expect(expectedAmount({ basic: 450 }, "basic", 3)).toBe(1350);
     expect(expectedAmount({ basic: 450 }, "plus", 3)).toBeNull();
@@ -128,5 +132,15 @@ describe("SubscriptionView", () => {
     expect(html({ lang: "om", status: parseBillingStatus({ plan: "plus", status: "locked", paid_until: "2026-11-01", days_left: 0 }) })).toContain(
       "Ilaaluuf qofa",
     );
+  });
+
+  it("sells an app by the season: the price of a season, one or two of them, sent as months", () => {
+    const html = renderToStaticMarkup(
+      createElement(SubscriptionView, { lang: "en", status: null, prices: { basic: 4000 }, periodMonths: 6, payTo: "Galmee 0911 000000", role: "owner", payments: [], onSubmit: async () => ({ ok: true }) } satisfies SubscriptionViewProps),
+    );
+    expect(html).toContain("4,000.00 ETB a harvest season (6 months)");
+    expect(html).toContain('<option value="6" selected="">1 season (6 months)</option>');
+    expect(html).toContain('<option value="12">2 seasons (12 months)</option>');
+    expect(html).not.toContain("a month<");
   });
 });

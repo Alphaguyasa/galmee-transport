@@ -77,10 +77,10 @@ export function checkPaymentForm(
   return { ok: true, args: { p_amount: amount, p_reference: reference, p_months: form.months } };
 }
 
-/** The amount the price table asks for: monthly price times months. */
-export function expectedAmount(prices: Partial<Record<BillingPlan, number>>, plan: BillingPlan, months: number): number | null {
+/** The amount the price table asks for: the price of one period (a month, or a season of `periodMonths` months) times the periods. */
+export function expectedAmount(prices: Partial<Record<BillingPlan, number>>, plan: BillingPlan, months: number, periodMonths = 1): number | null {
   const p = prices[plan];
-  return typeof p === "number" && p > 0 ? Math.round(p * months * 100) / 100 : null;
+  return typeof p === "number" && p > 0 ? Math.round(((p * months) / periodMonths) * 100) / 100 : null;
 }
 
 export type SubmitErrorKey = "not_allowed" | "invalid" | "duplicate" | "rate_limited" | "offline" | "generic";
@@ -102,6 +102,10 @@ export type SubscriptionStrings = {
   paidUntil: (date: string) => string;
   trialUntil: (days: number) => string;
   perMonth: (amount: string) => string;
+  /** For an app sold per harvest season of `months` months. */
+  perSeason: (amount: string, months: number) => string;
+  seasons: string;
+  seasonsOption: (n: number, months: number) => string;
   howTitle: string;
   howSteps: (payTo: string) => string[];
   /** Shown instead of the steps while the app has no number to pay to. */
@@ -133,6 +137,9 @@ const STRINGS: Record<BillingLang, SubscriptionStrings> = {
     paidUntil: (d) => `Paid until ${d}`,
     trialUntil: (n) => (n === 1 ? "Free trial: 1 day left" : `Free trial: ${n} days left`),
     perMonth: (a) => `${a} a month`,
+    perSeason: (a, m) => `${a} a harvest season (${m} months)`,
+    seasons: "Seasons",
+    seasonsOption: (n, m) => (n === 1 ? `1 season (${m} months)` : `${n} seasons (${m} months)`),
     howTitle: "How to pay",
     howSteps: (to) => [
       "Open Telebirr and choose Send money.",
@@ -177,6 +184,9 @@ const STRINGS: Record<BillingLang, SubscriptionStrings> = {
     paidUntil: (d) => `እስከ ${d} ተከፍሏል`,
     trialUntil: (n) => `ነጻ ሙከራ፦ ${n} ቀን ቀርቷል`,
     perMonth: (a) => `በወር ${a}`,
+    perSeason: (a, m) => `ለአንድ የግዢ ወቅት ${a} (${m} ወር)`,
+    seasons: "ወቅቶች",
+    seasonsOption: (n, m) => `${n} ወቅት (${m} ወር)`,
     howTitle: "እንዴት እንደሚከፈል",
     howSteps: (to) => [
       "ቴሌብርን ይክፈቱ እና ገንዘብ ላክ የሚለውን ይምረጡ።",
@@ -221,6 +231,9 @@ const STRINGS: Record<BillingLang, SubscriptionStrings> = {
     paidUntil: (d) => `Hanga ${d} kaffalameera`,
     trialUntil: (n) => `Yaalii bilisaa: guyyaan ${n} hafeera`,
     perMonth: (a) => `Ji'atti ${a}`,
+    perSeason: (a, m) => `Waqtii bittaa tokkoof ${a} (ji'a ${m})`,
+    seasons: "Waqtiilee",
+    seasonsOption: (n, m) => `Waqtii ${n} (ji'a ${m})`,
     howTitle: "Akkamitti akka kaffalamu",
     howSteps: (to) => [
       "Telebirr banaatii Maallaqa ergi filadhaa.",
