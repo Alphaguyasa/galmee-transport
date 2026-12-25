@@ -12,8 +12,9 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const parsed = credentialsSchema.safeParse(formToObject(formData, ["email", "password"]));
   if (!parsed.success) return { error: "errorInvalid" };
 
-  const { ok } = await signInWithPassword(parsed.data.email, parsed.data.password);
-  if (!ok) return { error: "errorInvalid" };
+  const result = await signInWithPassword(parsed.data.email, parsed.data.password);
+  if (result === "unconfirmed") return { info: "checkEmail" };
+  if (result !== "ok") return { error: result === "later" ? "errorLater" : "errorInvalid" };
   redirect(joinReturnPath(formData.get("next")) ?? "/");
 }
 

@@ -41,6 +41,7 @@
     "haveAccount": "Already have an account?",
     "checkEmail": "Check your email and open the link to confirm your account, then log in.",
     "errorInvalid": "Wrong email or password.",
+    "errorLater": "Logging in does not work right now. Wait a few minutes and try again.",
     "errorGeneric": "Something went wrong. Please try again.",
     "errorPassword": "Password must be at least 10 characters.",
     "errorEmail": "Enter a valid email address."
