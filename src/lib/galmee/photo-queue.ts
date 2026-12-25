@@ -12,6 +12,7 @@
  * `src/components/galmee/photo-capture.tsx`.
  */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { askToKeep } from "./keep-storage";
 
 export const PHOTO_MAX_EDGE = 1600;
 export const PHOTO_MAX_BYTES = 300 * 1024;
@@ -178,6 +179,7 @@ export function createPhotoQueue({
       if ((await d.count("photos")) >= maxWaiting) throw new PhotoQueueFullError();
       const { blob, meta = {}, ...rest } = input;
       await d.put("photos", { ...rest, meta, bytes: await blob.arrayBuffer(), state: "pending", attempts: 0, created_at: now() });
+      askToKeep();
       changed();
     },
     list,

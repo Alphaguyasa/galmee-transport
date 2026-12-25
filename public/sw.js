@@ -22,6 +22,10 @@ const PRECACHE = [...PRECACHE_PAGES, "/manifest.webmanifest", "/icons/icon-192.p
 const MAX_PAGES = 80;
 /** A record page that was only listed, not opened, is fetched again after an hour at the earliest. */
 const FOLLOW_AGAIN_MS = 60 * 60 * 1000;
+/** A build file no kept screen points at goes after a week; asked for again, it is simply fetched again. */
+const ASSET_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+const SWEEP_AGAIN_MS = 24 * 60 * 60 * 1000;
+const SWEPT = "/__swept";
 const ASSET_RE = /\/_next\/static\/[^"'()\s?#\\]+/g;
 
 /** Raised on every "forget": a page fetched before it must not be stored after it. */
@@ -38,6 +42,31 @@ async function cacheAssets(html) {
       if (res.ok) await shell.put(path, res);
     }),
   );
+}
+
+/**
+ * Every new version of the app has new build files. Left on the phone for good they fill it, and a full phone throws
+ * away everything of the app at once, also what was not sent yet. Once a day the ones nobody needs are removed.
+ */
+async function dropOldAssets() {
+  const shell = await caches.open(SHELL_CACHE);
+  const swept = await shell.match(SWEPT);
+  if (swept && Date.now() - Number(await swept.text()) < SWEEP_AGAIN_MS) return;
+  await shell.put(SWEPT, new Response(String(Date.now())));
+  const needed = new Set();
+  const note = async (res) => {
+    for (const path of (res ? await res.text() : "").match(ASSET_RE) || []) needed.add(path);
+  };
+  for (const page of PRECACHE_PAGES) await note(await shell.match(page));
+  const pages = await caches.open(PAGE_CACHE);
+  for (const key of await pages.keys()) await note(await pages.match(key, { ignoreVary: true }));
+  for (const key of await shell.keys()) {
+    const path = new URL(key.url).pathname;
+    if (!/^\/_next\/static\/.*\.(js|css)$/.test(path) || needed.has(path)) continue;
+    const at = Date.parse((await shell.match(key)).headers.get("date") || "");
+    if (Date.now() - at < ASSET_KEEP_MS) continue;
+    await shell.delete(key);
+  }
 }
 
 async function precacheShell() {
@@ -94,7 +123,11 @@ self.addEventListener("message", (event) => {
   const data = event.data || {};
   if (data.type === "keep-pages" && Array.isArray(data.paths)) {
     const paths = data.paths.filter((p) => typeof p === "string" && /^\/(?!\/)/.test(p)).slice(0, 10);
-    event.waitUntil(Promise.all(paths.map((p) => keepPage(p).catch(() => undefined))));
+    event.waitUntil(
+      Promise.all(paths.map((p) => keepPage(p).catch(() => undefined)))
+        .then(dropOldAssets)
+        .catch(() => undefined),
+    );
   } else if (data.type === "forget-pages") {
     epoch += 1;
     forgetting = caches.delete(PAGE_CACHE).then(() => undefined);

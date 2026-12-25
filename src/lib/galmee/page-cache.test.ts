@@ -255,6 +255,31 @@ describe("public/sw.js", () => {
     expect(asked).toEqual([...kept, "/"]);
   });
 
+  it("throws away the build files of older versions, not those a kept screen needs", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const start = Date.parse("2026-12-01T06:00:00Z");
+    let version = 1;
+    vi.useFakeTimers({ now: start });
+    try {
+      const js = () => new Response("js", { headers: { date: new Date().toUTCString() } });
+      const sw = loadWorker((p) => (p.startsWith("/_next/") ? js() : html(`${p} <script src="/_next/static/chunks/v${version}.js"></script>`)));
+      const asset = (v: number) => sw.shell(`/_next/static/chunks/v${v}.js`);
+      await sw.message({ type: "keep-pages", paths: ["/", "/old"] });
+      version = 2;
+      await sw.message({ type: "keep-pages", paths: ["/"] });
+      version = 3;
+      vi.setSystemTime(start + 2 * day);
+      await sw.message({ type: "keep-pages", paths: ["/"] });
+      expect([asset(1), asset(2), asset(3)]).toEqual([true, true, true]);
+      vi.setSystemTime(start + 8 * day);
+      await sw.message({ type: "keep-pages", paths: ["/"] });
+      // "/old" still opens without a network with the files of its own version.
+      expect([asset(1), asset(2), asset(3)]).toEqual([true, false, true]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("makes room by dropping the oldest screens", async () => {
     const sw = loadWorker((p) => html(p));
     for (let i = 0; i < 85; i++) await sw.message({ type: "keep-pages", paths: [`/customers/${i}`] });

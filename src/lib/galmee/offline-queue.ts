@@ -11,6 +11,7 @@
  * Self-contained on purpose: other Galmee apps copy src/lib/galmee unchanged.
  */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { askToKeep } from "./keep-storage";
 
 export type QueueState = "pending" | "dead";
 
@@ -107,6 +108,7 @@ export function createOfflineQueue({ dbName, rpcs, isClosed, newRef }: OfflineQu
         created_at: Date.now(),
       });
       await tx.done;
+      askToKeep();
       return { client_ref, queued: true };
     },
 
