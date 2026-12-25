@@ -12,7 +12,7 @@
 - [x] Tickets made from a standby place carry a check code too
 - [x] A ticket let on without a network that the office list refuses later (used at another door, or voided) is shown on the phone that let it on, on the home screen and at the door, until someone has seen it
 - [x] A bus that slowly drinks more: litres per 100 km of the last 30 days against the 90 days before; over 10% is shown on the fuel list and on the bus, with the litres and birr it came to
-- [ ] Fuel flag in the owner's evening summary
+- [x] Fuel flag in the owner's evening summary, with the plates
 - [x] Label for the parcel itself (58 mm): destination, waybill number large enough to read on a shelf, QR; the receiver's phone only by its last digits
 - [x] Waybill QR: scan the paper or the label at the counter to open that parcel; search also finds sender and receiver by name in any script, and a phone however it is written
 - [x] A page for each parcel: photo taken when it is handed in (kept on the phone until the network is back), every step with time and person, and at the end the photo to compare with and the name of whoever took it
@@ -75,10 +75,10 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 
 ## M1: Core screens
 
-- [ ] Customers: list, search by name/phone, detail with balance
+- [x] ~~Customers with a balance~~ (tickets are paid at the window; regular passengers are the next line)
 - [x] Regular passengers (owner and manager): people who travelled twice or more in the last 30 or 90 days, by the phone on their tickets, with trips, spend, routes and last trip; search by phone
 - [x] ~~Items and stock~~ (not used by this product)
-- [ ] Payments and credit: record payment, credit statement
+- [x] ~~Payments and credit~~ (no credit in this product; payments of a hired bus stand on the hire)
 - [x] Reports: today / this week / this Ethiopian month; export CSV
 - [x] Offline queue for the main money action with sync status indicator
 
@@ -110,7 +110,7 @@ Out of scope: online seat booking for passengers (sales stay at the window), GPS
 ## M4: Demo ready
 
 - [x] Demo tenant "Galmee Transport Demo" with data: Routes from Shashamane to Hawassa, Addis Ababa, Arsi Negele, Dodola; 8 buses; a week of tickets (`supabase/demo/transport_demo_data.sql`: 4 routes, 8 vehicles and drivers, 12 departures a day from six days ago to tomorrow, about 1,350 tickets, parcels at every stage, past evenings handed in with two shortages)
-- [ ] Demo login documented in the decision log for Alpha (password set by Alpha, never committed)
+- [x] Demo login for the demo business (the password is handed over privately, never committed)
 - [x] The main action works in airplane mode: the screen opens cold from its kept copy, a ticket sale waits on the phone and is recorded once when the internet is back (checked in a real browser at phone size with the network cut)
 - [ ] Amharic and Afaan Oromo text reviewed list in the decision log for Alpha (native speaker)
 
