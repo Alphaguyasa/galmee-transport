@@ -26,7 +26,7 @@ function TenantBadge({
   inverse = false,
 }: Pick<ShellProps, "tenantName" | "logoUrl"> & { inverse?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-[1_1_3.5rem] items-center gap-2">
+    <div className="flex min-w-0 flex-[1_1_3.5rem] items-center gap-2 md:flex-initial">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- tenant logos come from Supabase Storage
         <img src={logoUrl} alt="" className="size-8 rounded-lg object-cover" />

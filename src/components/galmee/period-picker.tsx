@@ -217,22 +217,23 @@ export function EthDateFields({
   return (
     <fieldset ref={field} className="space-y-1">
       <legend className="mb-1 text-sm font-bold">{legend}</legend>
-      <div key={round} className="grid grid-cols-[4.5rem_1fr_5.5rem] gap-2">
-        <select aria-label={`${legend} ${s.day}`} className={SELECT} value={value.day} onChange={(e) => set({ day: +e.target.value })}>
+      {/* Wraps: in a narrow column the month would shrink to nothing between the two fixed lists. */}
+      <div key={round} className="flex flex-wrap gap-2">
+        <select aria-label={`${legend} ${s.day}`} className={`${SELECT} flex-[0_1_4.5rem]`} value={value.day} onChange={(e) => set({ day: +e.target.value })}>
           {days.map((d) => (
             <option key={d} value={d}>
               {d}
             </option>
           ))}
         </select>
-        <select aria-label={`${legend} ${s.monthField}`} className={SELECT} value={value.month} onChange={(e) => set({ month: +e.target.value })}>
+        <select aria-label={`${legend} ${s.monthField}`} className={`${SELECT} flex-[1_1_7.5rem]`} value={value.month} onChange={(e) => set({ month: +e.target.value })}>
           {months.map((m, i) => (
             <option key={m} value={i + 1}>
               {m}
             </option>
           ))}
         </select>
-        <select aria-label={`${legend} ${s.year}`} className={SELECT} value={value.year} onChange={(e) => set({ year: +e.target.value })}>
+        <select aria-label={`${legend} ${s.year}`} className={`${SELECT} flex-[0_1_5.5rem]`} value={value.year} onChange={(e) => set({ year: +e.target.value })}>
           {years.map((y) => (
             <option key={y} value={y}>
               {y}
