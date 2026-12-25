@@ -6,6 +6,7 @@ import { ethiopic, latin } from "./fonts";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { parseTheme, THEME_COOKIE, themeColorFor } from "@/lib/galmee/theme";
+import { NewDay } from "@/components/galmee/new-day";
 import { NotSent } from "@/components/galmee/not-sent";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="min-h-dvh">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
+        <NewDay />
         <NotSent lang={locale} />
       </body>
     </html>

@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect } from "react";
+import { hasTyped, isStale } from "@/lib/galmee/new-day";
+
+type Field = HTMLInputElement | HTMLTextAreaElement;
+const isText = (el: EventTarget | null): el is Field =>
+  el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && !["checkbox", "radio", "hidden", "button", "submit", "file", "search"].includes(el.type));
+
+/**
+ * Mount once beside <NotSent>: a page nobody touched since yesterday is loaded anew, so "today" is today again. Never
+ * with something typed in it, without a network (the kept copy would be just as old), or on a wall screen.
+ */
+export function NewDay() {
+  useEffect(() => {
+    let lastUsed = Date.now();
+    let going = false;
+    const typed = new Set<Field>();
+    const look = () => {
+      if (going || document.visibilityState !== "visible" || !navigator.onLine || document.fullscreenElement) return;
+      if (!isStale(lastUsed, Date.now()) || hasTyped(typed)) return;
+      going = true;
+      window.location.reload();
+    };
+    // Looked at before it counts as used: the first tap of the morning must not make an old page look fresh.
+    const use = () => {
+      look();
+      lastUsed = Date.now();
+    };
+    const type = (e: Event) => {
+      if (isText(e.target)) typed.add(e.target);
+    };
+    const timer = setInterval(look, 60_000);
+    document.addEventListener("visibilitychange", look);
+    window.addEventListener("online", look);
+    document.addEventListener("pointerdown", use, true);
+    document.addEventListener("keydown", use, true);
+    document.addEventListener("input", type, true);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", look);
+      window.removeEventListener("online", look);
+      document.removeEventListener("pointerdown", use, true);
+      document.removeEventListener("keydown", use, true);
+      document.removeEventListener("input", type, true);
+    };
+  }, []);
+  return null;
+}
