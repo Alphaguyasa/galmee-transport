@@ -17,7 +17,7 @@ export type TelegramOverviewDTO = {
 /** The bot's name for links on paper; null (nothing printed) when it is not known. */
 export async function getBotName(): Promise<string | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("tr_bot_name" as never);
+  const { data, error } = await supabase.rpc("tr_bot_name");
   return error || typeof data !== "string" ? null : data;
 }
 

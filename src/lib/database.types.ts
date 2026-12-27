@@ -639,6 +639,61 @@ export type Database = {
           },
         ]
       }
+      late_entries: {
+        Row: {
+          amount: number | null
+          arrived_at: string
+          client_ref: string
+          on_taken_day: boolean
+          reason: string | null
+          ref_id: string
+          ref_table: string
+          taken_at: string
+          tenant_id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          arrived_at?: string
+          client_ref: string
+          on_taken_day: boolean
+          reason?: string | null
+          ref_id: string
+          ref_table: string
+          taken_at: string
+          tenant_id?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number | null
+          arrived_at?: string
+          client_ref?: string
+          on_taken_day?: boolean
+          reason?: string | null
+          ref_id?: string
+          ref_table?: string
+          taken_at?: string
+          tenant_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "late_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "late_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tr_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           attempts: number
@@ -2886,6 +2941,15 @@ export type Database = {
         Args: { p_payment: string; p_reason: string }
         Returns: string
       }
+      replay_entry: {
+        Args: {
+          p_args: Json
+          p_rpc: string
+          p_sent_at?: string
+          p_taken_at: string
+        }
+        Returns: undefined
+      }
       staff_create_invite: {
         Args: {
           p_name?: string
@@ -2947,6 +3011,8 @@ export type Database = {
         Args: { p_parcel: string; p_path: string }
         Returns: string
       }
+      tr_bot_name: { Args: Record<PropertyKey, never>; Returns: string }
+      tr_bot_ticket: { Args: { p_ticket: string }; Returns: Json }
       tr_bus_report_range: {
         Args: { p_from: string; p_to: string }
         Returns: {
