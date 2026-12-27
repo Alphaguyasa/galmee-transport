@@ -41,5 +41,7 @@ describe("ticket sale helpers", () => {
     expect(isNetworkFailure(new TypeError("Failed to fetch"))).toBe(true);
     expect(isNetworkFailure(Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;push;/x" }))).toBe(false);
     expect(isNetworkFailure(new Error("seat_taken"))).toBe(false);
+    expect(isNetworkFailure(new Error("An unexpected response was received from the server."))).toBe(true);
+    expect(isNetworkFailure(Object.assign(new Error("Server Action was not found"), { name: "UnrecognizedActionError" }))).toBe(true);
   });
 });

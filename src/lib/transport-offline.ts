@@ -1,4 +1,5 @@
 import { createOfflineQueue } from "@/lib/galmee/offline-queue";
+import { isConnectionLoss, isOldPage } from "@/lib/galmee/steady";
 
 /**
  * RPCs of this app that may wait in the offline queue. Each takes `p_client_ref`,
@@ -58,9 +59,10 @@ export function queuedSeats(entries: readonly EntryLike[], departure: string): S
 }
 
 /**
- * True when a failed server call never got an answer (the phone lost the network),
- * so the sale should wait in the queue. A redirect or a server error is not that.
+ * True when a failed server call got no answer from the app: the phone lost the network, a Wi-Fi login page answered
+ * instead, the database was not there, or this page is older than the app. The entry then goes through the queue under the
+ * same reference, so it counts once whatever became of the first try. A redirect is an answer.
  */
 export function isNetworkFailure(error: unknown): boolean {
-  return error instanceof TypeError;
+  return isConnectionLoss(error) || isOldPage(error);
 }
