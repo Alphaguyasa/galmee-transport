@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { setLocale } from "@/actions/locale";
 import { locales, type Locale } from "@/i18n/config";
+import { steadily } from "@/lib/galmee/steady";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<Locale, string> = { am: "አማ", om: "Oro", en: "EN" };
@@ -24,7 +25,7 @@ export function LanguageSwitcher({ className, inverse = false }: { className?: s
           title={FULL[locale]}
           aria-pressed={current === locale}
           disabled={pending}
-          onClick={() => startTransition(() => setLocale(locale))}
+          onClick={() => startTransition(steadily(() => setLocale(locale)))}
           className={cn(
             "h-11 min-w-12 rounded px-2 text-sm",
             inverse

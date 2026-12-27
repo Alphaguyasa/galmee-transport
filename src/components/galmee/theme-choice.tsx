@@ -2,6 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { steadily } from "@/lib/galmee/steady";
 import { THEMES, themeStrings, type Theme } from "@/lib/galmee/theme";
 import { cn } from "@/lib/utils";
 
@@ -42,10 +43,12 @@ export function ThemeChoice({
               title={theme === "system" ? s.systemHint : undefined}
               disabled={pending}
               onClick={() =>
-                startTransition(async () => {
-                  setShown(theme);
-                  await onChange(theme);
-                })
+                startTransition(
+                  steadily(async () => {
+                    setShown(theme);
+                    await onChange(theme);
+                  }),
+                )
               }
               className={cn(
                 "flex h-11 min-w-12 flex-1 items-center justify-center gap-1.5 rounded px-2 text-sm",
