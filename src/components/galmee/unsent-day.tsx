@@ -7,8 +7,8 @@ import { useSyncState } from "@/lib/galmee/use-sync-state";
 import { getOffline } from "@/lib/offline";
 
 /**
- * On an end-of-day screen: money recorded without a network and still waiting on this phone is not in the figures, and
- * the server counts it on the day it arrives. Closing the day first would leave the drawer over today and short tomorrow.
+ * On an end-of-day screen: money recorded without a network and still waiting on this phone is not in the figures.
+ * It counts on the day it was taken only while that day is open, so it should be sent before the day is closed.
  */
 export function UnsentDay({ lang }: { lang: string }) {
   const [{ engine }] = useState(getOffline);

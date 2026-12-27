@@ -292,3 +292,23 @@ describe("read-only business (queue closed)", () => {
     expect(await q.counts()).toEqual({ pending: 0, dead: 0 });
   });
 });
+
+describe("replay option", () => {
+  it("sends waiting entries its own way and a first try the ordinary way", async () => {
+    q = createOfflineQueue({ dbName: `sync-test-${++n}`, rpcs: ["record_sale"], newRef: () => "q" });
+    const online = { v: false };
+    const direct: string[] = [];
+    const waited: string[] = [];
+    const engine = createSyncEngine({
+      queue: q,
+      call: async (_rpc, args) => (direct.push(String(args.p_client_ref)), ok()),
+      replay: async (entry) => (waited.push(entry.client_ref), ok()),
+      isOnline: () => online.v,
+    });
+    await engine.callOrQueue("record_sale", { p_client_ref: "a" });
+    online.v = true;
+    expect(await engine.replayNow()).toMatchObject({ synced: 1, dead: 0 });
+    await engine.callOrQueue("record_sale", { p_client_ref: "b" });
+    expect([waited, direct]).toEqual([["a"], ["b"]]);
+  });
+});

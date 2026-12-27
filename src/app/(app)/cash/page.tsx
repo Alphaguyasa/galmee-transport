@@ -6,6 +6,7 @@ import { CheckCircle2, CircleAlert, CirclePlus, HandCoins, Smartphone, Wallet } 
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
+import { LateDay } from "@/components/galmee/late-day";
 import { UnsentDay } from "@/components/galmee/unsent-day";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { ActionForm } from "@/components/transport/action-form";
@@ -80,6 +81,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
       </div>
       <DayNav path="/cash" day={day} maxToday />
       <UnsentDay lang={locale} />
+      <LateDay lang={locale} day={day} birr={(n) => formatBirr(n, locale)} />
       <Link href={`/cash/digital?day=${day}`} className={cn(buttonVariants({ variant: "outline" }), "h-auto min-h-11 justify-self-start bg-card whitespace-normal")}>
         <Smartphone aria-hidden />
         {tPayments("link")}

@@ -17,7 +17,7 @@
  * `(rpc, args) => supabase.rpc(rpc, args)`; tests pass a fake.
  * Self-contained on purpose: other Galmee apps copy src/lib/galmee unchanged.
  */
-import type { OfflineQueue } from "./offline-queue";
+import type { OfflineQueue, QueueEntry } from "./offline-queue";
 
 export type RpcError = { message: string; code?: string | null; details?: string | null; hint?: string | null };
 export type RpcResult = { data: unknown; error: RpcError | null; status?: number };
@@ -59,6 +59,8 @@ export type SyncState = { pending: number; dead: number; syncing: boolean; lastS
 export type SyncEngineOptions = {
   queue: OfflineQueue;
   call: RpcCall;
+  /** Sends a waiting entry; defaults to `call(entry.rpc, entry.args)`. See `createLateReplay` (late-replay.ts). */
+  replay?: (entry: QueueEntry) => Promise<RpcResult>;
   /** Defaults to `navigator.onLine` (true where there is no navigator). */
   isOnline?: () => boolean;
   /** Waits between retries of one entry; defaults to 2 s, 10 s, 60 s. */
@@ -102,6 +104,7 @@ const errorText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}
 export function createSyncEngine({
   queue,
   call,
+  replay = (entry) => call(entry.rpc, entry.args),
   isOnline = () => (typeof navigator === "undefined" ? true : navigator.onLine),
   delays = [2000, 10000, 60000],
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -112,9 +115,9 @@ export function createSyncEngine({
   isClosed = () => false,
 }: SyncEngineOptions) {
   /** A thrown call (fetch rejected outright) counts as a network failure. */
-  const attempt = async (rpc: string, args: Record<string, unknown>): Promise<RpcResult> => {
+  const attempt = async (send: () => Promise<RpcResult>): Promise<RpcResult> => {
     try {
-      return await call(rpc, args);
+      return await send();
     } catch (e) {
       return { data: null, error: { message: errorText(e) }, status: 0 };
     }
@@ -141,13 +144,14 @@ export function createSyncEngine({
       return { ...report, held: (await queue.counts()).pending > 0 };
     }
     for (let entry = await queue.next(); entry; entry = await queue.next()) {
+      const waiting = entry;
       let outcome: Outcome = "retryable";
       for (let i = 0; ; i++) {
         if (!isOnline()) {
           outcome = "retryable";
           break;
         }
-        const res = await attempt(entry.rpc, entry.args);
+        const res = await attempt(() => replay(waiting));
         outcome = classify(res);
         if (isWriteHold(res)) {
           // Kept in place without asking again this cycle; it goes once the business may record.
@@ -257,7 +261,7 @@ export function createSyncEngine({
         if (isOnline()) void replayNow();
         return res;
       }
-      const res = await attempt(rpc, withRef);
+      const res = await attempt(() => call(rpc, withRef));
       const outcome = classify(res);
       if (outcome === "ok") return { status: "ok", client_ref, data: res.data };
       if (outcome === "rejected") return { status: "rejected", client_ref, error: res.error! };
