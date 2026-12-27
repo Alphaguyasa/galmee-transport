@@ -96,11 +96,9 @@ export async function createQrReader(
           kind: "native",
           async read(video) {
             const codes = await detector.detect(video);
-            for (const c of codes) {
-              const v = cleanScan(c.rawValue);
-              if (v) return v;
-            }
-            return null;
+            const read = codes.map((c) => cleanScan(c.rawValue)).filter((v): v is string => Boolean(v));
+            // A paper may carry a link next to the code itself; with both in view the bare code is the one meant.
+            return read.find((v) => !/^https?:/i.test(v)) ?? read[0] ?? null;
           },
         };
       }

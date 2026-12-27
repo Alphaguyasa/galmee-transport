@@ -110,6 +110,23 @@ describe("createQrReader", () => {
     expect(await reader.read(video)).toBe("A7K2MP");
   });
 
+  it("takes the bare code when a link is in view next to it, and the link when it is alone", async () => {
+    const link = { rawValue: "https://t.me/GalmeeBot?start=tk_1" };
+    let seen = [link, { rawValue: "A7K2MP" }];
+    class Native {
+      static async getSupportedFormats() {
+        return ["qr_code"];
+      }
+      async detect() {
+        return seen;
+      }
+    }
+    const reader = await createQrReader({ detector: Native as unknown as BarcodeDetectorClass });
+    expect(await reader.read(video)).toBe("A7K2MP");
+    seen = [link];
+    expect(await reader.read(video)).toBe(link.rawValue);
+  });
+
   it("falls back to jsQR over the viewfinder square when the detector has no QR format", async () => {
     class BarcodesOnly {
       static async getSupportedFormats() {

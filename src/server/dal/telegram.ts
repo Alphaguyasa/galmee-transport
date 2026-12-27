@@ -14,6 +14,13 @@ export type TelegramOverviewDTO = {
   team: TeamMember[] | null;
 };
 
+/** The bot's name for links on paper; null (nothing printed) when it is not known. */
+export async function getBotName(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("tr_bot_name" as never);
+  return error || typeof data !== "string" ? null : data;
+}
+
 /** Owners and managers connect as "owner" (evening summary, /today, /owed); staff as "staff". */
 export function linkKindFor(role: string): "owner" | "staff" {
   return role === "owner" || role === "manager" ? "owner" : "staff";

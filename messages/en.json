@@ -539,7 +539,9 @@
     "printLink": "Print",
     "codeLabel": "Check code {code}",
     "codeHint": "Show this code at the bus door.",
-    "printMany": "Print {count} tickets"
+    "printMany": "Print {count} tickets",
+    "telegramLabel": "Code that opens the ticket on Telegram",
+    "telegramHint": "To have the ticket on your phone, point your camera at this; it opens in Telegram."
   },
   "setupImport": {
     "title": "Import from Excel",

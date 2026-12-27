@@ -539,7 +539,9 @@
     "printLink": "Maxxansi",
     "codeLabel": "Koodii mirkaneessaa {code}",
     "codeHint": "Koodii kana balbala awtobisii irratti agarsiisi.",
-    "printMany": "Tikeettii {count} maxxansi"
+    "printMany": "Tikeettii {count} maxxansi",
+    "telegramLabel": "Koodii tikeettii Telegram irratti banu",
+    "telegramHint": "Tikeettiin bilbila keessan irratti akka jiraatu, koodii kana kaameraa bilbilaatiin kaasaa; Telegram irratti banama."
   },
   "setupImport": {
     "title": "Excel irraa galchi",

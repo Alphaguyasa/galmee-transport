@@ -539,7 +539,9 @@
     "printLink": "አትም",
     "codeLabel": "የማረጋገጫ ኮድ {code}",
     "codeHint": "ይህን ኮድ በአውቶቡሱ በር ላይ ያሳዩ።",
-    "printMany": "{count} ትኬቶች አትም"
+    "printMany": "{count} ትኬቶች አትም",
+    "telegramLabel": "ትኬቱን በቴሌግራም የሚከፍት ኮድ",
+    "telegramHint": "ትኬቱ በስልክዎ እንዲኖር ይህን በስልክዎ ካሜራ ያንሱ፤ በቴሌግራም ይከፈታል።"
   },
   "setupImport": {
     "title": "ከኤክሴል አስገባ",

@@ -13,8 +13,10 @@ import { saidTime } from "@/lib/galmee/phone-messages";
 import { formatBirr } from "@/lib/money";
 import { getPaperLocale } from "@/lib/paper-locale";
 import { parseSeats } from "@/lib/seats";
+import { ticketLink } from "@/lib/ticket-link";
 import { spacedCode } from "@/lib/ticket-check";
 import { getSession } from "@/server/dal/session";
+import { getBotName } from "@/server/dal/telegram";
 import { getDeparture } from "@/server/dal/transport";
 
 /**
@@ -29,7 +31,7 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
   if (seats.length === 0) notFound();
   const locale = await getPaperLocale();
   // `t` and `tText` are what the passenger reads, `tScreen` and `tShare` what the seller reads.
-  const [found, t, tMethods, { tenant }, tText, tScreen, tShare] = await Promise.all([
+  const [found, t, tMethods, { tenant }, tText, tScreen, tShare, bot] = await Promise.all([
     getDeparture(id),
     getTranslations({ locale, namespace: "ticket" }),
     getTranslations({ locale, namespace: "methods" }),
@@ -37,6 +39,7 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
     getTranslations({ locale, namespace: "share" }),
     getTranslations("ticket"),
     getTranslations("share"),
+    getBotName(),
   ]);
   if (!found) notFound();
   const { departure: d, tickets } = found;
@@ -45,6 +48,28 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
   const [ticket] = chosen;
 
   const time = saidTime(addisTime(d.departsAt), locale);
+  /** The code for the bus door first; below it, apart, the one that opens the ticket on the passenger's own Telegram. */
+  const codesOf = (ticket: (typeof chosen)[number]) => {
+    const link = ticketLink(bot, ticket.id);
+    if (!ticket.code && !link) return undefined;
+    return (
+      <>
+        {ticket.code ? (
+          <div className="mt-3 grid justify-items-center gap-1 text-center">
+            <ReceiptQr value={ticket.code} size={112} label={t("codeLabel", { code: spacedCode(ticket.code) })} />
+            <p className="num text-base font-bold tracking-widest">{spacedCode(ticket.code)}</p>
+            <p>{t("codeHint")}</p>
+          </div>
+        ) : null}
+        {link ? (
+          <div className="mt-3 grid justify-items-center gap-1 border-t border-dashed border-black pt-3 text-center" data-testid="ticket-telegram">
+            <ReceiptQr value={link} size={112} label={t("telegramLabel")} />
+            <p>{t("telegramHint")}</p>
+          </div>
+        ) : null}
+      </>
+    );
+  };
   const linesOf = (ticket: (typeof chosen)[number]): ReceiptLine[] => [
     { name: `${d.origin} → ${d.destination}`, qty: "", amount: "" },
     { name: t("departs", { time }), qty: "", amount: "" },
@@ -66,15 +91,7 @@ export default async function TicketReceiptPage({ params, searchParams }: { para
         dateLabel={formatEthiopianDate(d.departsAt, locale)}
         lines={linesOf(ticket)}
         totals={[{ label: t("paid", { method: tMethods(ticket.method) }), amount: formatBirr(ticket.fare, locale) }]}
-        extra={
-          ticket.code ? (
-            <div className="mt-3 grid justify-items-center gap-1 text-center">
-              <ReceiptQr value={ticket.code} size={112} label={t("codeLabel", { code: spacedCode(ticket.code) })} />
-              <p className="num text-base font-bold tracking-widest">{spacedCode(ticket.code)}</p>
-              <p>{t("codeHint")}</p>
-            </div>
-          ) : undefined
-        }
+        extra={codesOf(ticket)}
         footer={t("footer")}
       />
       ))}
