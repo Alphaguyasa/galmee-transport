@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { addisToday } from "@/lib/day";
 import { fuelVerdict, pctAbove, suggestCost } from "@/lib/fuel";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
+import { typedNumber } from "@/lib/galmee/typed-number";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
 import { transportErrorKey } from "@/lib/transport-errors";
@@ -46,7 +47,7 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
 
   const offer = (l: string, bus: string) => {
     if (costTyped) return;
-    const s = suggestCost(Number(l), buses.find((b) => b.id === bus)?.last ?? null);
+    const s = suggestCost(typedNumber(l) ?? 0, buses.find((b) => b.id === bus)?.last ?? null);
     setCost(s === null ? "" : String(s));
   };
 

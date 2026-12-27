@@ -122,8 +122,8 @@ export const parcelSchema = z.object({
   receiverName: z.string().trim().min(2).max(120),
   receiverPhone: phoneSchema,
   description: z.string().trim().min(2).max(300),
-  weight: z.union([z.literal(""), z.coerce.number().positive().max(100_000)]),
-  fee: z.coerce.number().min(0).max(1_000_000),
+  weight: z.union([z.literal(""), typed(z.coerce.number().positive().max(100_000))]),
+  fee: typed(z.coerce.number().min(0).max(1_000_000)),
   method: z.enum(METHODS),
   clientRef,
 });

@@ -26,6 +26,14 @@ describe("offline calls for parcel and handover forms", () => {
     });
   });
 
+  it("reads the fee and the weight of a parcel as people type them", () => {
+    const call = offlineCall("parcel", form({
+      route: ROUTE, senderName: "Kedir", senderPhone: "", receiverName: "Hana", receiverPhone: "0911234567",
+      description: "Coffee", weight: "12,5", fee: "1,250", method: "cash", clientRef: REF,
+    }));
+    expect("args" in call && [call.args.p_weight, call.args.p_fee]).toEqual([12.5, 1250]);
+  });
+
   it("refuses a parcel with a bad receiver phone the same way the server does", () => {
     const call = offlineCall("parcel", form({
       route: ROUTE, senderName: "Kedir", receiverName: "Hana", receiverPhone: "12", description: "Box", weight: "", fee: "10", method: "cash",
