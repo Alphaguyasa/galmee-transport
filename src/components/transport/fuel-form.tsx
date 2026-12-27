@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
 import { logFuelAction, type FuelState } from "@/actions/fuel";
+import { ClientRefInput } from "@/components/galmee/client-ref-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -96,7 +97,7 @@ export function FuelForm({ buses, stations, today, minDay, initialBus }: { buses
         startTransition(() => formAction(data));
       }}
     >
-      <input type="hidden" name="clientRef" value={clientRef} />
+      <ClientRefInput value={clientRef} />
       <div className="grid gap-2">
         <Label htmlFor="bus">{t("bus")}</Label>
         <select
