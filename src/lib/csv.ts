@@ -1,3 +1,5 @@
+import { plainNumber } from "@/lib/galmee/typed-number";
+
 /** CSV reading for imports from Excel or Google Sheets (saved as CSV). */
 
 /** Splits CSV text into rows of cells (RFC 4180 quotes; comma, semicolon or tab, whichever the first line uses). */
@@ -44,7 +46,7 @@ export function parseCsv(text: string): string[][] {
  * anything else that is not a plain non-negative number gives null.
  */
 export function parseAmount(raw: string, empty: number | null): number | null {
-  const v = raw.trim().replace(/^(birr|br\.?|etb|ብር)\s*/i, "").replace(/\s*(birr|br\.?|etb|ብር)$/i, "").replace(/[\s, ]/g, "");
+  const v = plainNumber(raw.trim().replace(/^(birr|br\.?|etb|ብር)\s*/i, "").replace(/\s*(birr|br\.?|etb|ብር)$/i, ""));
   if (v === "") return empty;
   if (!/^\d+(\.\d+)?$/.test(v)) return null;
   return Number(v);
