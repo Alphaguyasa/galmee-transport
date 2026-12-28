@@ -2122,6 +2122,7 @@ export type Database = {
         Row: {
           arrived_at: string | null
           cancelled_at: string | null
+          cancelled_by: string | null
           client_ref: string | null
           collected_at: string | null
           collected_by: string | null
@@ -2150,6 +2151,7 @@ export type Database = {
         Insert: {
           arrived_at?: string | null
           cancelled_at?: string | null
+          cancelled_by?: string | null
           client_ref?: string | null
           collected_at?: string | null
           collected_by?: string | null
@@ -2177,6 +2179,7 @@ export type Database = {
         Update: {
           arrived_at?: string | null
           cancelled_at?: string | null
+          cancelled_by?: string | null
           client_ref?: string | null
           collected_at?: string | null
           collected_by?: string | null
@@ -2202,6 +2205,13 @@ export type Database = {
           weight_kg?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "tr_parcels_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "tr_parcels_collected_by_fkey"
             columns: ["collected_by"]
@@ -3093,6 +3103,30 @@ export type Database = {
       tr_fix_ticket: {
         Args: { p_name?: string; p_phone?: string; p_ticket: string }
         Returns: undefined
+      }
+      tr_late_returns: {
+        Args: { p_day: string }
+        Returns: {
+          amount: number
+          departs_at: string
+          departure_id: string
+          destination: string
+          given_at: string
+          given_by: string
+          given_day: string
+          id: string
+          kind: string
+          method: Database["public"]["Enums"]["pay_method"]
+          no: number
+          onboard: boolean
+          origin: string
+          phone: string
+          reason: string
+          sold_at: string
+          sold_by: string
+          sold_day: string
+          who: string
+        }[]
       }
       tr_log_fuel: {
         Args: {

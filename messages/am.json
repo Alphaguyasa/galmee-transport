@@ -471,6 +471,7 @@
       "collectedTo": "የወሰደው",
       "givenBy": "ያስረከበው",
       "cancelledAt": "የተሰረዘበት",
+      "cancelledBy": "የሰረዘው",
       "day": "ቀን",
       "kind": "ዓይነት",
       "fromSeller": "ከሻጭ",

@@ -471,6 +471,7 @@
       "collectedTo": "Handed out to",
       "givenBy": "Given out by",
       "cancelledAt": "Cancelled at",
+      "cancelledBy": "Cancelled by",
       "day": "Day",
       "kind": "Kind",
       "fromSeller": "From seller",

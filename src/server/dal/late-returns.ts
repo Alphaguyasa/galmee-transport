@@ -13,7 +13,7 @@ type Row = {
  */
 export async function listLateReturns(day: string): Promise<LateReturn[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("tr_late_returns" as never, { p_day: day } as never);
+  const { data, error } = await supabase.rpc("tr_late_returns", { p_day: day });
   if (error) {
     if (error.code === "PGRST202") return [];
     throw new Error("read_failed");

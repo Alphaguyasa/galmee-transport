@@ -58,6 +58,14 @@ describe("transport tenant export", () => {
     expect(byName.get("Changes")?.[1].slice(5, 7)).toEqual(['{"seat":7}', '{"seat":8}']);
   });
 
+  it("says who cancelled a parcel, under the right heading", () => {
+    const parcel = { id: "pc1", waybill_no: 12, route_id: "r1", fee: 90, method: "cash", status: "cancelled", received_by: "u1", cancelled_at: "2026-12-02T06:00:00Z", cancelled_by: "u1", client_ref: "ref-1" };
+    const rows = tenantExportSheets({ ...data, parcels: table([parcel]) }, t, "2026-12-02T10:00:00Z", 50_000).find((s) => s.name === "Parcels")?.rows ?? [];
+    expect(rows[1]).toHaveLength(rows[0].length);
+    expect(rows[1].slice(-3)).toEqual(["2026-12-02T06:00:00Z", "Tigist", "ref-1"]);
+    expect(rows[0].slice(-3, -1)).toEqual(["Cancelled at", "Cancelled by"]);
+  });
+
   it("writes formula-looking text as text in the workbook", () => {
     const xml = new TextDecoder().decode(buildXlsx(sheets));
     expect(xml).toContain("=HYPERLINK(1)");
