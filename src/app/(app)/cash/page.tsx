@@ -21,12 +21,14 @@ import { cashDaySummary } from "@/lib/cash-day-summary";
 import { addisTime, addisToday } from "@/lib/day";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { drawerCash, moveStrings, moveTotals } from "@/lib/galmee/cash-moves";
+import { givenBackOn, givenCash, lateReturnHref } from "@/lib/late-returns";
 import { formatBirr } from "@/lib/money";
 import { costTotals } from "@/lib/trip-costs";
 import { cn } from "@/lib/utils";
 import { listCashMoves } from "@/server/dal/cash-moves";
 import { listCharterPayments } from "@/server/dal/day-sales";
 import { listDayCosts } from "@/server/dal/costs";
+import { listLateReturns } from "@/server/dal/late-returns";
 import { listHandovers, listSetup, reconcile } from "@/server/dal/transport";
 import { listStandbyDue } from "@/server/dal/standby";
 import { getSession } from "@/server/dal/session";
@@ -38,7 +40,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const { day: dayRaw } = await searchParams;
   const today = addisToday();
   const day = daySchema.safeParse(dayRaw).data && dayRaw! <= today ? dayRaw! : today;
-  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts, tPayments, setup, moves, hires] = await Promise.all([
+  const [t, rows, handovers, locale, tSum, tStandby, due, costs, tCosts, tPayments, setup, moves, hires, late, tTicket, tParcels, tMethods] = await Promise.all([
     getTranslations("cash"),
     reconcile(day),
     listHandovers(day),
@@ -52,6 +54,10 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
     listSetup(),
     listCashMoves(day, day),
     listCharterPayments(day),
+    listLateReturns(day),
+    getTranslations("ticket"),
+    getTranslations("parcels"),
+    getTranslations("methods"),
   ]);
   // The office's own drawer: what was handed in and paid for hires in cash, with what was put in or left since.
   const s = moveStrings(locale);
@@ -60,11 +66,14 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const drawer = drawerCash(taken, moved);
   const buses = setup.vehicles.filter((v) => v.active).map((v) => ({ value: v.id, label: v.name ? `${v.name} (${v.plate})` : v.plate }));
   const costTotal = costTotals(costs).total;
+  const given = givenBackOn(late, day);
+  const no = { ticket: (n: number) => tTicket("seat", { seat: n }), parcel: (n: number) => tParcels("waybill", { no: n }), standby: (n: number) => tStandby("place", { number: n }) };
   const summary = cashDaySummary(rows);
   const summaryText = [
     `${tenant.name} · ${formatEthiopianDate(day, locale)}`,
     tSum("sold", { amount: formatBirr(summary.sold, locale), tickets: summary.tickets, parcels: summary.parcels }),
     ...(costTotal > 0 ? [tCosts("summary", { amount: formatBirr(costTotal, locale) })] : []),
+    ...(givenCash(given) > 0 ? [t("givenSummary", { amount: formatBirr(givenCash(given), locale) })] : []),
     tSum("handed", { amount: formatBirr(summary.handed, locale) }),
     summary.short > 0 ? tSum("short", { amount: formatBirr(summary.short, locale) }) : tSum("noShort"),
     ...summary.shortRows.map((r) => `- ${r.label}: ${formatBirr(r.short, locale)}`),
@@ -157,6 +166,35 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           </details>
         </>
       )}
+
+      {given.length > 0 ? (
+        <section className="grid grid-cols-1 gap-2" aria-labelledby="given-title">
+          <h2 id="given-title" className="text-xl font-bold">{t("givenTitle")}</h2>
+          <p className="text-sm text-muted-foreground">{t("givenHint")}</p>
+          <ListSheet>
+            {given.map((g) => (
+              <ListRow
+                key={g.id}
+                href={lateReturnHref(g)}
+                prefetch={false}
+                title={<span className="num">{[no[g.kind](g.no), g.who].filter(Boolean).join(" · ")}</span>}
+                sub={
+                  <>
+                    <span className="num break-words">{[g.route, t("givenSold", { day: formatEthiopianDate(g.soldDay, locale, { withEra: false }) })].filter(Boolean).join(" · ")}</span>
+                    <span className="break-words">{[t("givenBy", { name: g.giver }), g.reason].filter(Boolean).join(" · ")}</span>
+                  </>
+                }
+                right={
+                  <>
+                    <span className="num font-semibold">{`−${formatBirr(g.amount, locale)}`}</span>
+                    <span className="text-sm text-muted-foreground">{tMethods(g.method)}</span>
+                  </>
+                }
+              />
+            ))}
+          </ListSheet>
+        </section>
+      ) : null}
 
       <section className="grid grid-cols-1 gap-2" aria-labelledby="costs-title">
         <h2 id="costs-title" className="text-xl font-bold">{tCosts("title")}</h2>

@@ -19,17 +19,19 @@ export const moneySum = (lines: readonly { amount: number }[]) => lines.reduce((
 
 /**
  * What a seller should have in the drawer, counted the way the office counts it: cash for tickets sold at the office,
- * parcels and standby places still waiting, less trip costs paid from the drawer.
+ * parcels and standby places still waiting, less trip costs paid from the drawer and cash given back for sales of
+ * earlier days.
  */
-export function sellerDay(lines: readonly SaleLine[], drawerCosts: number) {
+export function sellerDay(lines: readonly SaleLine[], drawerCosts: number, givenBack = 0) {
   const office = lines.filter((l) => !l.onboard);
   const cash = moneySum(office.filter((l) => l.method === "cash"));
   const other = office.filter((l) => l.method !== "cash");
   const count = (kind: SaleLine["kind"]) => office.filter((l) => l.kind === kind).length;
   return {
-    toHandIn: (cents(cash) - cents(drawerCosts)) / 100,
+    toHandIn: (cents(cash) - cents(drawerCosts) - cents(givenBack)) / 100,
     cash,
     costs: drawerCosts,
+    givenBack,
     /** Paid by phone or bank, per method, the largest first. */
     other: [...new Set(other.map((l) => l.method))]
       .map((method) => ({ method, total: moneySum(other.filter((l) => l.method === method)) }))

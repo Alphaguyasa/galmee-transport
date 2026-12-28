@@ -8,10 +8,12 @@ import { UnsentNote } from "@/components/transport/unsent-note";
 import type { Locale } from "@/i18n/config";
 import { addisTime, addisToday } from "@/lib/day";
 import { sellerDay } from "@/lib/day-sales";
+import { givenBackOn, givenCash } from "@/lib/late-returns";
 import { formatBirr } from "@/lib/money";
 import { costTotals } from "@/lib/trip-costs";
 import { listDayCosts } from "@/server/dal/costs";
 import { listDaySales } from "@/server/dal/day-sales";
+import { listLateReturns } from "@/server/dal/late-returns";
 import { getSession } from "@/server/dal/session";
 import { daySchema } from "@/server/validation";
 
@@ -21,14 +23,15 @@ export default async function MyDayPage({ searchParams }: { searchParams: Promis
   const today = addisToday();
   const asked = daySchema.safeParse((await searchParams).day).data;
   const day = asked && asked <= today ? asked : today;
-  const [t, tMethods, tTicket, tParcels, tStandby, locale, sales, costs] = await Promise.all([
+  const [t, tMethods, tTicket, tParcels, tStandby, locale, sales, costs, late] = await Promise.all([
     getTranslations("myDay"), getTranslations("methods"), getTranslations("ticket"), getTranslations("parcels"), getTranslations("standby"), getLocale() as Promise<Locale>,
-    listDaySales(day, userId), listDayCosts(day),
+    listDaySales(day, userId), listDayCosts(day), listLateReturns(day),
   ]);
-  const sum = sellerDay(sales, costTotals(costs.filter((c) => c.byId === userId)).office);
+  const sum = sellerDay(sales, costTotals(costs.filter((c) => c.byId === userId)).office, givenCash(givenBackOn(late, day, userId)));
   const lines = [
     { label: t("cash"), amount: sum.cash },
     ...(sum.costs > 0 ? [{ label: t("costs"), amount: -sum.costs }] : []),
+    ...(sum.givenBack > 0 ? [{ label: t("givenBack"), amount: -sum.givenBack }] : []),
     ...sum.other.map((o) => ({ label: t("paidBy", { method: tMethods(o.method) }), amount: o.total })),
     ...(sum.onboard > 0 ? [{ label: t("onboard"), amount: sum.onboard }] : []),
   ];
@@ -42,7 +45,7 @@ export default async function MyDayPage({ searchParams }: { searchParams: Promis
       </div>
       <DayNav path="/my-day" day={day} maxToday />
       <UnsentNote />
-      {sales.length === 0 && sum.costs === 0 ? (
+      {sales.length === 0 && sum.costs === 0 && sum.givenBack === 0 ? (
         <EmptyState icon={Ticket} message={t("empty")} />
       ) : (
         <>

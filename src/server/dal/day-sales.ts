@@ -1,8 +1,10 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { SaleLine } from "@/lib/day-sales";
+import { asSale, lateReturnHref, lateSalesOf } from "@/lib/late-returns";
 import { readPages } from "@/lib/read-pages";
 import type { SoldLine } from "@/lib/seller-totals";
+import { listLateReturns } from "@/server/dal/late-returns";
 
 export type DaySaleDTO = SaleLine & {
   seller: string;
@@ -21,12 +23,12 @@ type TripOf = { departs_at: string; tr_routes: RouteOf } | null;
 const routeName = (r: RouteOf | undefined) => (r ? `${r.origin} → ${r.destination}` : "");
 
 /**
- * Tickets, parcels and waiting standby places sold on a day (voided and cancelled ones left out), newest first: the same
- * rows the evening count adds up. `seller` narrows it to one person.
+ * Tickets, parcels and waiting standby places sold on a day, newest first: the same rows the evening count adds up. What
+ * was given back on the same day is left out; given back later, it still counts on its day. `seller` narrows it to one person.
  */
 export async function listDaySales(day: string, seller?: string): Promise<DaySaleDTO[]> {
   const supabase = await createClient();
-  const [tickets, parcels, standby] = await Promise.all([
+  const [tickets, parcels, standby, late] = await Promise.all([
     readPages((a, b) => {
       const q = supabase
         .from("tr_tickets")
@@ -51,6 +53,7 @@ export async function listDaySales(day: string, seller?: string): Promise<DaySal
         .eq("status", "waiting");
       return (seller ? q.eq("sold_by", seller) : q).order("id").range(a, b);
     }, CAP),
+    listLateReturns(day),
   ]);
   // read-ok: only the names beside the figures; a line without one stays right.
   const { data: people } = await supabase.from("profiles").select("user_id, full_name");
@@ -74,6 +77,9 @@ export async function listDaySales(day: string, seller?: string): Promise<DaySal
         no: r.number, who: r.passenger_name, phone: r.passenger_phone, route: routeName(trip?.tr_routes), departsAt: trip?.departs_at ?? null, href: `/departures/${r.departure_id}/standby?place=${r.number}`,
       };
     }),
+    ...lateSalesOf(late, day, seller).map((r): DaySaleDTO => ({
+      ...asSale(r), seller: names.get(r.soldBy) ?? "", no: r.no, who: r.who, phone: r.phone, route: r.route, departsAt: r.departsAt, href: lateReturnHref(r),
+    })),
   ];
   return lines.sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || a.id.localeCompare(b.id));
 }
